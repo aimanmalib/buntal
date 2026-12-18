@@ -323,3 +323,22 @@ Rollback: remove the `checkDemoNames` call in `registerRecorderIpc`.
   real time. The post should lead with that split, not with "a breathing game", since breathing games are crowded.
 Rollback: delete `scripts/measure-net.sh`, `scripts/net-summary.mjs`, `scripts/lib/strace-hosts.mjs`,
 `scripts/h2-latency.mjs`, `src/core/latency.ts` and the `h2` config block; no app code uses them.
+
+## D19 · When the input ends mid-round, the level stops and says why · 18 Dec 2026
+
+- Before this, an input that ended with an error during Level 1 or 2 (the SDK stops with error 5 when it cannot reach
+  Presage, D18) left Buntal frozen with only the generic "no signal" pause line. Now the level stops at once: the world
+  dims, Buntal falls asleep, Pause and the caption go away, the rate reads "no reading", and a small panel
+  (`role="alertdialog"`, focus on Try again) names the cause.
+- Causes come from the SDK error code through `config/game.json` `ui.halt.causeByCode` (network, key, credit, server,
+  camera, frame rate); an unlisted code shows its number. A file or tape that runs out before the round ends shows
+  "The recording ended before the round did." The text lives in `lang/*` (EN and BM) as `halt.*`.
+- Try again goes to Ready, which starts a fresh session (and from there a fresh calibration), because a new session
+  has a new engine without the old calibration. Back to start stops the session with no extra notice. Esc still stops
+  everything, as on every screen.
+- The Export log summary gains `interrupted: { screen, cause }` next to the SDK errors it already kept, so a K2 log
+  shows whether an error cut a round short. Tapes already held the error and end events.
+- Test hook: with `BUNTAL_SIM_FAULT=<code>` the sim's fault key (`config` `sim.fault.key`) ends the session with that
+  error, the same event order the SDK gives (error, then end). It only exists in sim and only with the env var set.
+Rollback: remove the halt panel from `src/renderer/screens/play.ts`, `SIGNAL_CUT` from `art.ts`, the `.halt-*` rules,
+the `halt.*` lang keys and config blocks, and `fault` from the sim controller; the levels go back to the stalled pause.

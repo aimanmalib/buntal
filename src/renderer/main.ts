@@ -26,6 +26,8 @@ const params = new URLSearchParams(location.search);
 const envMode: InputMode = resolveInputMode(params.get('input') ?? undefined);
 // A shorter round for demos and tests (BUNTAL_ROUND_S): both levels end after this many seconds of play.
 const roundS = Number(params.get('roundS'));
+// Tests and demos (BUNTAL_SIM_FAULT): in sim, the fault key ends the session with this SDK error code.
+const simFault = params.has('simFault') ? Number(params.get('simFault')) : null;
 if (roundS > 0) {
   config.level1.durationS = Math.min(config.level1.durationS, roundS);
   config.level2.durationS = Math.min(config.level2.durationS, roundS);
@@ -177,6 +179,9 @@ const ctx: AppContext = {
     if (r?.ok && r.name) ctx.notice('log.saved', { name: r.name });
     else ctx.notice('log.failed');
   },
+  interrupted(screen, cause) {
+    log.interrupted(screen, cause);
+  },
   notice(key, vars) {
     const n = document.getElementById('notice');
     if (n) setText(n, key, vars);
@@ -271,6 +276,7 @@ soundBtn.addEventListener('click', () => ctx.setPrefs({ sound: !sound.enabled })
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (!session || session.mode !== 'sim' || e.repeat) return;
   if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
+  if (down && simFault !== null && e.key.toLowerCase() === config.sim.fault.key) return session.controller.fault(simFault);
   const k = simKeyFor(config, e.key);
   if (k) session.controller.keys[k] = down;
 }

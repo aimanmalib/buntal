@@ -26,6 +26,9 @@ export interface SessionSummary {
   frameRateTooLow: number;
   errors: { code: number; message: string }[];
   end: string | null;
+  /** Where play was when the input ended on its own (error, or a recording running out): the level and the cause
+   * the player was shown (lang halt.cause.*). Null when the session ended by Stop, Done or a finished round. */
+  interrupted: { screen: string; cause: string } | null;
   calibration: Pick<Calibration, 'pass' | 'shareChest' | 'shareBelly' | 'difference' | 'correct' | 'total' | 'failure'> | null;
   tapeTruncated: boolean;
   durationS: number;
@@ -68,6 +71,12 @@ export class SessionLog {
   startFailed(reason: string): void {
     const e = this.current();
     if (e) e.summary.startFailed = reason;
+  }
+
+  /** The input ended during a level and the level showed this cause (P3e). */
+  interrupted(screen: string, cause: string): void {
+    const e = this.current();
+    if (e) e.summary.interrupted = { screen, cause };
   }
 
   calibration(c: Calibration): void {
@@ -124,7 +133,7 @@ function emptySummary(mode: InputMode, now: Date): SessionSummary {
   return {
     mode, startedAt: now.toISOString(), startFailed: null, events: 0, metricsPackets: 0, upperSamples: 0, lowerSamples: 0,
     lowerEmptyPackets: 0, samplesPerSecond: null, rateReadings: 0, rateStable: 0, validation: {}, validationOkShare: null,
-    frameRateTooLow: 0, errors: [], end: null, calibration: null, tapeTruncated: false, durationS: 0,
+    frameRateTooLow: 0, errors: [], end: null, interrupted: null, calibration: null, tapeTruncated: false, durationS: 0,
   };
 }
 

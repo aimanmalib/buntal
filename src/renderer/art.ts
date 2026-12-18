@@ -67,3 +67,10 @@ export function figure(zone: 'chest' | 'belly'): string {
   </g>
 </svg>`;
 }
+
+/** The two waves (chest above, belly below) running, then cut: the reading stopped (level halt panel, P3e). */
+export const SIGNAL_CUT = `<svg class="halt-glyph" viewBox="0 0 96 36" aria-hidden="true" focusable="false">
+  <path class="halt-chest" d="M3 11c5-7 10-7 15 0s10 7 15 0 8-6 11-3"/>
+  <path class="halt-belly" d="M3 25c5-7 10-7 15 0s10 7 15 0 8-6 11-3"/>
+  <path class="halt-flat" d="M58 10h35M58 24h35"/>
+</svg>`;

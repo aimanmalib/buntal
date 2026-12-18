@@ -158,6 +158,9 @@ function createWindow(): void {
   const query: Record<string, string> = { input: inputMode };
   const roundS = Number(process.env[config.input.roundSecondsEnvVar]);
   if (Number.isFinite(roundS) && roundS > 0) query.roundS = String(roundS);
+  // Tests and demos: BUNTAL_SIM_FAULT=<SDK error code> lets the fault key end a sim session with that error.
+  const fault = Number(process.env[config.input.simFaultEnvVar]);
+  if (inputMode === 'sim' && Number.isInteger(fault)) query.simFault = String(fault);
   void win.loadFile(join(rendererDir, 'index.html'), { query });
 }
 

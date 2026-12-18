@@ -80,6 +80,20 @@ describe('SessionLog', () => {
     expect(s.startFailed).toBe('no-key');
     expect(s.calibration).toEqual({ pass: false, shareChest: 0.4, shareBelly: 0.5, difference: 0.1, correct: 2, total: 6, failure: 'difference-too-small' });
   });
+
+  it('records where play was when the input ended on its own, next to the SDK error (P3e)', () => {
+    const log = new SessionLog(config.log);
+    log.begin('live', new Date());
+    log.push({ k: 'error', at: 65800, code: 5, message: 'A network error occurred' });
+    log.push({ k: 'end', at: 65800, reason: 'error' });
+    log.interrupted('l1', 'network');
+    log.begin('sim', new Date());
+    const [first, second] = log.payload().summary.sessions;
+    expect(first.errors).toEqual([{ code: 5, message: 'A network error occurred' }]);
+    expect(first.end).toBe('error');
+    expect(first.interrupted).toEqual({ screen: 'l1', cause: 'network' });
+    expect(second.interrupted).toBeNull();
+  });
 });
 
 describe('Export log zip', () => {

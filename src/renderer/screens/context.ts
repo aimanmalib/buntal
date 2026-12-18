@@ -44,6 +44,8 @@ export interface AppContext {
   /** Writes buntal-log-<date>.zip to Downloads and shows the outcome in the notice. */
   exportLog(): Promise<void>;
   notice(key: string, vars?: Record<string, string | number>): void;
+  /** The input ended on its own during a level (error, or the recording ran out): the session log keeps where and why. */
+  interrupted(screen: ScreenId, cause: string): void;
   /** Saved player settings (S7). setPrefs saves and applies at once (language, motion, contrast, sound, captions). */
   prefs(): Prefs;
   setPrefs(patch: Partial<Prefs>): void;

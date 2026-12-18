@@ -10,7 +10,7 @@
   "input": {
     "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT",
     "fileEnvVar": "BUNTAL_FILE", "fileFpsEnvVar": "BUNTAL_FILE_FPS", "fileFpsDefault": 30, "tapeEnvVar": "BUNTAL_TAPE",
-    "roundSecondsEnvVar": "BUNTAL_ROUND_S"
+    "roundSecondsEnvVar": "BUNTAL_ROUND_S", "simFaultEnvVar": "BUNTAL_SIM_FAULT"
   },
   "live": {
     "$comment": "Live camera: the renderer opens the camera with these constraints and hands the stream to the SDK (useMediaStream).",
@@ -101,7 +101,8 @@
     "belly": { "upper": 1.5, "lower": 10 }, "chest": { "upper": 10, "lower": 1.2 },
     "noise": 0.2, "talkJitter": 0.8,
     "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20,
-    "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" }
+    "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" },
+    "fault": { "$comment": "Tests and demos only: with BUNTAL_SIM_FAULT=<SDK error code> set, pressing this key ends the sim session with that error, as the SDK does when it loses the network.", "key": "x", "message": "Simulated error" }
   },
   "ui": {
     "$comment": "Screen display values. Stage heights are fractions of the stage from the top: Buntal at rest (stageRestY) and at a full belly breath (stageTopY). playbackLagFrames: frames queued before the level plays them smoothly at 30 per second; maxLagFrames: beyond this the level catches up at once.",
@@ -115,7 +116,11 @@
       "maxFps": 30, "renderScale": 0.5,
       "glintSwayUnits": 14, "glintPeriodS": 18, "blinkLow": 0.15, "stillLight": 0.75
     },
-    "moodHiccupMs": 900
+    "moodHiccupMs": 900,
+    "halt": {
+      "$comment": "When the input ends with an error during a level, the level stops and names the cause (lang halt.cause.<name>). Keys are SmartSpectra error codes (SmartSpectraErrorCode); a code not listed shows halt.cause.other with the number.",
+      "causeByCode": { "2": "key", "4": "credit", "5": "network", "6": "server", "7": "camera", "13": "key", "14": "frameRate" }
+    }
   },
   "sound": {
     "$comment": "Every sound is synthesised with WebAudio in code (PRD 4.6); no audio files. Frequencies in Hz, gains 0..1, times in seconds unless the key says ms. Each meaningful sound shows a caption (lang key sound.<cue>) for captionMs.",

@@ -4,7 +4,7 @@
 import type { Frame } from '../../core/breath';
 import { SignalWatch, type PauseReason } from '../../core/game/common';
 import { TideTracker, type TideResult } from '../../core/tide';
-import { BUNTAL } from '../art';
+import { BUNTAL, SIGNAL_CUT } from '../art';
 import { button, h, setText } from '../dom';
 import { FramePlayer } from '../frame-player';
 import type { SessionUpdate } from '../session';
@@ -39,6 +39,8 @@ export interface PlayShell {
   finish(result: TideResult): void;
   stop(): void;
   stalled(): boolean;
+  /** True once the input ended on its own during play and the halt panel shows (P3e). */
+  halted(): boolean;
   rate(): void;
 }
 
@@ -80,6 +82,20 @@ export function playShell(
     tide.el,
     endActions,
   );
+  // The input ended on its own mid-round (SDK error, or a recording ran out): play stops and says why (P3e).
+  const haltTitle = h('h2', { id: `${id}-halt-title`, i18n: 'halt.title' });
+  const haltLine = h('p', { class: 'end-line', id: `${id}-halt-line` });
+  const haltRetry = button(`${id}-halt-retry`, 'halt.retry', 'primary');
+  const haltBack = button(`${id}-halt-back`, 'halt.back', 'secondary');
+  haltRetry.addEventListener('click', () => ctx.go('ready'));
+  haltBack.addEventListener('click', () => void ctx.stopSession(''));
+  const halt = h(
+    'div',
+    { class: 'end-panel halt-panel', id: `${id}-halt`, role: 'alertdialog', 'aria-labelledby': `${id}-halt-title`, 'aria-describedby': `${id}-halt-line`, hidden: true },
+    h('div', { class: 'halt-head', html: SIGNAL_CUT }, haltTitle),
+    haltLine,
+    h('div', { class: 'actions' }, haltRetry, haltBack),
+  );
   const el = h(
     'section',
     { class: `screen play ${id}`, 'aria-labelledby': `${id}-title`, 'data-level': id },
@@ -97,12 +113,15 @@ export function playShell(
       h('div', { class: 'caption-wrap' }, caption, pauseHint),
     ),
     end,
+    halt,
   );
   let wave: WaveStrip | null = null;
   let captionUntil = 0;
   let pausedKey = '';
   let over = false;
   let flashUntil = 0;
+  let halted = false;
+  let lastError: number | null = null;
   const setMood = (now: number): void => {
     const mood = now < flashUntil ? 'hiccup' : el.dataset.pause ? 'sleepy' : 'calm';
     if (fish.dataset.mood !== mood) fish.dataset.mood = mood;
@@ -147,6 +166,8 @@ export function playShell(
       setText(pauseBtn, reason === 'user' ? 'play.resume' : 'play.pause');
     },
     update(u) {
+      if (u.event.k === 'error') lastError = u.event.code;
+      if (u.event.k === 'end' && u.event.reason !== 'stopped' && !over && !halted) return haltPlay(u.event.reason);
       if (u.event.k === 'validation') signal.validation(u.event.code, u.event.at);
       else signal.tick(u.event.at);
       if (!over) {
@@ -160,6 +181,10 @@ export function playShell(
     start() {
       wave ??= createWaveStrip(canvas, ui.waveSeconds, ctx.cfg.engine.resampleHz);
       end.hidden = true;
+      halt.hidden = true;
+      halted = false;
+      lastError = null;
+      delete el.dataset.halt;
       el.dataset.done = '';
       pausedKey = '';
       over = false;
@@ -186,12 +211,32 @@ export function playShell(
       ctx.sound.quiet();
     },
     stalled: () => player.stalled,
+    halted: () => halted,
     rate() {
       const r = ctx.session()?.rate ?? null;
       if (r === null) setText(rateValue, 'play.rateNone');
       else setText(rateValue, 'play.rateValue', { v: Math.round(r) });
     },
   };
+
+  function haltPlay(reason: 'complete' | 'error'): void {
+    const causes = ui.halt.causeByCode as Record<string, string>;
+    const cause = reason === 'complete' ? 'recording' : (causes[String(lastError)] ?? 'other');
+    halted = true;
+    player.stop();
+    ctx.sound.quiet();
+    pausedKey = '';
+    clearCaption();
+    pauseBtn.hidden = true;
+    pauseHint.hidden = true;
+    el.dataset.halt = cause;
+    setText(rateValue, 'halt.rate'); // no input, no rate: the last reading must not stay up as if live
+    fish.dataset.mood = 'sleepy';
+    setText(haltLine, `halt.cause.${cause}`, { code: lastError ?? '' });
+    halt.hidden = false;
+    ctx.interrupted(id, cause);
+    haltRetry.focus();
+  }
 
   function validationText(code: number): string {
     // The friendly ValidationStatus line in the current language (lang/*.json, PRD 4.2).

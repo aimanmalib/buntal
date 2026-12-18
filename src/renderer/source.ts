@@ -38,6 +38,8 @@ export interface InputController {
   preview(): MediaStream | null;
   /** Sim only: which keys are held. */
   keys: SimKeys;
+  /** Sim only: ends the session with an SDK-style error (error event, then end 'error'), as a lost network does. */
+  fault(code: number): void;
 }
 
 /** Maps a keyboard key to a sim key using config (hold B = belly, C = chest, T = talk). */
@@ -57,6 +59,7 @@ export function createInputController(
 ): InputController {
   const keys: SimKeys = { belly: false, chest: false, talk: false };
   let stopFn: (() => Promise<void>) | null = null;
+  let faultFn: ((code: number) => void) | null = null;
   let stream: () => MediaStream | null = () => null;
 
   async function startLive(): Promise<StartOutcome> {
@@ -79,6 +82,14 @@ export function createInputController(
       clearInterval(timer);
       onEvent({ k: 'end', at: Math.round(performance.now() - t0), reason: 'stopped' });
     };
+    faultFn = (code) => {
+      clearInterval(timer);
+      stopFn = null;
+      faultFn = null;
+      const at = Math.round(performance.now() - t0);
+      onEvent({ k: 'error', at, code, message: cfg.sim.fault.message });
+      onEvent({ k: 'end', at, reason: 'error' });
+    };
     return { ok: true };
   }
 
@@ -94,6 +105,7 @@ export function createInputController(
   return {
     keys,
     preview: () => stream(),
+    fault: (code) => faultFn?.(code),
     async start() {
       await this.stop();
       if (mode === 'live') return startLive();
@@ -103,6 +115,7 @@ export function createInputController(
     async stop() {
       const f = stopFn;
       stopFn = null;
+      faultFn = null;
       await f?.();
     },
   };
