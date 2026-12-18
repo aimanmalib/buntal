@@ -119,4 +119,17 @@ describe('CalibrationRun (PRD 4.1 S3)', () => {
     const p = runSim([[null, 6], ['talk', 3], [null, 1], ['chest', 2.5], ['talk', 3], [null, 3]]);
     expect(p.chest).toBeLessThan(2);
   });
+
+  it('never counts a breath flagged as talking, even when it is clean otherwise', () => {
+    const b = (startUs: number, talking: boolean) => ({
+      startUs, peakUs: startUs + 1e6, endUs: startUs + 2e6, durationS: 2, amp: 1, aUp: 2, aLow: 0.5, share: 0.2, talking,
+    });
+    const run = new CalibrationRun(config.calibration);
+    run.push([], 0, 0);
+    const talked = run.push([b(1e6, true), b(4e6, true), b(7e6, true)], 9e6, 9000);
+    expect(talked.chest).toBe(0);
+    expect(talked.phase).toBe('chest');
+    const clean = run.push([b(10e6, false)], 12e6, 12000);
+    expect(clean.chest).toBe(1);
+  });
 });

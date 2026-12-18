@@ -106,6 +106,17 @@ test('the smallest window still fits Consent and Ready without sideways scroll',
     await expect(page.locator('#app')).toHaveAttribute('data-screen', step);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
+    if (step === 'ready') {
+      // The no-camera note must not sit on the head, body or waistline outline.
+      const hits = await page.evaluate(() => {
+        const note = document.querySelector('.preview-empty')!.getBoundingClientRect();
+        return ['.guide-head', '.guide-body', '.guide-waist'].filter((sel) => {
+          const r = document.querySelector(sel)!.getBoundingClientRect();
+          return note.left < r.right && r.left < note.right && note.top < r.bottom && r.top < note.bottom;
+        });
+      });
+      expect(hits).toEqual([]);
+    }
     await shot(page, `min-${step}`);
   }
   await page.keyboard.press('Escape');
