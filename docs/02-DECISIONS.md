@@ -172,3 +172,25 @@ placeholder without touching the engine.
   together with its translation key, so a language switch on the end panel cannot bring back a stale "breathing out"
   line, and it hides Pause and the P hint until the next round starts. The chest-breath unit test now also checks
   that chest breaths are not counted as belly-led, which locks the n/N line on the end panel.
+
+## D13 · Windows zip v0.1 and an early Export log · 18 Dec 2026
+
+- The Windows build is a plain zip from `electron-builder --win zip --x64`, made on Linux without wine:
+  `signAndEditExecutable: false`, so no installer, no signing and the stock Electron icon. Windows SmartScreen shows
+  "More info, Run anyway" on first start; the setup note says so.
+- `asar: false`. koffi loads the SDK runtime (`smartspectra_capi.dll` and the DLLs beside it) with LoadLibrary, which
+  needs a real file path; a path inside an asar archive is virtual. An unpacked app folder avoids the
+  `SMARTSPECTRA_CAPI_PATH` override entirely. Only the win32-x64 SDK payload and koffi's win32_x64 binding ship; the
+  Linux and macOS payloads (hard dependencies of the SDK) are filtered out of the zip.
+- `scripts/build-win.sh` builds and then checks the zip: the SDK DLLs, graph file, koffi binding, app bundle and
+  `Buntal.exe` must be listed, and other platform runtimes, source maps and anything named like a key must not be.
+  `--check <zip>` runs the check alone. The build runs off the shared host.
+- Export log arrives now instead of with the Settings screen (S7), because the first Windows try needs a log to
+  measure stability (H3). The session log lives in memory only (`src/core/session-log.ts`): per session the input
+  mode, packet and sample counts, empty belly-trace packets, samples per second, rate readings, ValidationStatus counts
+  and the OK share, FRAME_RATE_TOO_LOW count, SDK errors, end reason, calibration verdict and the tape JSONL. It is
+  written only when the player presses Export log on the Welcome screen (shown once a session ran) as
+  `buntal-log-<YYYYMMDD-HHMM>.zip` in Downloads. The zip is text only (`summary.json`, `tape-N.jsonl`); the main
+  process checks the payload shape and removes the API key from every byte before writing. A small stored-only zip
+  writer (`src/main/zip.ts`) avoids a dependency. Limits (sessions kept, tape lines) are in `config/game.json` `log`.
+Rollback: the zip config is one file; Export log is one button and one IPC channel, and S7 will host the same call.

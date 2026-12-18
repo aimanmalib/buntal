@@ -1,11 +1,13 @@
 import { app, BrowserWindow, ipcMain, safeStorage, session } from 'electron';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { release } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, resolveInputMode } from '../core/config';
 import { IPC } from '../core/ipc';
 import { loadNodeSdk } from '../input/file';
 import { createKeyStore } from './key-store';
+import { buildLogZip, isLogPayload, logFileName } from './log-export';
 import { checkReadiness, nodeReadinessDeps } from './readiness';
 import { startMainSource } from './sources';
 import { allowPermission, isAppOrigin, windowOptions } from './window-options';
@@ -71,10 +73,30 @@ function registerIpc(win: BrowserWindow): void {
       ? checkReadiness(nodeReadinessDeps(config, () => keys.get()))
       : { verdict: 'inconclusive', reason: 'not-live' },
   );
+  // Export log: written only when the player asks, to Downloads (or BUNTAL_LOG_DIR in tests). Returns the file name.
+  ipcMain.handle(IPC.logExport, (e, payload: unknown) => {
+    if (!fromApp(e) || !isLogPayload(payload)) return { ok: false };
+    const when = new Date();
+    const zip = buildLogZip(payload, exportMeta(), [keys.get(), process.env[config.sdk.apiKeyEnvVar]], when);
+    const dir = process.env[config.log.dirEnvVar] || app.getPath('downloads');
+    const name = logFileName(config.log.filePrefix, when);
+    try {
+      writeFileSync(join(dir, name), zip);
+      return { ok: true, name };
+    } catch {
+      return { ok: false };
+    }
+  });
   win.on('closed', () => {
     stop?.();
-    for (const ch of [IPC.keyStatus, IPC.keyGet, IPC.keySet, IPC.keyClear, IPC.sourceStart, IPC.sourceStop, IPC.readiness]) ipcMain.removeHandler(ch);
+    for (const ch of [IPC.keyStatus, IPC.keyGet, IPC.keySet, IPC.keyClear, IPC.sourceStart, IPC.sourceStop, IPC.readiness, IPC.logExport]) ipcMain.removeHandler(ch);
   });
+}
+
+function exportMeta() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const sdk = (require('@smartspectra/node-sdk/package.json') as { version: string }).version;
+  return { app: app.getVersion(), sdk, electron: process.versions.electron, os: { platform: process.platform, release: release(), arch: process.arch } };
 }
 
 function createWindow(): void {

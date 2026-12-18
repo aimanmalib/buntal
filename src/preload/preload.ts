@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld('buntal', {
     clear: () => ipcRenderer.invoke(IPC.keyClear),
   },
   readiness: () => ipcRenderer.invoke(IPC.readiness),
+  log: { export: (payload: unknown) => ipcRenderer.invoke(IPC.logExport, payload) },
   source: {
     start: () => ipcRenderer.invoke(IPC.sourceStart),
     stop: () => ipcRenderer.invoke(IPC.sourceStop),

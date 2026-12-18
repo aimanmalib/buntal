@@ -27,6 +27,7 @@
     "@types/node": "22.20.8",
     "cross-env": "7.0.3",
     "electron": "45.8.2",
+    "electron-builder": "26.18.0",
     "esbuild": "0.28.2",
     "typescript": "5.9.3",
     "vitest": "3.2.4"

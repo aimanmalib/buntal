@@ -32,5 +32,9 @@ export interface AppContext {
   startSession(): Promise<string | null>;
   /** Stops the session (camera off) and returns to the welcome screen with a notice. */
   stopSession(noticeKey?: string): Promise<void>;
+  /** True once any session ran in this app run, so there is something to export. */
+  hasLog(): boolean;
+  /** Writes buntal-log-<date>.zip to Downloads and shows the outcome in the notice. */
+  exportLog(): Promise<void>;
   notice(key: string, vars?: Record<string, string | number>): void;
 }

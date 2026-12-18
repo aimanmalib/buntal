@@ -2,6 +2,7 @@
 // Esc always backs out: on Consent it means "Not now"; once a session runs it stops it, which turns the camera off.
 import { isLang, otherLang, type Lang } from '../core/i18n';
 import { config, resolveInputMode, type InputMode } from '../core/config';
+import { SessionLog } from '../core/session-log';
 import type { TapeEvent } from '../core/tape';
 import { rendererSdkDeps } from '../input/live-sdk';
 import { MARK } from './art';
@@ -40,7 +41,10 @@ let current: Screen | null = null;
 
 // Test hooks on #app: event counts and the end reason (read by the end-to-end tests).
 const counts = { events: 0, metrics: 0 };
+// The session log stays in memory until the player presses Export log (PRD 4.1 S7).
+const log = new SessionLog(config.log);
 function tap(e: TapeEvent): void {
+  log.push(e);
   counts.events++;
   if (e.k === 'metrics') counts.metrics++;
   app.dataset.events = String(counts.events);
@@ -69,12 +73,17 @@ const ctx: AppContext = {
   async startSession() {
     await session?.stop();
     session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap);
-    session.listen((u) => current?.update?.(u));
+    log.begin(mode, new Date());
+    session.listen((u) => {
+      if (u.calib?.result) log.calibration(u.calib.result);
+      current?.update?.(u);
+    });
     app.dataset.source = mode;
     delete app.dataset.ended;
     chrome();
     const r = await session.start();
     if (!r.ok) {
+      log.startFailed(r.reason);
       session = null;
       chrome();
       return `source.error.${r.reason}`;
@@ -89,6 +98,12 @@ const ctx: AppContext = {
     chrome();
     await show('welcome');
     if (noticeKey) ctx.notice(noticeKey);
+  },
+  hasLog: () => !log.isEmpty,
+  async exportLog() {
+    const r = await bridge.log?.export(log.payload());
+    if (r?.ok && r.name) ctx.notice('log.saved', { name: r.name });
+    else ctx.notice('log.failed');
   },
   notice(key, vars) {
     const n = document.getElementById('notice');

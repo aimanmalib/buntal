@@ -1,0 +1,34 @@
+# Windows zip for Buntal (PRD 4.8). Built on Linux without wine: no installer, no exe resource editing, no signing.
+# asar is off so koffi can load the SDK DLLs from a real folder (an asar path is virtual and LoadLibrary cannot read it).
+appId: com.aimanmalib.buntal
+productName: Buntal
+directories:
+  output: release
+  buildResources: build
+asar: false
+npmRebuild: false
+nodeGypRebuild: false
+buildDependenciesFromSource: false
+files:
+  - dist/**
+  - "!**/*.map"
+  - "!dist/scripts/**"
+  - package.json
+  - LICENSE
+  # Only the Windows x64 SDK runtime ships; the other platform payloads are hard deps of the SDK but unused here.
+  - "!node_modules/@smartspectra/node-sdk-linux-x64/**"
+  - "!node_modules/@smartspectra/node-sdk-linux-arm64/**"
+  - "!node_modules/@smartspectra/node-sdk-darwin-arm64/**"
+  - "!node_modules/koffi/src/**"
+  - "!node_modules/koffi/vendor/**"
+  - "!node_modules/koffi/build/koffi/!(win32_x64)/**"
+extraResources:
+  - from: node_modules/@smartspectra/node-sdk
+    to: licenses/smartspectra-node-sdk
+    filter: [LICENSE, NOTICE, THIRD_PARTY_NOTICES.txt, THIRD_PARTY_FFMPEG.md, COPYING.*]
+win:
+  target:
+    - target: zip
+      arch: [x64]
+  signAndEditExecutable: false
+artifactName: buntal-win-x64-${version}.${ext}

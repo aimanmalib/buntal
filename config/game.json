@@ -1,6 +1,11 @@
 {
   "$comment": "Every tunable value in Buntal lives here. Code reads these; it does not hold them. Units are in the key names.",
   "window": { "width": 1280, "height": 800, "minWidth": 1024, "minHeight": 640 },
+  "log": {
+    "$comment": "Session log for Export log (PRD 4.1 S7). Kept in memory only until the player exports it. Codes counted separately are SDK ValidationStatus values.",
+    "maxSessions": 5, "maxTapeLinesPerSession": 20000, "filePrefix": "buntal-log-", "dirEnvVar": "BUNTAL_LOG_DIR",
+    "frameRateTooLowCode": 11, "okCode": 0
+  },
   "language": { "default": "en", "available": ["en", "ms"] },
   "input": {
     "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT",

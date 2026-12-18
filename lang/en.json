@@ -133,5 +133,8 @@
   "l1.endBreaths": "{b} of {n} breaths were belly-led.",
   "l2.endReached": "Buntal reached the firefly tree.",
   "l2.endShort": "Buntal drifted {p}% of the way. The fireflies will still be there next time.",
-  "l2.endBreaths": "{x} slow breaths out carried the current."
+  "l2.endBreaths": "{x} slow breaths out carried the current.",
+  "log.export": "Export log",
+  "log.saved": "Saved {name} to your Downloads folder. It holds counts and breathing traces only: no video, no images, no key.",
+  "log.failed": "The log could not be saved. Check that the Downloads folder exists and try again."
 }

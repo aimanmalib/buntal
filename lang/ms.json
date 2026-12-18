@@ -133,5 +133,8 @@
   "l1.endBreaths": "{b} daripada {n} nafas dipimpin perut.",
   "l2.endReached": "Buntal sampai ke pokok kelip-kelip.",
   "l2.endShort": "Buntal hanyut {p}% perjalanan. Kelip-kelip masih ada di sana lain kali.",
-  "l2.endBreaths": "{x} hembusan perlahan menggerakkan arus."
+  "l2.endBreaths": "{x} hembusan perlahan menggerakkan arus.",
+  "log.export": "Eksport log",
+  "log.saved": "{name} disimpan dalam folder Downloads. Ia hanya mengandungi kiraan dan surih pernafasan: tiada video, tiada imej, tiada kunci.",
+  "log.failed": "Log tidak dapat disimpan. Pastikan folder Downloads wujud dan cuba lagi."
 }

@@ -7,6 +7,8 @@ import { createLiveSession, type LiveDeps } from '../input/live';
 import { createSimSource, type SimKeys } from '../input/sim';
 
 export interface BuntalBridge {
+  /** Export log (main writes the zip). Optional so test bridges can leave it out. */
+  log?: { export(payload: unknown): Promise<{ ok: boolean; name?: string }> };
   readiness(): Promise<{ verdict: 'ready' | 'limited' | 'blocked' | 'inconclusive'; reason: string }>;
   key: { status(): Promise<KeySource>; get(): Promise<string | null>; set(k: string): Promise<boolean>; clear(): Promise<boolean> };
   source: {
