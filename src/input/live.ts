@@ -91,7 +91,8 @@ export function createLiveSession(o: LiveSessionOptions): LiveSession {
         media.getTracks().forEach((track) => track.stop());
         return false;
       }
-      const s = o.deps.create(options);
+      // Privacy is pinned again at the constructor boundary, so no options object can turn it on (KP4).
+      const s = o.deps.create({ ...options, enableTelemetry: false, enableAccumulatedOutput: false });
       sdk = s;
       wireSdkEvents(s, { decode: o.deps.decode, elapsed, emit: o.onEvent, ended: () => ended, onError: () => void stop('error') });
       try {
