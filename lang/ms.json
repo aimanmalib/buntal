@@ -75,5 +75,12 @@
   "validation.14": "Terlalu jauh. Dekat sedikit.",
   "validation.15": "Muka kau terlalu tinggi dalam gambar. Dongakkan skrin atau duduk lebih rendah.",
   "validation.16": "Muka kau terlalu rendah dalam gambar. Tundukkan skrin atau duduk lebih tinggi.",
-  "validation.17": "Hadap skrin."
+  "validation.17": "Hadap skrin.",
+  "source.simHint": "Tahan B untuk nafas perut, C untuk nafas dada, T untuk bercakap. Lepaskan untuk hembus.",
+  "source.error.no-key": "Masukkan kunci API Presage anda dalam Tetapan untuk guna kamera.",
+  "source.error.no-path": "Tiada rakaman dipilih untuk dimainkan semula.",
+  "source.error.bad-tape": "Rakaman ini tidak dapat dibaca.",
+  "source.error.live-failed": "Bacaan kamera tidak dapat bermula. Pastikan tiada app lain sedang guna kamera.",
+  "source.error.not-main-mode": "Input ini berjalan dalam tetingkap, bukan dari fail.",
+  "source.error.unknown": "Input tidak dapat bermula."
 }

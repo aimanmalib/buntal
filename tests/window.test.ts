@@ -32,3 +32,12 @@ describe('window security', () => {
     expect(csp).not.toMatch(/https?:/);
   });
 });
+
+describe('permission handler', () => {
+  it('grants only media, only to the app pages', async () => {
+    const { allowPermission } = await import('../src/main/window-options');
+    expect(allowPermission('media', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(true);
+    expect(allowPermission('geolocation', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(false);
+    expect(allowPermission('media', 'https://example.com/', 'file:///app/renderer')).toBe(false);
+  });
+});

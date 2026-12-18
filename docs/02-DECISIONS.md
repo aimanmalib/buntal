@@ -96,3 +96,20 @@ real file-mode run then the tape). Choices the PRD leaves open, all in `config/g
 The owner clip has not arrived. Following PRD section 11, Level 2 "Firefly Bend" is the main mode for now and no KP2
 status changes. When the clip arrives the same script runs on it and KP2 is recorded with its numbers.
 Rollback: the analysis is one pure module; windows and thresholds are config values.
+
+## D10 · Live input, input selector and API key storage · 18 Dec 2026
+- Live mode follows the official Electron pattern: the renderer opens the camera (`getUserMedia`, sizes in
+  `config/game.json` `live.camera`, no audio) and hands the stream to the renderer SDK with `useMediaStream`; the main
+  process calls `bindSmartSpectraIpc` only in live mode, so sim and tape sessions never load the SDK's native library.
+- The renderer SDK takes the API key in its constructor, so in live mode the main process passes the key to the app's
+  own page over IPC. Every IPC handler checks that the caller is the app's `file://` page.
+- The key is stored only as Electron `safeStorage` ciphertext (`api-key.bin` in the app data folder). When the OS has no
+  encryption the key is refused, never written in plain text. `SMARTSPECTRA_API_KEY` wins over the saved key and is
+  never written.
+- `BUNTAL_INPUT` picks the source. Live and sim run in the renderer; file (`BUNTAL_FILE`, `BUNTAL_FILE_FPS`) and tape
+  (`BUNTAL_TAPE`) run in the main process and stream tape events to the renderer. All four emit the same tape events.
+- SDK callbacks become tape events in one shared module used by file and live, with one listener per event.
+- The permission handler grants only `media`, only to the app's pages; a matching permission check handler was added.
+- Live mode does not start from the welcome screen: the camera turns on only after the consent screen (S1, next slice).
+- End-to-end tests use Playwright's `_electron` (no browser download); they cover sim and tape, not live (no camera in CI).
+Rollback: each source is its own module behind `createInputController`; removing one leaves the others working.

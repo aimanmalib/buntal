@@ -2,15 +2,12 @@
 // callback into a tape event. Used for development, CI-free measurement runs and the replay fallback (PRD §4.2).
 // The SDK is injected so the logic is testable without native code; `loadNodeSdk()` gives the real one.
 import type { GameConfig } from '../core/config';
-import { fromDecodedMetrics, type DecodedMetricsLike, type EndEvent, type TapeEvent } from '../core/tape';
+import type { DecodedMetricsLike, EndEvent, TapeEvent } from '../core/tape';
 import { buildSdkOptions, type BuntalSdkOptions } from './sdk-options';
+import { errorEvent, wireSdkEvents, type SdkEmitter } from './sdk-events';
 
 /** The part of `SmartSpectraSDK` this module uses. */
-export interface FileSdk {
-  on(event: 'metrics', cb: (buf: Uint8Array, ts: number) => void): this;
-  on(event: 'validationStatus', cb: (code: number, ts: number, hint: string) => void): this;
-  on(event: 'processingStatus', cb: (status: number) => void): this;
-  on(event: 'error', cb: (code: number, message: string, retryable: boolean) => void): this;
+export interface FileSdk extends SdkEmitter {
   useFile(path: string, options: { interframeDelayMs: number; maxDurationMs?: number }): this;
   start(): void;
   stopAsync(): Promise<void>;
@@ -56,6 +53,8 @@ export interface FileSessionOptions {
   elapsed?: () => number;
   /** Safety stop: the session ends with reason 'stopped' after this long even if the SDK never goes idle. */
   timeoutMs?: number;
+  /** Aborting ends the session with reason 'stopped' (the app's Stop button / Esc). */
+  signal?: AbortSignal;
 }
 
 /** Runs one file session to the end. Resolves with the end reason; never throws for SDK runtime errors. */
@@ -80,33 +79,26 @@ export function runFileSession(o: FileSessionOptions): Promise<EndEvent['reason'
     done(reason);
   };
 
-  // Exactly one listener per event: a second 'metrics' listener would replace the first.
-  sdk.on('metrics', (buf, ts) => {
-    if (!ended) o.onEvent(fromDecodedMetrics(o.sdk.decode(buf), ts, elapsed()));
-  });
-  sdk.on('validationStatus', (code, ts) => {
-    if (!ended) o.onEvent({ k: 'validation', at: elapsed(), ts, code });
-  });
-  sdk.on('processingStatus', (status) => {
-    if (ended) return;
-    o.onEvent({ k: 'status', at: elapsed(), status });
-    if (status === o.sdk.running) running = true;
-    else if (status === o.sdk.error) void finish('error');
-    else if (status === o.sdk.idle && running) void finish('complete');
-  });
-  sdk.on('error', (code, message) => {
-    if (ended) return;
-    o.onEvent({ k: 'error', at: elapsed(), code, message });
-    void finish('error');
+  wireSdkEvents(sdk, {
+    decode: o.sdk.decode,
+    elapsed,
+    emit: o.onEvent,
+    ended: () => ended,
+    onStatus: (status) => {
+      if (status === o.sdk.running) running = true;
+      else if (status === o.sdk.error) void finish('error');
+      else if (status === o.sdk.idle && running) void finish('complete');
+    },
+    onError: () => void finish('error'),
   });
 
   sdk.useFile(o.videoPath, { interframeDelayMs: 1000 / o.fps, ...(o.maxDurationMs ? { maxDurationMs: o.maxDurationMs } : {}) });
   if (o.timeoutMs) timer = setTimeout(() => void finish('stopped'), o.timeoutMs);
+  o.signal?.addEventListener('abort', () => void finish('stopped'), { once: true });
   try {
     sdk.start();
   } catch (err) {
-    const e = err as { code?: number; message?: string };
-    o.onEvent({ k: 'error', at: elapsed(), code: typeof e.code === 'number' ? e.code : -1, message: String(e.message ?? err) });
+    o.onEvent(errorEvent(err, elapsed()));
     void finish('error');
   }
   return finished;

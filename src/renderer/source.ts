@@ -1,0 +1,89 @@
+// Renderer input selector: live (camera + renderer SDK), sim (keyboard, in the renderer), file and tape (run in the
+// main process, events arrive over IPC). Every source yields the same tape events, so screens never care which ran.
+import type { GameConfig, InputMode } from '../core/config';
+import type { KeySource } from '../core/ipc';
+import type { TapeEvent } from '../core/tape';
+import { createLiveSession, type LiveDeps } from '../input/live';
+import { createSimSource, type SimKeys } from '../input/sim';
+
+export interface BuntalBridge {
+  key: { status(): Promise<KeySource>; get(): Promise<string | null>; set(k: string): Promise<boolean>; clear(): Promise<boolean> };
+  source: {
+    start(): Promise<{ ok: boolean; reason?: string }>;
+    stop(): Promise<boolean>;
+    onEvent(cb: (e: unknown) => void): void;
+  };
+}
+
+export type StartOutcome = { ok: true } | { ok: false; reason: string };
+
+export interface InputController {
+  start(): Promise<StartOutcome>;
+  stop(): Promise<void>;
+  /** Sim only: which keys are held. */
+  keys: SimKeys;
+}
+
+/** Maps a keyboard key to a sim key using config (hold B = belly, C = chest, T = talk). */
+export function simKeyFor(cfg: GameConfig, key: string): keyof SimKeys | null {
+  const k = key.toLowerCase();
+  const map = cfg.sim.keys as Record<keyof SimKeys, string>;
+  return (Object.keys(map) as Array<keyof SimKeys>).find((name) => map[name] === k) ?? null;
+}
+
+export function createInputController(
+  mode: InputMode,
+  cfg: GameConfig,
+  bridge: BuntalBridge,
+  onEvent: (e: TapeEvent) => void,
+  liveDeps: () => LiveDeps,
+): InputController {
+  const keys: SimKeys = { belly: false, chest: false, talk: false };
+  let stopFn: (() => Promise<void>) | null = null;
+
+  async function startLive(): Promise<StartOutcome> {
+    const apiKey = await bridge.key.get();
+    if (!apiKey) return { ok: false, reason: 'no-key' };
+    const session = createLiveSession({ cfg, apiKey, deps: liveDeps(), onEvent });
+    stopFn = () => session.stop();
+    return (await session.start()) ? { ok: true } : { ok: false, reason: 'live-failed' };
+  }
+
+  function startSim(): StartOutcome {
+    const src = createSimSource(cfg.sim, { seed: cfg.sim.liveSeed, stableMinConfidence: cfg.engine.rateStableMinConfidence });
+    const t0 = performance.now();
+    const timer = setInterval(() => {
+      const at = Math.round(performance.now() - t0);
+      for (const e of src.step(cfg.sim.liveTickMs, keys)) onEvent({ ...e, at });
+    }, cfg.sim.liveTickMs);
+    stopFn = async () => {
+      clearInterval(timer);
+      onEvent({ k: 'end', at: Math.round(performance.now() - t0), reason: 'stopped' });
+    };
+    return { ok: true };
+  }
+
+  async function startMain(): Promise<StartOutcome> {
+    bridge.source.onEvent((e) => onEvent(e as TapeEvent));
+    const r = await bridge.source.start();
+    stopFn = async () => {
+      await bridge.source.stop();
+    };
+    return r.ok ? { ok: true } : { ok: false, reason: r.reason ?? 'unknown' };
+  }
+
+  return {
+    keys,
+    async start() {
+      await this.stop();
+      if (mode === 'live') return startLive();
+      if (mode === 'sim') return startSim();
+      return startMain();
+    },
+    async stop() {
+      const f = stopFn;
+      stopFn = null;
+      await f?.();
+    },
+  };
+}

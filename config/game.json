@@ -2,7 +2,14 @@
   "$comment": "Every tunable value in Buntal lives here. Code reads these; it does not hold them. Units are in the key names.",
   "window": { "width": 1280, "height": 800, "minWidth": 1024, "minHeight": 640 },
   "language": { "default": "en", "available": ["en", "ms"] },
-  "input": { "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT" },
+  "input": {
+    "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT",
+    "fileEnvVar": "BUNTAL_FILE", "fileFpsEnvVar": "BUNTAL_FILE_FPS", "fileFpsDefault": 30, "tapeEnvVar": "BUNTAL_TAPE"
+  },
+  "live": {
+    "$comment": "Live camera: the renderer opens the camera with these constraints and hands the stream to the SDK (useMediaStream).",
+    "camera": { "width": 1280, "height": 720, "fps": 30, "facingMode": "user" }
+  },
   "sdk": {
     "requestedMetrics": ["CHEST_BREATHING", "ABDOMEN_BREATHING", "BREATHING_RATE", "TALKING"],
     "apiKeyEnvVar": "SMARTSPECTRA_API_KEY"
@@ -54,7 +61,8 @@
     "sampleHz": 30, "packetMs": 200, "riseTauS": 0.9, "fallTauS": 1.2,
     "belly": { "upper": 1.5, "lower": 10 }, "chest": { "upper": 10, "lower": 1.2 },
     "noise": 0.2, "talkJitter": 0.8,
-    "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20
+    "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20,
+    "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" }
   },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }

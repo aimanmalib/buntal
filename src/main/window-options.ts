@@ -42,6 +42,11 @@ export function windowOptions(cfg: GameConfig, preloadPath: string, backgroundCo
   };
 }
 
+/** Only the app's own file:// pages may use the camera; every other permission is denied. */
+export function allowPermission(permission: string, url: string, appUrlPrefix: string): boolean {
+  return permission === 'media' && isAppOrigin(url, appUrlPrefix);
+}
+
 /** Only the app's own file:// origin may ask for camera/microphone-free media access. */
 export function isAppOrigin(url: string, appUrlPrefix: string): boolean {
   return url.startsWith(appUrlPrefix);

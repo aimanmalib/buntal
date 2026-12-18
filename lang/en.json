@@ -75,5 +75,12 @@
   "validation.14": "You're too far away. Move a little closer.",
   "validation.15": "Your face is too high in the picture. Tilt the screen up or sit lower.",
   "validation.16": "Your face is too low in the picture. Tilt the screen down or sit higher.",
-  "validation.17": "Face the screen."
+  "validation.17": "Face the screen.",
+  "source.simHint": "Hold B for a belly breath, C for a chest breath, T to talk. Let go to breathe out.",
+  "source.error.no-key": "Add your Presage API key in Settings to use the camera.",
+  "source.error.no-path": "No recording was chosen to replay.",
+  "source.error.bad-tape": "This recording can't be read.",
+  "source.error.live-failed": "The camera reading could not start. Check that no other app is using the camera.",
+  "source.error.not-main-mode": "This input runs inside the window, not from a file.",
+  "source.error.unknown": "The input could not start."
 }

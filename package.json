@@ -23,6 +23,7 @@
     "@smartspectra/node-sdk": "3.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/node": "22.20.8",
     "cross-env": "7.0.3",
     "electron": "45.8.2",
