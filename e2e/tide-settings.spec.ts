@@ -137,6 +137,7 @@ test('settings persist and apply; a round ends on a tide card that saves; export
     await page.locator('#l1-done').press('Enter');
     await expect(page.locator('#app')).toHaveAttribute('data-screen', 'welcome');
     await expect(page.locator('#app')).toHaveAttribute('data-ended', 'stopped');
+    await expect(page.locator('#notice')).toHaveText('Stopped. The camera is off.');
 
     // Export log from Settings: a text-only zip.
     await page.locator('#open-settings').press('Enter');

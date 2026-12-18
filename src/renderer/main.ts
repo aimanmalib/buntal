@@ -136,7 +136,8 @@ const ctx: AppContext = {
     await s?.stop();
     chrome();
     await show('welcome');
-    if (noticeKey) ctx.notice(noticeKey);
+    // Only on Welcome: if the player already moved on (Settings), the notice must not land on that screen.
+    if (noticeKey && current?.id === 'welcome') ctx.notice(noticeKey);
   },
   hasLog: () => !log.isEmpty,
   async exportLog() {

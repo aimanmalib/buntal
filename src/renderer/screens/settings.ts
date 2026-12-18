@@ -190,14 +190,17 @@ export function settingsScreen(ctx: AppContext): Screen {
   return {
     id: 'settings',
     el,
-    async enter() {
+    enter() {
       status.textContent = '';
       delete status.dataset.i18n;
       confirm.hidden = true;
       del.hidden = false;
       sync();
       exportState();
-      await Promise.all([keyStatus(), cameras()]);
+      // Key status and the camera list fill in when they arrive; focus goes to Back at once, so a slow camera list
+      // never moves focus away from whatever the player reached in the meantime.
+      void keyStatus();
+      void cameras();
       return back;
     },
     relabel: sync,
