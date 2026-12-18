@@ -1,0 +1,14 @@
+/* Print style for the owner setup notes (docs/SETUP-*.md). Fonts come from assets/fonts, bundled with the app. */
+@font-face { font-family: Figtree; src: url('../assets/fonts/figtree-latin.woff2') format('woff2'); font-weight: 300 900; }
+@font-face { font-family: Figtree; src: url('../assets/fonts/figtree-latin-ext.woff2') format('woff2'); font-weight: 300 900; unicode-range: U+0100-024F; }
+@page { size: A4; margin: 16mm 16mm 18mm; }
+html { font: 10.5pt/1.45 Figtree, system-ui, sans-serif; color: #181818; }
+body { max-width: none; margin: 0; padding: 0; }
+header#title-block-header { display: none; }
+h1 { font-size: 20pt; line-height: 1.15; margin: 0 0 8pt; border-bottom: 3pt solid #ff2f00; padding-bottom: 6pt; }
+h2 { font-size: 12.5pt; margin: 14pt 0 4pt; break-after: avoid; }
+p, li { margin: 3pt 0; }
+ol, ul { padding-left: 16pt; }
+li { break-inside: avoid; }
+strong { font-weight: 700; }
+code { font-family: ui-monospace, monospace; font-size: 9pt; background: #f3f1eb; padding: 0 2pt; border-radius: 2pt; }

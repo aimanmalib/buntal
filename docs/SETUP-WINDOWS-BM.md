@@ -10,7 +10,7 @@ Anda perlukan: laptop Windows 10/11 64-bit, kamera laptop, kunci API Presage and
 
 ## 1. Buka zip
 
-1. Muat turun `presage-r2-buntal-win-v0.1.zip` dari FILE DROP.
+1. Muat turun `presage-r2-buntal-win-v1.0.zip` dari FILE DROP.
 2. Klik kanan fail itu, pilih **Extract All…**, kemudian **Extract**. Jangan jalankan dari dalam zip.
 3. Dalam folder baharu, klik dua kali **Buntal.exe**.
 4. Jika keluar «Windows protected your PC»: klik **More info**, kemudian **Run anyway**.

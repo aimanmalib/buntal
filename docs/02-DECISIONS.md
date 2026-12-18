@@ -364,3 +364,20 @@ the `halt.*` lang keys and config blocks, and `fault` from the sim controller; t
 - The level end-to-end test waits up to 120 s for a 40 s round to end: the round clock runs on signal frames, so a
   loaded machine plays it slower than wall time, and the old 40 s wait failed twice on a busy host.
 Rollback: the text files are independent; the two consent strings are one key each in `lang/*.json`.
+
+## D21 · Version 1.0.0, its Windows zip and the recording-day note · 18 Dec 2026
+
+- 1.0.0 is the build the final demo is recorded with. It carries no new behaviour over the last commits; the version
+  number, the changelog and the tag `v1.0.0` mark the state the judges download. The Windows zip is built from the
+  tag by `scripts/build-win.sh` off the shared host and attached to a draft GitHub release; its size and SHA-256 go
+  in `docs/MEASUREMENTS.md` § Builds. The draft becomes visible when the repository opens.
+- One Windows zip at a time is handed to the owner. The first-try note now names the 1.0.0 zip, so both setup notes
+  point at the same file.
+- `docs/SETUP-K3-BM.md` is the recording-day note (Malay, for the owner): turn on the demo recorder on the consent
+  screen, one take follows the video script order (consent, framing, calibration, a chest breath then belly breaths,
+  one short spoken line to show the talking pause, Firefly Bend, tide card), 2 to 3 takes, and upload the `.webm`
+  with its `.jsonl` tape. The recording stops with the session, so the Settings shot in the script is captured
+  separately in simulation.
+- Setup notes are printed to PDF by `scripts/kit-pdf.mjs`: pandoc makes the HTML and Electron's own Chromium prints it
+  (no separate browser or LaTeX on the build host), with the bundled Figtree font.
+Rollback: the tag and the draft release can be deleted; the version field is one line.

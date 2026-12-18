@@ -2,8 +2,9 @@
 
 All notable changes to Buntal. Dates are UTC.
 
-## Unreleased
+## 1.0.0 · 2026-12-18
 
+- Windows x64 zip 1.0.0, attached to the GitHub release.
 - Consent and data section (`docs/CONSENT.md`) written from measured network and file runs.
 - Consent screen text now says the SDK checks the key and usage, and that the SDK writes small text logs to the temp folder.
 - README with a judge quick test, measured results and limits.
