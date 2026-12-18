@@ -82,3 +82,17 @@ the PRD is silent, the simplest choice was taken; each value lives in `config/ga
   callers leave it out of calibration and scoring.
 - The engine reports no lead and no lift until a calibration has passed, which is what routes play to Level 2.
 Rollback: every threshold is a config value; the segmenter is one class and can be swapped without touching callers.
+
+## D9 · G1 analysis, and play without the owner clip for now · 18 Dec 2026
+`src/core/g1.ts` scores H1 and H4 from a tape; `scripts/g1-analyse.mjs` is the command line around it (tape in, or one
+real file-mode run then the tape). Choices the PRD leaves open, all in `config/game.json` under `g1`:
+- Segment windows are seconds from the first guide beep; `--offset` says where that beep sits in the clip, so a clip
+  that starts early still lines up.
+- The first 5 s after each switch are skipped (`settleS`), so the breath that straddles a beep counts for neither kind.
+- A breath counts for a segment only when it starts and ends inside the window, and only when it does not overlap talking.
+- Test breaths are classified against the calibration midpoint theta with no hysteresis: each test breath is judged alone.
+- G1 is "not measurable", not "fail", when calibration lacks breaths or either kind has fewer than 3 test breaths.
+- H4 uses `stable` readings at or above the confidence floor that fall inside the paced segment.
+The owner clip has not arrived. Following PRD section 11, Level 2 "Firefly Bend" is the main mode for now and no KP2
+status changes. When the clip arrives the same script runs on it and KP2 is recorded with its numbers.
+Rollback: the analysis is one pure module; windows and thresholds are config values.

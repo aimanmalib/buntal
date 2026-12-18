@@ -42,6 +42,11 @@
   },
   "talking": { "pauseAfterS": 0.5, "resumeAfterS": 1.5 },
   "level2": { "durationS": 120, "exhaleEpsilon": 0.05, "exhaleMinS": 0.3, "currentGain": 1, "currentMax": 1 },
+  "g1": {
+    "$comment": "G1 / H1 / H4 analysis of the guided owner clip (PRD 3). Segment windows are seconds from the first guide beep: 0-60 normal, 60-120 chest, 120-180 belly, 180-240 belly at the pacer. settleS skips the switch at the start of a segment.",
+    "chestSegmentS": [60, 120], "bellySegmentS": [120, 180], "pacedSegmentS": [180, 240], "settleS": 5,
+    "minTestBreathsPerKind": 3, "passAccuracy": 0.8, "passShareDifference": 0.1, "pacerBreathsPerMin": 6
+  },
   "recorder": { "defaultOn": false, "fps": 30, "width": 1920, "height": 1080, "fileTemplate": "buntal-demo-{YYYYMMDD-HHMM}.webm" },
   "exportLog": { "fileTemplate": "buntal-log-{YYYYMMDD-HHMM}.zip" },
   "sim": {

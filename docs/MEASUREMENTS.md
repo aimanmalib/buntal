@@ -3,6 +3,30 @@
 Every number in the README, the post and the video comes from this file. Each row says how it was measured.
 Rows marked "pending" have not been measured yet.
 
+## H1 · Belly and chest breaths separate (gate G1)
+
+Status: **pending owner clip.** H1 needs the guided 4 min 30 s clip (normal, chest, belly, belly at 6 breaths per minute).
+
+Method: `node scripts/g1-analyse.mjs --video <clip> --out <tape> --offset <s>` runs the clip once through the SDK at 1x
+(file mode), then replays the tape through the same breath engine the game uses. Breaths that overlap talking are left out.
+The first 3 breaths of the chest segment and of the belly segment calibrate the threshold; every later breath in those
+segments is a test breath. Pass = test accuracy at least 0.80 and belly share difference at least 0.10.
+Segment windows, the 5 s settle time at each switch and the thresholds live in `config/game.json` under `g1`.
+
+| Input | Verdict | Breaths (clean) | Accuracy | Share difference | AUC |
+|---|---|---|---|---|---|
+| stock clip S1 tape (run 1) | not measurable | 10 (0) | — | — | — |
+| synthetic dry run, guided layout (keyboard simulator, no person) | pass | 40 (40) | 1.00 (n 14) | 0.744 | 1.00 |
+
+The stock clip shows the script end to end on real SDK output, but the presenter talks through every breath, so no
+breath is clean and nothing is scored. The synthetic row only checks the layout and the arithmetic; it says nothing
+about real bodies.
+
+## H4 · Breathing rate against a pacer
+
+Status: **pending owner clip** (segment 4, belly breathing with a 6 breaths per minute audio pacer). Reported by the same
+script: absolute error of `stable` breathing-rate readings only, no pass mark.
+
 ## H7 · Real SDK runs (credit use)
 
 Development runs on recorded tapes (`BUNTAL_INPUT=tape`) and the keyboard simulator, so real SDK runs stay few.
