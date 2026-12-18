@@ -33,6 +33,12 @@ describe('banned-claims gate', () => {
     expect(findBanned(text, rules).map((h) => h.match.toLowerCase())).toEqual(['heal']);
   });
 
+  it('scans every public text file: app text, README, post, consent, video script, measurements', () => {
+    for (const t of ['lang', 'README.md', 'docs/hantar', 'docs/CONSENT.md', 'docs/VIDEO-SCRIPT.md', 'docs/MEASUREMENTS.md']) {
+      expect(rules.scan).toContain(t);
+    }
+  });
+
   it('finds nothing in the shipped public text', () => {
     const root = resolve(__dirname, '..');
     expect(scan(rules.scan.map((t: string) => resolve(root, t)), rules)).toEqual([]);

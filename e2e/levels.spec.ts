@@ -39,7 +39,7 @@ async function endPanelHoldsAcrossLanguages(page: Page, id: 'l1' | 'l2', title: 
 const num = async (page: Page, sel: string, attr: string) => Number((await page.locator(sel).getAttribute(attr)) ?? 'NaN');
 
 test('both levels play from the keyboard: belly lifts, chest hiccups, breathing out drives the river', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: 'sim', BUNTAL_ROUND_S: '40' };
   delete env.SMARTSPECTRA_API_KEY;
   const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
@@ -116,7 +116,8 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await page.keyboard.press('p');
   await expect(l1).toHaveAttribute('data-pause', '');
 
-  await expect(l1).toHaveAttribute('data-done', 'true', { timeout: 40_000 });
+  // Round time runs on signal frames, so a loaded machine plays a 40 s round slower than 40 s of wall time.
+  await expect(l1).toHaveAttribute('data-done', 'true', { timeout: 120_000 });
   await expect(page.locator('#l1-end')).toBeVisible();
   await expect(page.locator('#l1-to-l2')).toBeFocused();
   await shot(page, 'l1-end');
@@ -145,7 +146,7 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   // The estuary layers follow the river: breathing out moves the world too.
   expect(await num(page, '#world', 'data-travel')).toBeGreaterThan(travelAtInhale);
 
-  await expect(l2).toHaveAttribute('data-done', 'true', { timeout: 40_000 });
+  await expect(l2).toHaveAttribute('data-done', 'true', { timeout: 120_000 });
   await expect(page.locator('#l2-end')).toBeVisible();
   await expect(page.locator('#l2-again')).toBeFocused();
   await expect(page.locator('#l2-to-l1')).toBeVisible();

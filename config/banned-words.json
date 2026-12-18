@@ -1,7 +1,20 @@
 {
   "$comment": "Banned-claims gate (scripts/kata-larangan.mjs). Case-insensitive regular expressions. Buntal is a game, not a health product. See docs/02-DECISIONS.md D4.",
-  "scan": ["lang", "README.md", "docs/hantar"],
-  "extensions": [".json", ".md", ".txt", ".html"],
+  "scan": [
+    "lang",
+    "README.md",
+    "docs/hantar",
+    "docs/CONSENT.md",
+    "docs/VIDEO-SCRIPT.md",
+    "docs/MEASUREMENTS.md",
+    "CHANGELOG.md"
+  ],
+  "extensions": [
+    ".json",
+    ".md",
+    ".txt",
+    ".html"
+  ],
   "patterns": [
     "diagnos",
     "\\btreat",

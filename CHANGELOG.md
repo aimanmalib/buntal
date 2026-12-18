@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to Buntal. Dates are UTC.
+
+## Unreleased
+
+- Consent and data section (`docs/CONSENT.md`) written from measured network and file runs.
+- Consent screen text now says the SDK checks the key and usage, and that the SDK writes small text logs to the temp folder.
+- README with a judge quick test, measured results and limits.
+- Community files: contributing guide, code of conduct, security policy, issue and pull request templates.
+
+## 0.1.0 · 2026-12-18
+
+- First Windows x64 zip for a real-laptop try.
+- Breath engine (chest and belly share per breath), calibration, Level 1 "Belly" and Level 2 "Firefly Bend".
+- Four inputs: live camera, video file, tape replay and keyboard simulator.
+- Welcome, consent, framing, calibration, tide card and Settings screens in English and Malay.
+- Mangrove estuary in three parallax layers, synthesised sound with captions, high contrast and reduced motion.
+- Demo recorder (off by default), Export log, Delete everything.
+- An input that ends mid-round stops the level and names the cause.
