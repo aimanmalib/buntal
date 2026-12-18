@@ -36,3 +36,23 @@ that is fixed upstream. The renderer runs with `contextIsolation: true` and `nod
 is off because the SDK's Electron preload bridge needs `require` in the preload, as in the official Electron sample.
 Camera permission is granted only to pages loaded from the app's own folder. The "no reading" placeholder for breathing
 rate is an en dash, because public text avoids the long dash.
+
+## D6 · File mode, tapes and the keyboard simulator · 18 Dec 2026
+
+File mode (`src/input/file.ts`) plays a recorded clip through the SDK in the main process at 1x
+(`interframeDelayMs = 1000 / fps`), with exactly one listener per SDK event. End of file is an idle status seen after a
+running status, so an idle status before playback cannot end the session early. The SDK is injected, so the logic is
+tested without native code; the same module runs in plain Node for measurement scripts (`scripts/file-session.mjs`).
+SDK options are built in one place (`src/input/sdk-options.ts`): only chest breathing, abdomen breathing, breathing rate
+and talking can be requested, and telemetry and accumulated output are fixed off in code, not in config.
+
+A tape is JSON Lines: a version-1 header, then `metrics`, `validation`, `status`, `error` and `end` events. A metrics event
+keeps only the two breathing traces, breathing rate (value, confidence, stable) and talking; every other decoded field is
+dropped before anything is written. Tapes of real sessions stay outside the repository; only synthetic tapes are committed.
+
+The simulator (`src/input/sim.ts`) is deterministic for a seed. Hold B = belly inhale, hold C = chest inhale, release =
+exhale, hold T = talk. Its scale and rate cadence follow the first real file-mode tape (traces about ±10 to 20, a rate
+reading about every 3 s). The simulator's rate window is 30 s so that a slow pace of 6 breaths per minute still collects
+three breaths. Packets are batched every 200 ms to keep fixtures small; the real SDK sends one or two samples per packet.
+Committed fixtures are checked byte for byte against `scripts/make-sim.mjs` output in the tests.
+Rollback: the simulator values live in `config/game.json` under `sim`; schedules live in `fixtures/sim-schedules.json`.

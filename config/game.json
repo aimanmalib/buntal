@@ -40,5 +40,12 @@
   "level2": { "durationS": 120, "exhaleEpsilon": 0.05, "exhaleMinS": 0.3, "currentGain": 1, "currentMax": 1 },
   "recorder": { "defaultOn": false, "fps": 30, "width": 1920, "height": 1080, "fileTemplate": "buntal-demo-{YYYYMMDD-HHMM}.webm" },
   "exportLog": { "fileTemplate": "buntal-log-{YYYYMMDD-HHMM}.zip" },
+  "sim": {
+    "$comment": "Keyboard simulator: hold B = belly inhale, hold C = chest inhale, release = exhale, hold T = talk. Scale and rate cadence follow a real SDK file-mode tape (traces about plus or minus 10 to 20, rate about every 3 s); packets are batched to keep fixtures small.",
+    "sampleHz": 30, "packetMs": 200, "riseTauS": 0.9, "fallTauS": 1.2,
+    "belly": { "upper": 1.5, "lower": 10 }, "chest": { "upper": 10, "lower": 1.2 },
+    "noise": 0.2, "talkJitter": 0.8,
+    "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20
+  },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }

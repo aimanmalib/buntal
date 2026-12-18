@@ -1,0 +1,33 @@
+{
+  "$comment": "Scripted keyboard sessions rendered by scripts/make-sim.mjs into fixtures/sim-<name>.jsonl. Synthetic only: no person, no camera. Keys: B belly inhale, C chest inhale, T talk, empty = exhale or rest.",
+  "schedules": [
+    {
+      "name": "belly",
+      "note": "rest, then six belly breaths at 6 breaths per minute",
+      "seed": 11,
+      "steps": [{ "keys": "", "s": 2 }, { "repeat": 6, "steps": [{ "keys": "B", "s": 4 }, { "keys": "", "s": 6 }] }]
+    },
+    {
+      "name": "chest",
+      "note": "rest, then six chest breaths at 6 breaths per minute",
+      "seed": 12,
+      "steps": [{ "keys": "", "s": 2 }, { "repeat": 6, "steps": [{ "keys": "C", "s": 4 }, { "keys": "", "s": 6 }] }]
+    },
+    {
+      "name": "session",
+      "note": "calibration (3 chest, 3 belly), play with a chest slip, talking pause, still gap, belly again",
+      "seed": 13,
+      "steps": [
+        { "keys": "", "s": 2 },
+        { "repeat": 3, "steps": [{ "keys": "C", "s": 3 }, { "keys": "", "s": 4 }] },
+        { "repeat": 3, "steps": [{ "keys": "B", "s": 3 }, { "keys": "", "s": 4 }] },
+        { "repeat": 3, "steps": [{ "keys": "B", "s": 4 }, { "keys": "", "s": 6 }] },
+        { "keys": "C", "s": 3 }, { "keys": "", "s": 4 },
+        { "keys": "T", "s": 3 },
+        { "keys": "", "s": 5 },
+        { "repeat": 2, "steps": [{ "keys": "BC", "s": 3.5 }, { "keys": "", "s": 5 }] },
+        { "repeat": 2, "steps": [{ "keys": "B", "s": 4 }, { "keys": "", "s": 6 }] }
+      ]
+    }
+  ]
+}
