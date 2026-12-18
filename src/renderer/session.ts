@@ -1,6 +1,6 @@
 // One play session: the input controller plus the shared breath engine, the S2 ready gate and the S3 calibration run.
 // Every source (live, file, tape, sim) feeds the same tape events, so screens only listen to SessionUpdate.
-import { BreathEngine, type Frame } from '../core/breath';
+import { BreathEngine, type Breath, type Frame } from '../core/breath';
 import { CalibrationRun, type CalibProgress } from '../core/calib-run';
 import type { GameConfig, InputMode } from '../core/config';
 import { ReadyGate, type ReadyStatus } from '../core/ready';
@@ -11,6 +11,8 @@ import { createInputController, type BuntalBridge, type InputController, type St
 export interface SessionUpdate {
   event: TapeEvent;
   frames: Frame[];
+  /** Breaths completed by these frames (the levels use them for pace and counts). */
+  breaths: Breath[];
   ready: ReadyStatus;
   calib: CalibProgress | null;
 }
@@ -59,6 +61,16 @@ export class PlaySession {
     return this.calib?.progress() ?? null;
   }
 
+  /** Latest stable breathing rate (breaths per minute), or null: the screens show a dash. */
+  get rate(): number | null {
+    return this.engine.rate;
+  }
+
+  /** True when S3 passed on this session, so Level 1 can run. */
+  get canPlayBelly(): boolean {
+    return !!this.engine.calibration?.pass;
+  }
+
   get ready(): ReadyStatus {
     return this.gate.status();
   }
@@ -68,10 +80,12 @@ export class PlaySession {
     if (e.k === 'end') this.ended = e;
     const ready = this.gate.push(e);
     let frames: Frame[] = [];
+    let breaths: Breath[] = [];
     let calib = this.calib?.progress() ?? null;
     if (e.k === 'metrics') {
       const out = this.engine.push(e);
       frames = out.frames;
+      breaths = out.breaths;
       if (frames.length) this.lastUs = frames[frames.length - 1].t;
       if (this.calib) {
         calib = this.calib.push(out.breaths, this.lastUs, e.at);
@@ -79,6 +93,6 @@ export class PlaySession {
         if (calib.result) this.engine.calibration = calib.result.pass ? calib.result : null;
       }
     }
-    this.listener?.({ event: e, frames, ready, calib });
+    this.listener?.({ event: e, frames, breaths, ready, calib });
   }
 }

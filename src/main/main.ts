@@ -91,7 +91,10 @@ function createWindow(): void {
     const { bindSmartSpectraIpc } = require('@smartspectra/node-sdk/main');
     bindSmartSpectraIpc(win);
   }
-  void win.loadFile(join(rendererDir, 'index.html'), { query: { input: inputMode } });
+  const query: Record<string, string> = { input: inputMode };
+  const roundS = Number(process.env[config.input.roundSecondsEnvVar]);
+  if (Number.isFinite(roundS) && roundS > 0) query.roundS = String(roundS);
+  void win.loadFile(join(rendererDir, 'index.html'), { query });
 }
 
 app.whenReady().then(() => {

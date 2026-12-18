@@ -1,0 +1,170 @@
+// The shell both levels share (PRD 4.1 S4-S5): a full-window stage over the estuary, the level name and goal, the
+// count, the breathing rate (stable readings only, PRD 4.3 step 7), the live two-wave strip, a caption line for what
+// just happened, Pause (button or P), and the end panel. Esc is not handled here: it stops the session everywhere.
+import type { Frame } from '../../core/breath';
+import { SignalWatch, type PauseReason } from '../../core/game/common';
+import { BUNTAL } from '../art';
+import { button, h, setText } from '../dom';
+import { FramePlayer } from '../frame-player';
+import type { SessionUpdate } from '../session';
+import { createWaveStrip, type WaveStrip } from '../wave';
+import type { AppContext } from './context';
+
+export interface PlayShell {
+  el: HTMLElement;
+  stage: HTMLElement;
+  /** Right-hand HUD column (count, rate, Pause). */
+  side: HTMLElement;
+  fish: HTMLElement;
+  count: HTMLElement;
+  countLabel: HTMLElement;
+  caption: HTMLElement;
+  pauseBtn: HTMLButtonElement;
+  end: HTMLElement;
+  endTitle: HTMLElement;
+  endLine: HTMLElement;
+  endActions: HTMLElement;
+  signal: SignalWatch;
+  /** Shows a caption for `ms` (the latest one wins); pause captions stay until play resumes. */
+  say(key: string, vars?: Record<string, string | number>, ms?: number): void;
+  setPause(reason: PauseReason | null, code: number | null): void;
+  update(u: SessionUpdate): void;
+  start(): void;
+  stop(): void;
+  stalled(): boolean;
+  rate(): void;
+}
+
+export function playShell(
+  ctx: AppContext,
+  id: 'l1' | 'l2',
+  onFrame: (f: Frame) => void,
+  onTick: (nowMs: number) => void,
+): PlayShell {
+  const ui = ctx.cfg.ui;
+  const stage = h('div', { class: 'stage-play', 'aria-hidden': 'true' });
+  const fish = h('div', { class: 'fish', html: BUNTAL });
+  stage.append(fish);
+  const count = h('span', { class: 'count-value', id: `${id}-count` }, '0');
+  const countLabel = h('span', { class: 'count-name' });
+  const rateValue = h('span', { class: 'rate-value', id: `${id}-rate` });
+  const caption = h('p', { class: 'caption', id: `${id}-caption`, 'aria-live': 'polite' });
+  const pauseBtn = button(`${id}-pause`, 'play.pause', 'quiet');
+  const canvas = h('canvas', { class: 'wave-canvas', role: 'img', 'data-i18n-label': 'wave.label' });
+  const side = h(
+    'div',
+    { class: 'hud-side' },
+    h('p', { class: 'tally' }, count, countLabel),
+    h('p', { class: 'rate' }, h('span', { class: 'rate-name', i18n: 'play.rate' }), rateValue),
+    pauseBtn,
+  );
+  const endTitle = h('h2', { id: `${id}-end-title` });
+  const endLine = h('p', { class: 'end-line' });
+  const endActions = h('div', { class: 'actions' });
+  const end = h('div', { class: 'end-panel', id: `${id}-end`, role: 'dialog', 'aria-labelledby': `${id}-end-title`, hidden: true }, endTitle, endLine, endActions);
+  const el = h(
+    'section',
+    { class: `screen play ${id}`, 'aria-labelledby': `${id}-title`, 'data-level': id },
+    stage,
+    h(
+      'div',
+      { class: 'hud' },
+      h('div', { class: 'hud-title' }, h('h2', { id: `${id}-title`, i18n: `${id}.name` }), h('p', { class: 'goal', i18n: `${id}.goal` })),
+      side,
+    ),
+    h(
+      'div',
+      { class: 'hud-low' },
+      h('div', { class: 'wave' }, canvas, h('span', { class: 'wave-tag chest', i18n: 'wave.chest' }), h('span', { class: 'wave-tag belly', i18n: 'wave.belly' })),
+      h('div', { class: 'caption-wrap' }, caption, h('p', { class: 'pause-hint', i18n: 'play.pauseHint' })),
+    ),
+    end,
+  );
+  let wave: WaveStrip | null = null;
+  let captionUntil = 0;
+  let pausedKey = '';
+  const signal = new SignalWatch(ctx.cfg.level1.pauseInvalidS);
+  const player = new FramePlayer(
+    { hz: ctx.cfg.engine.resampleHz, lagFrames: ui.playbackLagFrames, maxLagFrames: ui.maxLagFrames, stalledS: ui.stalledInputS },
+    onFrame,
+    (now) => {
+      if (!pausedKey && captionUntil && now > captionUntil) {
+        caption.textContent = '';
+        delete caption.dataset.i18n;
+        captionUntil = 0;
+      }
+      onTick(now);
+    },
+  );
+
+  const shell: PlayShell = {
+    el, stage, side, fish, count, countLabel, caption, pauseBtn, end, endTitle, endLine, endActions, signal,
+    say(key, vars, ms = 3500) {
+      if (pausedKey) return;
+      setText(caption, key, vars);
+      captionUntil = performance.now() + ms;
+    },
+    setPause(reason, code) {
+      el.dataset.pause = reason ?? '';
+      const key = reason === 'signal' && code === null ? 'play.paused.stalled' : reason ? `play.paused.${reason}` : '';
+      const vars = reason === 'signal' && code !== null ? { reason: validationText(code) } : undefined;
+      const sig = reason ? key + JSON.stringify(vars ?? '') : '';
+      if (sig === pausedKey) return;
+      pausedKey = sig;
+      if (reason) setText(caption, key, vars);
+      else {
+        caption.textContent = '';
+        delete caption.dataset.i18n;
+      }
+      setText(pauseBtn, reason === 'user' ? 'play.resume' : 'play.pause');
+    },
+    update(u) {
+      if (u.event.k === 'validation') signal.validation(u.event.code, u.event.at);
+      else signal.tick(u.event.at);
+      wave?.push(u.frames);
+      player.push(u.frames);
+    },
+    start() {
+      wave ??= createWaveStrip(canvas, ui.waveSeconds, ctx.cfg.engine.resampleHz);
+      end.hidden = true;
+      el.dataset.done = '';
+      pausedKey = '';
+      caption.textContent = '';
+      player.start();
+      shell.rate();
+    },
+    stop() {
+      player.stop();
+    },
+    stalled: () => player.stalled,
+    rate() {
+      const r = ctx.session()?.rate ?? null;
+      if (r === null) setText(rateValue, 'play.rateNone');
+      else setText(rateValue, 'play.rateValue', { v: Math.round(r) });
+    },
+  };
+
+  function validationText(code: number): string {
+    // The friendly ValidationStatus line in the current language (lang/*.json, PRD 4.2).
+    const probe = h('span');
+    setText(probe, `validation.${code}`);
+    return probe.textContent ?? '';
+  }
+
+  return shell;
+}
+
+/** Vertical position of Buntal on the stage for a height 0..1, as a fraction of the stage height from the top. */
+export function stageY(ctx: AppContext, y: number): number {
+  const { stageRestY, stageTopY } = ctx.cfg.ui;
+  return stageRestY + (stageTopY - stageRestY) * y;
+}
+
+/** Applies height and puff to the Buntal element with transforms only (no layout, no filters). */
+export function placeFish(fish: HTMLElement, stage: HTMLElement, xFrac: number, yFrac: number, puff: number): void {
+  const w = stage.clientWidth;
+  const hgt = stage.clientHeight;
+  fish.style.transform = `translate(${(xFrac * w).toFixed(1)}px, ${(yFrac * hgt).toFixed(1)}px) translate(-50%, -50%)`;
+  fish.style.setProperty('--puff', puff.toFixed(3));
+  fish.classList.toggle('spiky', puff > 0.7);
+}

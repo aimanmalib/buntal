@@ -4,7 +4,7 @@ import type { Lang } from '../../core/i18n';
 import type { PlaySession, SessionUpdate } from '../session';
 import type { BuntalBridge } from '../source';
 
-export type ScreenId = 'welcome' | 'consent' | 'ready' | 'calib' | 'level';
+export type ScreenId = 'welcome' | 'consent' | 'ready' | 'calib' | 'l1' | 'l2';
 
 export interface Screen {
   id: ScreenId;
@@ -13,6 +13,8 @@ export interface Screen {
   enter(arg?: string): HTMLElement | null | Promise<HTMLElement | null>;
   leave?(): void;
   update?(u: SessionUpdate): void;
+  /** Keys the screen handles itself (after Esc and the simulator keys). */
+  key?(e: KeyboardEvent): void;
   /** Re-renders text that depends on language and is not data-i18n (rare). */
   relabel?(): void;
 }

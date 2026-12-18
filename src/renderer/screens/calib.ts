@@ -1,6 +1,5 @@
 // S3 Calibration (PRD 4.1): three chest breaths, then three belly breaths, then the honest result. Pass leads to
-// Level 1 "Belly", fail to Level 2 "Firefly Bend". [Redo] is always there. Also the placeholder level screen that
-// P2c replaces with the two games.
+// Level 1 "Belly", fail to Level 2 "Firefly Bend". [Redo] is always there.
 import { figure } from '../art';
 import { button, h, setText } from '../dom';
 import { createWaveStrip, type WaveStrip } from '../wave';
@@ -48,7 +47,7 @@ export function calibScreen(ctx: AppContext): Screen {
   );
   let wave: WaveStrip | null = null;
   let shown = '';
-  let level = 'l2';
+  let level: 'l1' | 'l2' = 'l2';
 
   function fill(list: HTMLElement, n: number): void {
     list.querySelectorAll('.pip').forEach((p, i) => p.classList.toggle('on', i < n));
@@ -91,7 +90,7 @@ export function calibScreen(ctx: AppContext): Screen {
     render(s.startCalibration());
   }
 
-  next.addEventListener('click', () => ctx.go('level', level));
+  next.addEventListener('click', () => ctx.go(level));
   redo.addEventListener('click', () => {
     begin();
     redo.focus();
@@ -109,28 +108,6 @@ export function calibScreen(ctx: AppContext): Screen {
       wave ??= createWaveStrip(canvas, ctx.cfg.ui.waveSeconds, ctx.cfg.engine.resampleHz);
       begin();
       return redo;
-    },
-  };
-}
-
-/** Holds the chosen level until P2c brings the games. */
-export function levelScreen(ctx: AppContext): Screen {
-  const title = h('h2', { id: 'level-title' });
-  const recal = button('level-recal', 'calib.again', 'secondary');
-  const el = h(
-    'section',
-    { class: 'screen level', 'aria-labelledby': 'level-title' },
-    h('div', { class: 'copy' }, title, h('p', { class: 'lede', i18n: 'play.next' }), h('div', { class: 'actions' }, recal)),
-  );
-  recal.addEventListener('click', () => ctx.go('calib'));
-  return {
-    id: 'level',
-    el,
-    enter(arg) {
-      const lvl = arg === 'l1' ? 'l1' : 'l2';
-      el.dataset.level = lvl;
-      setText(title, `${lvl}.name`);
-      return recal;
     },
   };
 }

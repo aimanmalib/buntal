@@ -4,7 +4,8 @@
   "language": { "default": "en", "available": ["en", "ms"] },
   "input": {
     "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT",
-    "fileEnvVar": "BUNTAL_FILE", "fileFpsEnvVar": "BUNTAL_FILE_FPS", "fileFpsDefault": 30, "tapeEnvVar": "BUNTAL_TAPE"
+    "fileEnvVar": "BUNTAL_FILE", "fileFpsEnvVar": "BUNTAL_FILE_FPS", "fileFpsDefault": 30, "tapeEnvVar": "BUNTAL_TAPE",
+    "roundSecondsEnvVar": "BUNTAL_ROUND_S"
   },
   "live": {
     "$comment": "Live camera: the renderer opens the camera with these constraints and hands the stream to the SDK (useMediaStream).",
@@ -43,6 +44,7 @@
     "phaseTimeoutS": 45
   },
   "level1": {
+    "$comment": "Belly level. Heights are 0 (rest) to 1 (a full belly breath, the calibrated median). fishX, hitX are fractions of the stage width; planktonHeight is the range a cluster appears at. Pace = median of the last paceBreaths breath lengths x planktonPaceFactor, kept between fastestPaceS and 60 / slowestPaceBreathsPerMin seconds.",
     "durationS": 180,
     "classifyAfterInhaleS": 0.6,
     "hysteresis": 0.02,
@@ -50,10 +52,26 @@
     "springOmegaRadS": 6,
     "planktonPaceFactor": 1.15,
     "slowestPaceBreathsPerMin": 6,
+    "fastestPaceS": 3,
+    "startPaceS": 7,
+    "paceBreaths": 3,
+    "firstClusterS": 3,
+    "planktonTravelS": 5,
+    "planktonHeight": [0.55, 0.85],
+    "clusterSize": 3,
+    "clusterSpacingS": 0.45,
+    "clusterArc": 0.08,
+    "fishX": 0.24,
+    "hitX": 0.05,
+    "hitY": 0.2,
     "pauseInvalidS": 1
   },
   "talking": { "pauseAfterS": 0.5, "resumeAfterS": 1.5 },
-  "level2": { "durationS": 120, "exhaleEpsilon": 0.05, "exhaleMinS": 0.3, "currentGain": 1, "currentMax": 1 },
+  "level2": {
+    "$comment": "Firefly Bend. Distances are river units; speedAtMax is units per second at currentMax. A root arch is met softly when the current is at most gateSoftCurrent, otherwise Buntal bounces back bounceBack units (no fail).",
+    "durationS": 120, "exhaleEpsilon": 0.05, "exhaleMinS": 0.3, "currentGain": 0.6, "currentMax": 1,
+    "riverLength": 60, "speedAtMax": 2.4, "gateEvery": 15, "gateSoftCurrent": 0.95, "bounceBack": 1.5
+  },
   "g1": {
     "$comment": "G1 / H1 / H4 analysis of the guided owner clip (PRD 3). Segment windows are seconds from the first guide beep: 0-60 normal, 60-120 chest, 120-180 belly, 180-240 belly at the pacer. settleS skips the switch at the start of a segment.",
     "chestSegmentS": [60, 120], "bellySegmentS": [120, 180], "pacedSegmentS": [180, 240], "settleS": 5,
@@ -69,6 +87,10 @@
     "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20,
     "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" }
   },
-  "ui": { "$comment": "Screen display values.", "waveSeconds": 12 },
+  "ui": {
+    "$comment": "Screen display values. Stage heights are fractions of the stage from the top: Buntal at rest (stageRestY) and at a full belly breath (stageTopY). playbackLagFrames: frames queued before the level plays them smoothly at 30 per second; maxLagFrames: beyond this the level catches up at once.",
+    "waveSeconds": 12, "stageRestY": 0.8, "stageTopY": 0.5, "playbackLagFrames": 6, "maxLagFrames": 30, "stalledInputS": 1.5,
+    "riverViewUnits": 18
+  },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }

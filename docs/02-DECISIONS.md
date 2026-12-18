@@ -139,3 +139,32 @@ Rollback: each source is its own module behind `createInputController`; removing
 - The level screens are a placeholder that names the chosen level until the games land.
 Rollback: each screen is one module behind the router in `src/renderer/main.ts`; the readiness check is one IPC
 handler and can be removed without touching play.
+
+## D12 · Level 1 "Belly" and Level 2 "Firefly Bend" · 18 Dec 2026
+- Both levels are pure, frame-driven classes in `src/core/game/` (`l1.ts`, `l2.ts`, `common.ts`). The game clock
+  advances one engine frame (1/30 s) at a time, so a replayed tape plays the same game every time and a stalled input
+  freezes play instead of running the clock out. The renderer replays frames at 30 per second through a short queue
+  (`src/renderer/frame-player.ts`, `ui.playbackLagFrames`, `ui.maxLagFrames`) because inputs arrive in bursts.
+- Pauses: talking (engine), a ValidationStatus other than OK for `level1.pauseInvalidS`, no frames for
+  `ui.stalledInputS`, or the player (Pause button or P). Esc keeps the promise made on the consent screen: it stops
+  the session and turns the camera off from any screen, so it is not reused as a game pause. Note: PRD 4.1 S4 lists
+  Esc among the pauses; stopping also pauses, and P is the in-game pause.
+- Level 1 pace: clusters of `clusterSize` plankton arrive every median(last `paceBreaths` breath lengths) x 1.15,
+  kept between `fastestPaceS` and 60 / 6 = 10 s (KP7). Before any breath the pace is `startPaceS`. Plankton sit at
+  0.55 to 0.85 of a full belly breath (the calibrated median), so a full belly breath reaches them and a chest breath
+  (lift x 0.15) never does. There is no countdown on screen (KP7: no timer that hurries the player); the round ends
+  after `durationS` of play.
+- Level 2 tuning on the committed synthetic session tape: with `currentGain` 1 the current sat at its cap on more
+  than half of all out-breath frames, so a fast breath out went as far as a slow one. `currentGain` 0.6 puts the
+  median out-breath just under the cap and lets a long, slow breath out travel further than a sharp one (unit test).
+  Root arches every `gateEvery` units: met with a current above `gateSoftCurrent` (0.95), Buntal bounces back
+  `bounceBack` units with a caption; nothing fails. On the mixed synthetic session (talking, chest and belly) a round
+  covers about two thirds of the river. P3d retunes these numbers on real tapes.
+- `BUNTAL_ROUND_S` (config `input.roundSecondsEnvVar`) shortens both rounds for demos, the judge quick test and the
+  end-to-end tests. It can only shorten, never lengthen.
+- In play the world slides up so the water fills most of the window and Buntal stays under the surface. Motion is
+  transform and opacity only; no filters.
+- The end panel shows plankton (or distance), belly-led breaths n/N (or slow breaths out) and the next level. It is
+  the interim end of a round until the Tide card (S6) arrives.
+Rollback: the levels are two screens behind the router; removing them returns the calibration screen's button to a
+placeholder without touching the engine.

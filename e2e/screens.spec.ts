@@ -84,8 +84,8 @@ test('simulation walks Welcome, Consent, Ready and Calibration with the keyboard
   await shot(page, 's3-calib-pass');
 
   await page.keyboard.press('Enter');
-  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'level');
-  await expect(page.locator('.level')).toHaveAttribute('data-level', 'l1');
+  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'l1');
+  await expect(page.locator('.play')).toHaveAttribute('data-level', 'l1');
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#app')).toHaveAttribute('data-screen', 'welcome');

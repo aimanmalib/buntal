@@ -1,4 +1,4 @@
-// Renderer entry: the header (brand, input chip, Stop, language) and the screen router for S0 to S3.
+// Renderer entry: the header (brand, input chip, Stop, language) and the screen router for S0 to S5.
 // Esc always backs out: on Consent it means "Not now"; once a session runs it stops it, which turns the camera off.
 import { isLang, otherLang, type Lang } from '../core/i18n';
 import { config, resolveInputMode, type InputMode } from '../core/config';
@@ -6,7 +6,9 @@ import type { TapeEvent } from '../core/tape';
 import { rendererSdkDeps } from '../input/live-sdk';
 import { MARK } from './art';
 import { setLang, setText, translate } from './dom';
-import { calibScreen, levelScreen } from './screens/calib';
+import { calibScreen } from './screens/calib';
+import { level1Screen } from './screens/level1';
+import { level2Screen } from './screens/level2';
 import type { AppContext, Screen, ScreenId } from './screens/context';
 import { readyScreen } from './screens/ready';
 import { consentScreen, welcomeScreen } from './screens/welcome';
@@ -16,6 +18,12 @@ import { simKeyFor, type BuntalBridge } from './source';
 
 const params = new URLSearchParams(location.search);
 const envMode: InputMode = resolveInputMode(params.get('input') ?? undefined);
+// A shorter round for demos and tests (BUNTAL_ROUND_S): both levels end after this many seconds of play.
+const roundS = Number(params.get('roundS'));
+if (roundS > 0) {
+  config.level1.durationS = Math.min(config.level1.durationS, roundS);
+  config.level2.durationS = Math.min(config.level2.durationS, roundS);
+}
 const bridge = (window as unknown as { buntal: BuntalBridge }).buntal;
 const app = document.getElementById('app') as HTMLElement;
 const host = document.getElementById('screen') as HTMLElement;
@@ -93,7 +101,8 @@ const screens: Record<ScreenId, Screen> = {
   consent: consentScreen(ctx),
   ready: readyScreen(ctx),
   calib: calibScreen(ctx),
-  level: levelScreen(ctx),
+  l1: level1Screen(ctx),
+  l2: level2Screen(ctx),
 };
 
 async function show(id: ScreenId, arg?: string): Promise<void> {
@@ -136,7 +145,10 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (session) void ctx.stopSession();
     else if (current && current.id !== 'welcome') void show('welcome');
-  } else setKey(e, true);
+  } else {
+    setKey(e, true);
+    if ((e.target as HTMLElement | null)?.tagName !== 'INPUT') current?.key?.(e);
+  }
 });
 window.addEventListener('keyup', (e) => setKey(e, false));
 
