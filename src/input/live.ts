@@ -6,7 +6,7 @@ import type { DecodedMetricsLike, EndEvent, TapeEvent } from '../core/tape';
 import { buildSdkOptions, type BuntalSdkOptions } from './sdk-options';
 import { errorEvent, wireSdkEvents, type SdkEmitter } from './sdk-events';
 
-/** The part of the renderer `SmartSpectraSDK` this module uses. `requestInsight` is deliberately absent (KP3). */
+/** The part of the renderer `SmartSpectraSDK` this module uses. The SDK insight request call is deliberately absent (KP3). */
 export interface LiveSdk extends SdkEmitter {
   useMediaStream(stream: MediaStream): this;
   start(): Promise<void>;
