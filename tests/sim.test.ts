@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { config } from '../src/core/config';
 import { parseTape, summarizeTape, type MetricsEvent } from '../src/core/tape';
 import { createSimSource, keysFrom, scheduleToTape, type SimSchedule } from '../src/input/sim';
-import schedules from '../fixtures/sim-schedules.json';
+import schedules from '../config/sim-schedules.json';
 
 const fixture = (name: string) => readFileSync(new URL(`../fixtures/sim-${name}.jsonl`, import.meta.url), 'utf8');
 const all = schedules.schedules as SimSchedule[];

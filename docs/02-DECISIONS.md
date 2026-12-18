@@ -56,3 +56,9 @@ reading about every 3 s). The simulator's rate window is 30 s so that a slow pac
 three breaths. Packets are batched every 200 ms to keep fixtures small; the real SDK sends one or two samples per packet.
 Committed fixtures are checked byte for byte against `scripts/make-sim.mjs` output in the tests.
 Rollback: the simulator values live in `config/game.json` under `sim`; schedules live in `fixtures/sim-schedules.json`.
+
+## D7 · Simulator schedules live in config · 18 Dec 2026
+Overrides: D6 (location of the schedules file only).
+`fixtures/` holds synthetic `sim-*.jsonl` tapes and nothing else, so the schedule source moved to
+`config/sim-schedules.json`. `scripts/make-sim.mjs` and the fixture test read it from there; tapes are unchanged.
+Rollback: move the file back and update the two paths.
