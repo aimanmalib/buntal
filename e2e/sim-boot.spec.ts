@@ -14,9 +14,10 @@ test('sim mode boots without SDK, key or camera and plays keyboard breaths', asy
   const page = await app.firstWindow();
   await expect(page.locator('#mode')).toHaveText('Simulation: keyboard-driven, no camera');
   await expect(page.locator('#start')).toBeFocused();
-  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter'); // Welcome -> Consent
+  await page.keyboard.press('Enter'); // Consent -> Ready, the session starts
   await expect(page.locator('#app')).toHaveAttribute('data-source', 'sim');
-  await expect(page.locator('#notice')).toContainText('Hold B');
+  await expect(page.locator('#sim-hint')).toContainText('Hold B');
   await page.keyboard.down('b');
   await page.waitForTimeout(1200);
   await page.keyboard.up('b');
@@ -31,7 +32,8 @@ test('tape mode without a tape says so instead of crashing', async () => {
   const page = await app.firstWindow();
   await expect(page.locator('#mode')).toHaveText('Replay of a recorded session');
   await page.locator('#start').click();
-  await expect(page.locator('#notice')).toHaveText('No recording was chosen to replay.');
+  await page.locator('#consent-go').click();
+  await expect(page.locator('#ready-status')).toHaveText('No recording was chosen to replay.');
   await app.close();
 });
 
@@ -41,6 +43,7 @@ test('tape mode replays a committed synthetic tape through the main process', as
   const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
   const page = await app.firstWindow();
   await page.locator('#start').click();
+  await page.locator('#consent-go').click();
   await expect.poll(async () => Number(await page.locator('#app').getAttribute('data-metrics')), { timeout: 10_000 }).toBeGreaterThan(5);
   await page.keyboard.press('Escape');
   await expect(page.locator('#app')).toHaveAttribute('data-ended', /stopped|complete/);

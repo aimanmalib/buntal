@@ -1,19 +1,38 @@
-import { isLang, otherLang, t, type Lang } from '../core/i18n';
+// Renderer entry: the header (brand, input chip, Stop, language) and the screen router for S0 to S3.
+// Esc always backs out: on Consent it means "Not now"; once a session runs it stops it, which turns the camera off.
+import { isLang, otherLang, type Lang } from '../core/i18n';
 import { config, resolveInputMode, type InputMode } from '../core/config';
 import type { TapeEvent } from '../core/tape';
 import { rendererSdkDeps } from '../input/live-sdk';
-import { createInputController, simKeyFor, type BuntalBridge, type InputController } from './source';
+import { MARK } from './art';
+import { setLang, setText, translate } from './dom';
+import { calibScreen, levelScreen } from './screens/calib';
+import type { AppContext, Screen, ScreenId } from './screens/context';
+import { readyScreen } from './screens/ready';
+import { consentScreen, welcomeScreen } from './screens/welcome';
+import { PlaySession } from './session';
+import { worldSvg } from './world';
+import { simKeyFor, type BuntalBridge } from './source';
 
 const params = new URLSearchParams(location.search);
-const input: InputMode = resolveInputMode(params.get('input') ?? undefined);
+const envMode: InputMode = resolveInputMode(params.get('input') ?? undefined);
 const bridge = (window as unknown as { buntal: BuntalBridge }).buntal;
 const app = document.getElementById('app') as HTMLElement;
-let lang: Lang = isLang(config.language.default) ? config.language.default : 'en';
-let noticeKey = '';
+const host = document.getElementById('screen') as HTMLElement;
+const modeChip = document.getElementById('mode') as HTMLElement;
+const stopBtn = document.getElementById('stop') as HTMLButtonElement;
+const simHint = document.getElementById('sim-hint') as HTMLElement;
+(document.getElementById('world') as HTMLElement).innerHTML = worldSvg();
+(document.getElementById('brand-mark') as HTMLElement).innerHTML = MARK;
 
-// Event counters on #app: read by the end-to-end test now, replaced by the game screens in P2b/P2c.
+let lang: Lang = isLang(config.language.default) ? config.language.default : 'en';
+let mode: InputMode = envMode;
+let session: PlaySession | null = null;
+let current: Screen | null = null;
+
+// Test hooks on #app: event counts and the end reason (read by the end-to-end tests).
 const counts = { events: 0, metrics: 0 };
-function onEvent(e: TapeEvent): void {
+function tap(e: TapeEvent): void {
   counts.events++;
   if (e.k === 'metrics') counts.metrics++;
   app.dataset.events = String(counts.events);
@@ -21,57 +40,105 @@ function onEvent(e: TapeEvent): void {
   if (e.k === 'end') app.dataset.ended = e.reason;
 }
 
-let active: InputController | null = null;
-async function run(mode: InputMode): Promise<void> {
-  await active?.stop();
-  active = createInputController(mode, config, bridge, onEvent, rendererSdkDeps);
-  app.dataset.source = mode;
-  delete app.dataset.ended;
-  const r = await active.start();
-  noticeKey = r.ok ? (mode === 'sim' ? 'source.simHint' : '') : `source.error.${r.reason}`;
-  render();
+function chrome(): void {
+  modeChip.hidden = mode === 'live';
+  if (mode !== 'live') setText(modeChip, `mode.${mode}`);
+  stopBtn.hidden = !session;
+  simHint.hidden = !(session && mode === 'sim');
+}
+
+const ctx: AppContext = {
+  cfg: config,
+  bridge,
+  lang: () => lang,
+  mode: () => mode,
+  setMode(m) {
+    mode = m;
+    chrome();
+  },
+  go: (id, arg) => void show(id, arg),
+  session: () => session,
+  async startSession() {
+    await session?.stop();
+    session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap);
+    session.listen((u) => current?.update?.(u));
+    app.dataset.source = mode;
+    delete app.dataset.ended;
+    chrome();
+    const r = await session.start();
+    if (!r.ok) {
+      session = null;
+      chrome();
+      return `source.error.${r.reason}`;
+    }
+    return null;
+  },
+  async stopSession(noticeKey = 'session.stopped') {
+    const s = session;
+    session = null;
+    s?.listen(null);
+    await s?.stop();
+    chrome();
+    await show('welcome');
+    if (noticeKey) ctx.notice(noticeKey);
+  },
+  notice(key, vars) {
+    const n = document.getElementById('notice');
+    if (n) setText(n, key, vars);
+  },
+};
+
+const screens: Record<ScreenId, Screen> = {
+  welcome: welcomeScreen(ctx),
+  consent: consentScreen(ctx),
+  ready: readyScreen(ctx),
+  calib: calibScreen(ctx),
+  level: levelScreen(ctx),
+};
+
+async function show(id: ScreenId, arg?: string): Promise<void> {
+  if (current && current.id !== id) current.leave?.();
+  const next = screens[id];
+  if (id === 'welcome') {
+    const n = document.getElementById('notice');
+    if (n) n.textContent = '';
+  }
+  current = next;
+  app.dataset.screen = id;
+  host.replaceChildren(next.el);
+  translate(next.el, lang);
+  const focus = await next.enter(arg);
+  if (current !== next) return;
+  translate(next.el, lang);
+  (focus ?? next.el.querySelector<HTMLElement>('button:not([hidden]):not([disabled])'))?.focus();
 }
 
 function render(): void {
   document.documentElement.lang = lang;
-  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {
-    el.textContent = t(lang, el.dataset.i18n ?? '');
-  });
-  const langBtn = document.getElementById('lang');
-  if (langBtn) langBtn.textContent = t(lang, 'lang.switch');
-  const shown = (app.dataset.source as InputMode | undefined) ?? input;
-  const mode = document.getElementById('mode');
-  if (mode) {
-    mode.hidden = shown === 'live';
-    mode.textContent = shown === 'live' ? '' : t(lang, `mode.${shown}`);
-  }
-  const notice = document.getElementById('notice');
-  if (notice) {
-    notice.hidden = !noticeKey;
-    notice.textContent = noticeKey ? t(lang, noticeKey) : '';
-  }
+  setLang(lang);
+  translate(document, lang);
+  chrome();
 }
 
 document.getElementById('lang')?.addEventListener('click', () => {
   lang = otherLang(lang);
   render();
 });
-// Live mode starts only after the consent screen (S1, P2b); until then Start runs the non-camera inputs only.
-document.getElementById('start')?.addEventListener('click', () => {
-  if (input !== 'live') void run(input);
-});
-document.getElementById('try-sim')?.addEventListener('click', () => void run('sim'));
+stopBtn.addEventListener('click', () => void ctx.stopSession());
 
 function setKey(e: KeyboardEvent, down: boolean): void {
-  if (!active || app.dataset.source !== 'sim' || e.repeat) return;
+  if (!session || session.mode !== 'sim' || e.repeat) return;
+  if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
   const k = simKeyFor(config, e.key);
-  if (k) active.keys[k] = down;
+  if (k) session.controller.keys[k] = down;
 }
 window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') void active?.stop();
-  else setKey(e, true);
+  if (e.key === 'Escape') {
+    if (session) void ctx.stopSession();
+    else if (current && current.id !== 'welcome') void show('welcome');
+  } else setKey(e, true);
 });
 window.addEventListener('keyup', (e) => setKey(e, false));
 
 render();
-document.getElementById('start')?.focus();
+void show('welcome');
