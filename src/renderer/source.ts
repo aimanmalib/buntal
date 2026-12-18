@@ -7,6 +7,7 @@ import { createLiveSession, type LiveDeps } from '../input/live';
 import { createSimSource, type SimKeys } from '../input/sim';
 
 export interface BuntalBridge {
+  readiness(): Promise<{ verdict: 'ready' | 'limited' | 'blocked' | 'inconclusive'; reason: string }>;
   key: { status(): Promise<KeySource>; get(): Promise<string | null>; set(k: string): Promise<boolean>; clear(): Promise<boolean> };
   source: {
     start(): Promise<{ ok: boolean; reason?: string }>;
@@ -20,6 +21,8 @@ export type StartOutcome = { ok: true } | { ok: false; reason: string };
 export interface InputController {
   start(): Promise<StartOutcome>;
   stop(): Promise<void>;
+  /** Live only: the open camera stream, for the framing preview. */
+  preview(): MediaStream | null;
   /** Sim only: which keys are held. */
   keys: SimKeys;
 }
@@ -40,12 +43,14 @@ export function createInputController(
 ): InputController {
   const keys: SimKeys = { belly: false, chest: false, talk: false };
   let stopFn: (() => Promise<void>) | null = null;
+  let stream: () => MediaStream | null = () => null;
 
   async function startLive(): Promise<StartOutcome> {
     const apiKey = await bridge.key.get();
     if (!apiKey) return { ok: false, reason: 'no-key' };
     const session = createLiveSession({ cfg, apiKey, deps: liveDeps(), onEvent });
     stopFn = () => session.stop();
+    stream = () => session.stream();
     return (await session.start()) ? { ok: true } : { ok: false, reason: 'live-failed' };
   }
 
@@ -74,6 +79,7 @@ export function createInputController(
 
   return {
     keys,
+    preview: () => stream(),
     async start() {
       await this.stop();
       if (mode === 'live') return startLive();

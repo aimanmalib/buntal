@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('buntal', {
     set: (key: string) => ipcRenderer.invoke(IPC.keySet, key),
     clear: () => ipcRenderer.invoke(IPC.keyClear),
   },
+  readiness: () => ipcRenderer.invoke(IPC.readiness),
   source: {
     start: () => ipcRenderer.invoke(IPC.sourceStart),
     stop: () => ipcRenderer.invoke(IPC.sourceStop),

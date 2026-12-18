@@ -6,6 +6,7 @@ import { config, resolveInputMode } from '../core/config';
 import { IPC } from '../core/ipc';
 import { loadNodeSdk } from '../input/file';
 import { createKeyStore } from './key-store';
+import { checkReadiness, nodeReadinessDeps } from './readiness';
 import { startMainSource } from './sources';
 import { allowPermission, isAppOrigin, windowOptions } from './window-options';
 
@@ -64,9 +65,15 @@ function registerIpc(win: BrowserWindow): void {
     stop = null;
     return true;
   });
+  // Live only, before the renderer opens the camera (PRD 4.1 S2). Other inputs have no camera to check.
+  ipcMain.handle(IPC.readiness, (e) =>
+    fromApp(e) && inputMode === 'live'
+      ? checkReadiness(nodeReadinessDeps(config, () => keys.get()))
+      : { verdict: 'inconclusive', reason: 'not-live' },
+  );
   win.on('closed', () => {
     stop?.();
-    for (const ch of [IPC.keyStatus, IPC.keyGet, IPC.keySet, IPC.keyClear, IPC.sourceStart, IPC.sourceStop]) ipcMain.removeHandler(ch);
+    for (const ch of [IPC.keyStatus, IPC.keyGet, IPC.keySet, IPC.keyClear, IPC.sourceStart, IPC.sourceStop, IPC.readiness]) ipcMain.removeHandler(ch);
   });
 }
 

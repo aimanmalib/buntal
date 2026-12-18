@@ -113,3 +113,29 @@ Rollback: the analysis is one pure module; windows and thresholds are config val
 - Live mode does not start from the welcome screen: the camera turns on only after the consent screen (S1, next slice).
 - End-to-end tests use Playwright's `_electron` (no browser download); they cover sim and tape, not live (no camera in CI).
 Rollback: each source is its own module behind `createInputController`; removing one leaves the others working.
+
+## D11 · Welcome, consent, framing and calibration screens · 18 Dec 2026
+- Consent (S1) comes before every session, not only live play. In simulation and replays the main button reads
+  "Continue with the camera off" and a note says the camera stays off, so a judge in simulation still reads the data
+  notes. Esc on Consent means "Not now"; once a session runs, Esc or Stop ends it and returns to Welcome.
+- The renderer SDK has no `checkDeviceReadiness()`; the Node SDK does, and only for a camera configured with
+  `useCamera()`. In live mode the main process builds a short-lived Node SDK (telemetry and accumulated output off,
+  pinned at the constructor), runs the check before the renderer opens the camera, then destroys it. `blocked` stops
+  the screen with the SDK's reason and offers simulation; `limited` shows the reason and continues; `inconclusive`
+  is silent. Which verdicts are shown is config (`ready.warnVerdicts`).
+- The S2 gate (`src/core/ready.ts`) uses the event clock. "Flowing" means samples keep arriving and their range over
+  `ready.flatWindowS` (2 s) is above `ready.flatRange` (0.05 SDK units); an empty or flat belly trace while the chest
+  flows for 3 s shows the waistline message. Once passed, the gate stays passed for that session.
+- When live mode has no key yet, the framing screen asks for it (stored with `safeStorage`, as in D10). The full
+  Settings screen arrives later; this keeps the owner's first Windows run possible.
+- Calibration (`src/core/calib-run.ts`) counts a breath for the current phase only when it starts after the phase
+  began and does not overlap talking. A phase that waits longer than `calibration.phaseTimeoutS` (45 s) ends the run
+  as "too few breaths", shown honestly with Redo. A pass hands theta and the lift gain to the engine for Level 1.
+- The screens are plain TypeScript and DOM, one module per screen, with text keys from `lang/*.json` translated in
+  place on a language switch. Live regions only change when their text changes.
+- Look: the estuary is drawn procedurally in SVG from a seeded generator (no image assets); Figtree (SIL OFL 1.1,
+  licence in `assets/fonts/`) is bundled. Motion is transform and opacity only. The page CSP stays strict
+  (`style-src 'self'`), so firefly rhythms are CSS classes, not inline styles.
+- The level screens are a placeholder that names the chosen level until the games land.
+Rollback: each screen is one module behind the router in `src/renderer/main.ts`; the readiness check is one IPC
+handler and can be removed without touching play.

@@ -7,6 +7,7 @@ export const IPC = {
   sourceStart: 'buntal:source:start',
   sourceStop: 'buntal:source:stop',
   sourceEvent: 'buntal:source:event',
+  readiness: 'buntal:readiness',
 } as const;
 
 /** Where the active API key comes from. 'env' wins over 'stored' so development and CI never touch saved keys. */

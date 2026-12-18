@@ -14,7 +14,11 @@
     "requestedMetrics": ["CHEST_BREATHING", "ABDOMEN_BREATHING", "BREATHING_RATE", "TALKING"],
     "apiKeyEnvVar": "SMARTSPECTRA_API_KEY"
   },
-  "ready": { "validationOkSeconds": 5, "lowerTraceFlowingSeconds": 10, "lowerTraceMissingSeconds": 3 },
+  "ready": {
+    "$comment": "S2 gate. A trace is flowing when samples arrive and their range over flatWindowS is above flatRange (SDK units). Readiness verdicts listed in warnVerdicts are shown to the player.",
+    "validationOkSeconds": 5, "lowerTraceFlowingSeconds": 10, "lowerTraceMissingSeconds": 3,
+    "flatWindowS": 2, "flatRange": 0.05, "warnVerdicts": ["blocked", "limited"]
+  },
   "engine": {
     "resampleHz": 30,
     "emaTauMs": 150,
@@ -35,7 +39,8 @@
     "bellyBreaths": 3,
     "minShareDifference": 0.1,
     "minCorrectOfSix": 5,
-    "approxDurationS": 60
+    "approxDurationS": 60,
+    "phaseTimeoutS": 45
   },
   "level1": {
     "durationS": 180,
@@ -64,5 +69,6 @@
     "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20,
     "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" }
   },
+  "ui": { "$comment": "Screen display values.", "waveSeconds": 12 },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }
