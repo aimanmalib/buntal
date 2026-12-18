@@ -1,0 +1,17 @@
+/* Deck theme for the pakej deck engine. The engine reads --paper (background), --ink (text) and --accent;
+   in the app --ink is the dark estuary colour, so the deck maps the app's own tokens onto those names here
+   (values stay in src/renderer/styles.css). Fonts: the same bundled Figtree files, paths relative to this folder. */
+:root {
+  --paper: var(--root);
+  --ink: var(--cream);
+  --accent: var(--amber);
+  --muted: var(--cream-soft);
+  --font-display: "Figtree", system-ui, sans-serif;
+  --font-sans: "Figtree", system-ui, sans-serif;
+}
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  src: url("../assets/fonts/figtree-latin.woff2") format("woff2");
+}

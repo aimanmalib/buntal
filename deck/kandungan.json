@@ -1,0 +1,184 @@
+{
+  "tajuk": "Buntal",
+  "bahasa": "en",
+  "label": "Join the Presage SmartSpectra SDK Challenge: Round Two",
+  "sumber": [
+    "README.md",
+    "docs/MEASUREMENTS.md",
+    "config/game.json"
+  ],
+  "tema": [
+    "src/renderer/styles.css",
+    "deck/tema.css"
+  ],
+  "slaid": [
+    {
+      "jenis": "kulit",
+      "tajuk": "Buntal",
+      "lead": "A pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.",
+      "kaki": [
+        "https://aimanmalib.com",
+        "Aiman Malib, Malaysia. Solo build."
+      ]
+    },
+    {
+      "jenis": "petikan",
+      "tajuk": "Belly or chest, from one webcam",
+      "kriteria": "Originality and Creativity",
+      "kiri": {
+        "sumber": "Today",
+        "teks": "\"Breathe into your belly\" is the most common breathing instruction there is. A breathing app plays an animation and hopes. A chest strap measures one place.",
+        "nada": "lama"
+      },
+      "kanan": {
+        "sumber": "With Buntal",
+        "teks": "The SDK gives a chest wave and a belly wave from one ordinary webcam. Buntal turns the gap between them into a game.",
+        "nada": "kini"
+      }
+    },
+    {
+      "jenis": "gambar",
+      "tajuk": "A belly breath lifts Buntal",
+      "kriteria": "Originality and Creativity",
+      "lead": "He puffs up and rises to the glowing plankton, in a Malaysian mangrove estuary at dusk.",
+      "gambar": "../docs/media/belly.jpg",
+      "kapsyen": "Level 1: the chest and belly waves are drawn in the bottom right"
+    },
+    {
+      "jenis": "gambar",
+      "tajuk": "A chest breath gives a hiccup",
+      "kriteria": "Use of Underlying Technology",
+      "lead": "Same game, same breath in. Only which part of you moved is different, and the fish stays down.",
+      "gambar": "../docs/media/hiccup.jpg",
+      "kapsyen": "Level 1: a chest-led breath, no lift"
+    },
+    {
+      "jenis": "langkah",
+      "tajuk": "Two SDK waves decide the game",
+      "kriteria": "Use of Underlying Technology",
+      "poin": [
+        "Four metrics only: chest wave, belly wave, rate and talking. Telemetry is off in code.",
+        "Rate shows only when stable. Talking pauses play."
+      ],
+      "langkah": [
+        {
+          "nama": "Two waves",
+          "kecil": "upperTrace and lowerTrace, smoothed, drift removed"
+        },
+        {
+          "nama": "Belly share per breath",
+          "kecil": "belly movement against chest, line set by calibration",
+          "utama": true
+        },
+        {
+          "nama": "The fish",
+          "kecil": "belly-led lifts Buntal, chest-led gives a hiccup"
+        }
+      ]
+    },
+    {
+      "jenis": "angka",
+      "tajuk": "Measured, not guessed",
+      "kriteria": "Use of Underlying Technology",
+      "angka": [
+        {
+          "nilai": "500 ms",
+          "label": "median delay the game adds, belly wave to fish rising"
+        },
+        {
+          "nilai": "633 ms",
+          "label": "p90 of the same delay, over 11 breaths"
+        },
+        {
+          "nilai": "1",
+          "label": "host the SDK contacted in a session"
+        },
+        {
+          "nilai": "4",
+          "label": "real SDK runs while building, the rest on tapes"
+        }
+      ],
+      "kaki": [
+        "Source: the measurements file in the repository"
+      ]
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Hands free after Start",
+      "kriteria": "Usability and User Experience",
+      "poin": [
+        "Every menu works from the keyboard alone, with visible focus.",
+        "Reduced motion, high contrast and sound captions in Settings.",
+        "English or Malay, with a switch on every screen.",
+        "If chest and belly do not separate in calibration, the game says so and offers Redo or Level 2."
+      ],
+      "gambar": "../docs/media/river.jpg"
+    },
+    {
+      "jenis": "gambar",
+      "tajuk": "The tide card",
+      "kriteria": "Usability and User Experience",
+      "lead": "Each round ends with belly-led breaths n of N and the last minute of both waves. Saving it is your choice.",
+      "gambar": "../docs/media/card.jpg",
+      "kapsyen": "End of a round in Level 1"
+    },
+    {
+      "jenis": "biasa",
+      "tajuk": "Consent first",
+      "kriteria": "Usability and User Experience",
+      "poin": [
+        "The camera turns on only after a consent screen.",
+        "Telemetry is off in code, with no switch.",
+        "Buntal saves nothing unless you choose to: a tide card, a log export or a demo recording.",
+        "Buntal is a game. It does not diagnose, treat or give health advice."
+      ]
+    },
+    {
+      "jenis": "terminal",
+      "tajuk": "Try it without a camera",
+      "kriteria": "Usability and User Experience",
+      "arahan": "npm ci && npm run sim",
+      "baris": [
+        {
+          "teks": "Hold B for a belly breath and Buntal rises",
+          "nada": "tumpu"
+        },
+        {
+          "teks": "Hold C for a chest breath and he hiccups"
+        },
+        {
+          "teks": "Hold T to talk and play pauses"
+        },
+        {
+          "teks": "No camera and no API key needed"
+        }
+      ]
+    },
+    {
+      "jenis": "seterusnya",
+      "tajuk": "What's next",
+      "jalan": [
+        "Both levels play from the live camera, a video file, a recorded tape or the keyboard simulator.",
+        "A Windows build boots and the simulator plays."
+      ],
+      "had": [
+        "Whether chest and belly separate well on a real body through a laptop camera is not measured yet, so Level 2 is the main mode.",
+        "The live camera on Windows is not proven yet. macOS is untested."
+      ],
+      "langkah": [
+        {
+          "nama": "Measure on a real person",
+          "buka": "Run my guided clip through the analysis script and publish the result."
+        },
+        {
+          "nama": "First live Windows session",
+          "buka": "Play on my own laptop and read the stability log."
+        },
+        {
+          "nama": "Tune from real tapes",
+          "buka": "Set the thresholds in config/game.json from real sessions."
+        }
+      ]
+    }
+  ]
+}

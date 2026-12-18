@@ -1,0 +1,41 @@
+{
+  "enjin": "pakej-juri",
+  "versi": "855a7dd15cd9",
+  "rupa": "studio",
+  "masa": "2026-12-18T22:40:36Z",
+  "pdf": "docs/deck.pdf",
+  "sha256_pdf": "6655c6ba609b8ed62166124cba5d95c64f11b7d158abf9948477abd8fff93f9a",
+  "bait_pdf": 555558,
+  "html": "deck/index.html",
+  "slaid": 11,
+  "pptx": null,
+  "kandungan": {
+    "fail": "deck/kandungan.json",
+    "sha256": "45c4289563fc5d28b9f9f73901b4eef93f279c0aeb5b9c9007200c775ce0e1e1"
+  },
+  "sumber": [
+    "README.md",
+    "docs/MEASUREMENTS.md",
+    "config/game.json"
+  ],
+  "tema": {
+    "fail": [
+      "src/renderer/styles.css",
+      "deck/tema.css"
+    ],
+    "token": {
+      "latar": "--paper",
+      "dakwat": "--ink",
+      "aksen": "--accent",
+      "lembut": "--muted",
+      "garis": "--line",
+      "fon_teks": "--font-sans",
+      "fon_paparan": "--font-display",
+      "fon_mono": "sandaran"
+    },
+    "fon_dibuang": [
+      "fonts/figtree-latin-ext.woff2",
+      "fonts/figtree-latin.woff2"
+    ]
+  }
+}

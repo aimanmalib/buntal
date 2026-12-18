@@ -7,7 +7,8 @@
     "docs/CONSENT.md",
     "docs/VIDEO-SCRIPT.md",
     "docs/MEASUREMENTS.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "deck/kandungan.json"
   ],
   "extensions": [
     ".json",

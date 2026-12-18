@@ -1,0 +1,54 @@
+[
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nBUNTAL\n\nA pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.\n\nhttps://aimanmalib.com\n\nAiman Malib, Malaysia. Solo build.",
+  "links": [
+   {
+    "href": "https://aimanmalib.com/",
+    "x": 136,
+    "y": 866.21875,
+    "w": 344.375,
+    "h": 33
+   }
+  ]
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nORIGINALITY AND CREATIVITY\nBELLY OR CHEST, FROM ONE WEBCAM\n\n\"Breathe into your belly\" is the most common breathing instruction there is. A breathing app plays an animation and hopes. A chest strap measures one place.\n\nTODAY\n\nThe SDK gives a chest wave and a belly wave from one ordinary webcam. Buntal turns the gap between them into a game.\n\nWITH BUNTAL",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nORIGINALITY AND CREATIVITY\nA BELLY BREATH LIFTS BUNTAL\n\nHe puffs up and rises to the glowing plankton, in a Malaysian mangrove estuary at dusk.\n\nLevel 1: the chest and belly waves are drawn in the bottom right",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nA CHEST BREATH GIVES A HICCUP\n\nSame game, same breath in. Only which part of you moved is different, and the fish stays down.\n\nLevel 1: a chest-led breath, no lift",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nTWO SDK WAVES DECIDE THE GAME\nFour metrics only: chest wave, belly wave, rate and talking. Telemetry is off in code.\nRate shows only when stable. Talking pauses play.\nTwo waves\nupperTrace and lowerTrace, smoothed, drift removed\nBelly share per breath\nbelly movement against chest, line set by calibration\nThe fish\nbelly-led lifts Buntal, chest-led gives a hiccup",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nMEASURED, NOT GUESSED\n500 ms\nmedian delay the game adds, belly wave to fish rising\n633 ms\np90 of the same delay, over 11 breaths\n1\nhost the SDK contacted in a session\n4\nreal SDK runs while building, the rest on tapes\n\nSource: the measurements file in the repository",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nHANDS FREE AFTER START\nEvery menu works from the keyboard alone, with visible focus.\nReduced motion, high contrast and sound captions in Settings.\nEnglish or Malay, with a switch on every screen.\nIf chest and belly do not separate in calibration, the game says so and offers Redo or Level 2.",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTHE TIDE CARD\n\nEach round ends with belly-led breaths n of N and the last minute of both waves. Saving it is your choice.\n\nEnd of a round in Level 1",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nCONSENT FIRST\nThe camera turns on only after a consent screen.\nTelemetry is off in code, with no switch.\nBuntal saves nothing unless you choose to: a tide card, a log export or a demo recording.\nBuntal is a game. It does not diagnose, treat or give health advice.",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTRY IT WITHOUT A CAMERA\nnpm ci && npm run sim\nHold B for a belly breath and Buntal rises\nHold C for a chest breath and he hiccups\nHold T to talk and play pauses\nNo camera and no API key needed",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nWHAT'S NEXT\nMeasure on a real person\nRun my guided clip through the analysis script and publish the result.\nFirst live Windows session\nPlay on my own laptop and read the stability log.\nTune from real tapes\nSet the thresholds in config/game.json from real sessions.\nWORKS\nBoth levels play from the live camera, a video file, a recorded tape or the keyboard simulator.\nA Windows build boots and the simulator plays.\nKNOWN LIMITS\nWhether chest and belly separate well on a real body through a laptop camera is not measured yet, so Level 2 is the main mode.\nThe live camera on Windows is not proven yet. macOS is untested.",
+  "links": []
+ }
+]
