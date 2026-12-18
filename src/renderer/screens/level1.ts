@@ -87,7 +87,7 @@ export function level1Screen(ctx: AppContext): Screen {
   function finish(): void {
     const s = level.state;
     el.dataset.done = 'true';
-    shell.caption.textContent = '';
+    shell.finish();
     setText(shell.endTitle, 'l1.end', { n: s.eaten });
     setText(shell.endLine, 'l1.endBreaths', { b: s.bellyBreaths, n: s.breaths });
     shell.end.hidden = false;

@@ -22,6 +22,19 @@ async function breathe(page: Page, key: 'b' | 'c', times: number, inMs = 2500, o
   }
 }
 
+async function endPanelHoldsAcrossLanguages(page: Page, id: 'l1' | 'l2', title: string): Promise<void> {
+  // Round over: no caption from play survives a language switch, and Pause is gone from behind the panel.
+  await expect(page.locator(`#${id}-pause`)).toBeHidden();
+  await expect(page.locator(`#${id}-caption`)).toHaveText('');
+  await page.locator('#lang').press('Enter');
+  await expect(page.locator(`#${id}-title`)).toHaveText(title);
+  await expect(page.locator(`#${id}-caption`)).toHaveText('');
+  await expect(page.locator(`#${id}-pause`)).toBeHidden();
+  await shot(page, `${id}-end-ms`);
+  await page.locator('#lang').press('Enter');
+  await expect(page.locator(`#${id}-caption`)).toHaveText('');
+}
+
 const num = async (page: Page, sel: string, attr: string) => Number((await page.locator(sel).getAttribute(attr)) ?? 'NaN');
 
 test('both levels play from the keyboard: belly lifts, chest hiccups, breathing out drives the river', async () => {
@@ -103,6 +116,8 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await expect(page.locator('#l1-end')).toBeVisible();
   await expect(page.locator('#l1-to-l2')).toBeFocused();
   await shot(page, 'l1-end');
+  await endPanelHoldsAcrossLanguages(page, 'l1', 'Perut');
+  await page.locator('#l1-to-l2').focus();
   await page.keyboard.press('Enter');
 
   // Level 2
@@ -128,6 +143,7 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await expect(page.locator('#l2-again')).toBeFocused();
   await expect(page.locator('#l2-to-l1')).toBeVisible();
   await shot(page, 'l2-end');
+  await endPanelHoldsAcrossLanguages(page, 'l2', 'Selekoh Kelip-Kelip');
 
   await page.keyboard.press('Escape');
   await expect(page.locator('#app')).toHaveAttribute('data-screen', 'welcome');

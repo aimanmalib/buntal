@@ -168,3 +168,7 @@ handler and can be removed without touching play.
   the interim end of a round until the Tide card (S6) arrives.
 Rollback: the levels are two screens behind the router; removing them returns the calibration screen's button to a
 placeholder without touching the engine.
+- Review fix (P2c): when a round ends the shared play shell owns the end state (`finish()`). It clears the caption
+  together with its translation key, so a language switch on the end panel cannot bring back a stale "breathing out"
+  line, and it hides Pause and the P hint until the next round starts. The chest-breath unit test now also checks
+  that chest breaths are not counted as belly-led, which locks the n/N line on the end panel.

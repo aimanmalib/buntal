@@ -43,6 +43,9 @@ describe('Level 1 "Belly" (PRD 4.1 S4)', () => {
     expect(r.hiccups).toBeGreaterThanOrEqual(8);
     expect(r.maxY).toBeLessThan(config.level1.planktonHeight[0] - config.level1.hitY);
     expect(r.state.eaten).toBe(0);
+    // The end panel reports "n of N led by your belly": chest breaths must not count as belly-led.
+    expect(r.state.breaths).toBeGreaterThanOrEqual(8);
+    expect(r.state.bellyBreaths).toBeLessThanOrEqual(1);
   });
 
   it('sets the plankton pace from the player breath length x 1.15', () => {

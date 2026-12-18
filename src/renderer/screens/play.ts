@@ -30,6 +30,8 @@ export interface PlayShell {
   setPause(reason: PauseReason | null, code: number | null): void;
   update(u: SessionUpdate): void;
   start(): void;
+  /** Round over: clears the caption for good (a language switch must not bring it back) and hides Pause. */
+  finish(): void;
   stop(): void;
   stalled(): boolean;
   rate(): void;
@@ -50,6 +52,7 @@ export function playShell(
   const rateValue = h('span', { class: 'rate-value', id: `${id}-rate` });
   const caption = h('p', { class: 'caption', id: `${id}-caption`, 'aria-live': 'polite' });
   const pauseBtn = button(`${id}-pause`, 'play.pause', 'quiet');
+  const pauseHint = h('p', { class: 'pause-hint', i18n: 'play.pauseHint' });
   const canvas = h('canvas', { class: 'wave-canvas', role: 'img', 'data-i18n-label': 'wave.label' });
   const side = h(
     'div',
@@ -76,23 +79,26 @@ export function playShell(
       'div',
       { class: 'hud-low' },
       h('div', { class: 'wave' }, canvas, h('span', { class: 'wave-tag chest', i18n: 'wave.chest' }), h('span', { class: 'wave-tag belly', i18n: 'wave.belly' })),
-      h('div', { class: 'caption-wrap' }, caption, h('p', { class: 'pause-hint', i18n: 'play.pauseHint' })),
+      h('div', { class: 'caption-wrap' }, caption, pauseHint),
     ),
     end,
   );
   let wave: WaveStrip | null = null;
   let captionUntil = 0;
   let pausedKey = '';
+  let over = false;
+  const clearCaption = (): void => {
+    caption.textContent = '';
+    delete caption.dataset.i18n;
+    delete caption.dataset.vars;
+    captionUntil = 0;
+  };
   const signal = new SignalWatch(ctx.cfg.level1.pauseInvalidS);
   const player = new FramePlayer(
     { hz: ctx.cfg.engine.resampleHz, lagFrames: ui.playbackLagFrames, maxLagFrames: ui.maxLagFrames, stalledS: ui.stalledInputS },
     onFrame,
     (now) => {
-      if (!pausedKey && captionUntil && now > captionUntil) {
-        caption.textContent = '';
-        delete caption.dataset.i18n;
-        captionUntil = 0;
-      }
+      if (!pausedKey && captionUntil && now > captionUntil) clearCaption();
       onTick(now);
     },
   );
@@ -100,7 +106,7 @@ export function playShell(
   const shell: PlayShell = {
     el, stage, side, fish, count, countLabel, caption, pauseBtn, end, endTitle, endLine, endActions, signal,
     say(key, vars, ms = 3500) {
-      if (pausedKey) return;
+      if (pausedKey || over) return;
       setText(caption, key, vars);
       captionUntil = performance.now() + ms;
     },
@@ -112,10 +118,7 @@ export function playShell(
       if (sig === pausedKey) return;
       pausedKey = sig;
       if (reason) setText(caption, key, vars);
-      else {
-        caption.textContent = '';
-        delete caption.dataset.i18n;
-      }
+      else clearCaption();
       setText(pauseBtn, reason === 'user' ? 'play.resume' : 'play.pause');
     },
     update(u) {
@@ -129,9 +132,18 @@ export function playShell(
       end.hidden = true;
       el.dataset.done = '';
       pausedKey = '';
-      caption.textContent = '';
+      over = false;
+      clearCaption();
+      pauseBtn.hidden = false;
+      pauseHint.hidden = false;
       player.start();
       shell.rate();
+    },
+    finish() {
+      over = true;
+      clearCaption();
+      pauseBtn.hidden = true;
+      pauseHint.hidden = true;
     },
     stop() {
       player.stop();

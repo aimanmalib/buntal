@@ -99,7 +99,7 @@ export function level2Screen(ctx: AppContext): Screen {
   function finish(): void {
     const s = level.state;
     el.dataset.done = 'true';
-    shell.caption.textContent = '';
+    shell.finish();
     el.dataset.reached = String(s.reached);
     setText(shell.endTitle, s.reached ? 'l2.endReached' : 'l2.endShort', { p: pct() });
     setText(shell.endLine, 'l2.endBreaths', { x: s.exhales });
