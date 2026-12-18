@@ -83,6 +83,8 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await page.keyboard.down('c');
   await expect(l1).toHaveAttribute('data-hiccups', /[1-9]/, { timeout: 4000 });
   await expect(page.locator('#l1-caption')).toHaveText('That one came from your chest. Let your belly lead.');
+  // The hiccup has a sound, and the sound has a caption (PRD 4.6).
+  await expect(page.locator('#app')).toHaveAttribute('data-last-sound', 'sound.hiccup', { timeout: 2000 });
   await shot(page, 'l1-hiccup');
   const chestY = await num(page, '.play.l1', 'data-y');
   await page.keyboard.up('c');
@@ -91,6 +93,7 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await page.keyboard.press('p');
   await expect(l1).toHaveAttribute('data-pause', 'user');
   await expect(page.locator('#l1-pause')).toHaveText('Resume');
+  await expect(page.locator('.l1 .fish')).toHaveAttribute('data-mood', 'sleepy');
   await page.locator('#lang').press('Enter');
   await expect(page.locator('#l1-title')).toHaveText('Perut');
   await shot(page, 'l1-paused-ms');
@@ -130,6 +133,7 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await page.keyboard.down('b');
   await page.waitForTimeout(700); // the out-breath before has ended
   const atInhale = await num(page, '.play.l2', 'data-distance');
+  const travelAtInhale = await num(page, '#world', 'data-travel');
   await page.waitForTimeout(1800);
   expect(await num(page, '.play.l2', 'data-distance')).toBeCloseTo(atInhale, 1);
   await page.keyboard.up('b');
@@ -137,6 +141,8 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   await shot(page, 'l2-flowing');
   await page.waitForTimeout(3500);
   expect(await num(page, '.play.l2', 'data-distance')).toBeGreaterThan(atInhale);
+  // The estuary layers follow the river: breathing out moves the world too.
+  expect(await num(page, '#world', 'data-travel')).toBeGreaterThan(travelAtInhale);
 
   await expect(l2).toHaveAttribute('data-done', 'true', { timeout: 40_000 });
   await expect(page.locator('#l2-end')).toBeVisible();

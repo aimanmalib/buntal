@@ -2,6 +2,8 @@
 import type { GameConfig, InputMode } from '../../core/config';
 import type { Lang } from '../../core/i18n';
 import type { PlaySession, SessionUpdate } from '../session';
+import type { Estuary } from '../estuary';
+import type { Sound } from '../sound';
 import type { BuntalBridge } from '../source';
 
 export type ScreenId = 'welcome' | 'consent' | 'ready' | 'calib' | 'l1' | 'l2';
@@ -21,6 +23,10 @@ export interface Screen {
 
 export interface AppContext {
   cfg: GameConfig;
+  /** The estuary layers: drift speed or a distance to follow. */
+  world: Estuary;
+  /** Synthesised sound with captions. */
+  sound: Sound;
   bridge: BuntalBridge;
   lang(): Lang;
   /** The input the next session will use (env choice, or sim from "Try without a camera"). */

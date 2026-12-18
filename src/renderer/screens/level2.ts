@@ -56,6 +56,8 @@ export function level2Screen(ctx: AppContext): Screen {
     fish.classList.remove('bounce');
     void fish.offsetWidth;
     fish.classList.add('bounce');
+    shell.flash('hiccup');
+    ctx.sound.cue('bounce');
     bounceUntil = performance.now() + 4000;
     el.dataset.bounces = String(level.state.bounces);
     shell.say('l2.bounce', undefined, 4000);
@@ -83,6 +85,9 @@ export function level2Screen(ctx: AppContext): Screen {
     });
     const tx = fishX * w + (s.length - s.distance) * unitPx;
     tree.style.transform = `translateX(${tx.toFixed(1)}px) translateX(-30%)`;
+    // The estuary layers follow the river: the near roots pass at the arches' speed, the far bank barely moves.
+    ctx.world.follow(s.distance * unitPx);
+    ctx.sound.flow(s.pause || s.done ? 0 : s.current);
     streaks.style.setProperty('--shift', `${(-(s.distance * unitPx) % w).toFixed(1)}px`);
     route.style.setProperty('--p', (s.distance / s.length).toFixed(4));
     setText(shell.count, 'l2.progress', { p: pct() });
@@ -100,6 +105,8 @@ export function level2Screen(ctx: AppContext): Screen {
     const s = level.state;
     el.dataset.done = 'true';
     shell.finish();
+    ctx.sound.flow(0);
+    ctx.sound.cue(s.reached ? 'arrive' : 'end');
     el.dataset.reached = String(s.reached);
     setText(shell.endTitle, s.reached ? 'l2.endReached' : 'l2.endShort', { p: pct() });
     setText(shell.endLine, 'l2.endBreaths', { x: s.exhales });

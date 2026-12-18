@@ -13,7 +13,10 @@ export function level1Screen(ctx: AppContext): Screen {
     const ev = level.step(f, shell.signal.blocking);
     if (ev.hiccup) hiccup();
     for (const id of ev.eaten) dots.get(id)?.classList.add('eaten');
-    if (ev.eaten.length) bump();
+    if (ev.eaten.length) {
+      bump();
+      ctx.sound.cue('eat');
+    }
     if (ev.done) finish();
   }, draw);
   const { el, stage, fish } = shell;
@@ -37,6 +40,8 @@ export function level1Screen(ctx: AppContext): Screen {
     fish.classList.remove('hiccup');
     void fish.offsetWidth; // restart the wobble
     fish.classList.add('hiccup');
+    shell.flash('hiccup');
+    ctx.sound.cue('hiccup');
     const bubbles = h('span', { class: 'bubbles' }, h('i'), h('i'), h('i'));
     fish.append(bubbles);
     setTimeout(() => bubbles.remove(), 1600);
@@ -88,6 +93,7 @@ export function level1Screen(ctx: AppContext): Screen {
     const s = level.state;
     el.dataset.done = 'true';
     shell.finish();
+    ctx.sound.cue('end');
     setText(shell.endTitle, 'l1.end', { n: s.eaten });
     setText(shell.endLine, 'l1.endBreaths', { b: s.bellyBreaths, n: s.breaths });
     shell.end.hidden = false;

@@ -136,5 +136,15 @@
   "l2.endBreaths": "{x} slow breaths out carried the current.",
   "log.export": "Export log",
   "log.saved": "Saved {name} to your Downloads folder. It holds counts and breathing traces only: no video, no images, no key.",
-  "log.failed": "The log could not be saved. Check that the Downloads folder exists and try again."
+  "log.failed": "The log could not be saved. Check that the Downloads folder exists and try again.",
+  "sound.toggleOn": "Sound on",
+  "sound.toggleOff": "Sound off",
+  "sound.captionsLabel": "Sound captions",
+  "sound.pad": "[soft evening hum]",
+  "sound.flow": "[water rushing gently]",
+  "sound.eat": "[bright chime: plankton eaten]",
+  "sound.hiccup": "[hiccup and small bubbles]",
+  "sound.bounce": "[soft bump on a root]",
+  "sound.arrive": "[rising chimes: the firefly tree]",
+  "sound.end": "[two soft notes: round over]"
 }

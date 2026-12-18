@@ -9,7 +9,8 @@ export const MARK = `<svg class="mark" viewBox="0 0 40 32" aria-hidden="true" fo
   <path d="M8 21c3 2 7 2 10 0" stroke="var(--ink)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
 </svg>`;
 
-/** Buntal at rest. The body group scales with --puff (0..1); spikes fade in above 70 % (PRD 4.6). */
+/** Buntal. The body morphs with --puff (0..1: an oval at rest, a full ball at 1); spikes fade in above 70 %; the
+ * face follows data-mood on the parent: calm (blinks), hiccup, sleepy (PRD 4.6). */
 export const BUNTAL = `<svg class="buntal" viewBox="0 0 240 200" aria-hidden="true" focusable="false">
   <g class="buntal-tail"><path d="M182 100l46-34c6 22 6 46 0 68z" fill="var(--sand-deep)"/></g>
   <g class="buntal-body">
@@ -23,10 +24,25 @@ export const BUNTAL = `<svg class="buntal" viewBox="0 0 240 200" aria-hidden="tr
       <circle cx="160" cy="98" r="4.5"/><circle cx="138" cy="44" r="3.5"/>
     </g>
     <path class="buntal-fin" d="M120 104c18-4 30 6 34 20-16 2-28-6-34-20z" fill="var(--sand-deep)"/>
-    <circle cx="70" cy="84" r="15" fill="var(--cream)"/>
-    <circle cx="66" cy="86" r="8.5" fill="var(--ink)"/>
-    <circle cx="63" cy="82" r="2.6" fill="var(--cream)"/>
-    <path d="M40 112c6 6 14 6 20 0" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <g class="face face-calm">
+      <circle cx="70" cy="84" r="15" fill="var(--cream)"/>
+      <circle cx="66" cy="86" r="8.5" fill="var(--ink)"/>
+      <circle cx="63" cy="82" r="2.6" fill="var(--cream)"/>
+      <ellipse class="lid" cx="70" cy="84" rx="16.5" ry="16.5" fill="var(--sand)"/>
+      <path d="M40 112c6 6 14 6 20 0" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
+    <g class="face face-hiccup" fill="none" stroke="var(--ink)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M60 76l16 8-16 8" stroke-width="4.5"/>
+      <ellipse cx="48" cy="114" rx="5" ry="6.5" stroke-width="3.5"/>
+      <path d="M86 64l4-6M92 70l6-3" stroke="var(--sand-deep)" stroke-width="3"/>
+    </g>
+    <g class="face face-sleepy">
+      <circle cx="70" cy="84" r="15" fill="var(--cream)"/>
+      <circle cx="66" cy="90" r="7" fill="var(--ink)"/>
+      <path d="M53 84a17 17 0 0 1 34 0z" fill="var(--sand-deep)"/>
+      <path d="M53 84h34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M42 114h14" stroke="var(--ink)" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </g>
   </g>
 </svg>`;
 

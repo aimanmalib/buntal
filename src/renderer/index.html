@@ -14,12 +14,14 @@
     <div class="bar-end">
       <p id="mode" class="chip" hidden></p>
       <button id="stop" class="btn quiet stop" type="button" data-i18n="common.stop" hidden></button>
+      <button id="sound" class="btn quiet" type="button" aria-pressed="true" data-i18n="sound.toggleOn"></button>
       <button id="lang" class="btn quiet" type="button" data-i18n="lang.switch"></button>
     </div>
   </header>
   <main id="app" aria-live="off">
     <div id="screen"></div>
   </main>
+  <p id="sound-caption" class="sound-caption" aria-live="polite"></p>
   <p id="sim-hint" class="sim-hint" data-i18n="source.simHint" hidden></p>
   <script src="renderer.js"></script>
 </body>

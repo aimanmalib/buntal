@@ -95,7 +95,32 @@
   "ui": {
     "$comment": "Screen display values. Stage heights are fractions of the stage from the top: Buntal at rest (stageRestY) and at a full belly breath (stageTopY). playbackLagFrames: frames queued before the level plays them smoothly at 30 per second; maxLagFrames: beyond this the level catches up at once.",
     "waveSeconds": 12, "stageRestY": 0.8, "stageTopY": 0.5, "playbackLagFrames": 6, "maxLagFrames": 30, "stalledInputS": 1.5,
-    "riverViewUnits": 18
+    "riverViewUnits": 18,
+    "parallax": {
+      "$comment": "The estuary layers slide sideways (PRD 4.6). depth: pixels a layer moves per pixel of travel (near roots move with the river in Level 2). Drift speeds in pixels of travel per second; Level 2 follows the river distance instead. maxFps caps how often the world is repainted. Reduced motion keeps every layer still and stops the lights blinking.",
+      "depth": { "far": 0.08, "mid": 0.3, "near": 1 },
+      "ambientPxPerS": 8,
+      "level1PxPerS": 46,
+      "maxFps": 30, "renderScale": 0.5,
+      "glintSwayUnits": 14, "glintPeriodS": 18, "blinkLow": 0.15, "stillLight": 0.75
+    },
+    "moodHiccupMs": 900
+  },
+  "sound": {
+    "$comment": "Every sound is synthesised with WebAudio in code (PRD 4.6); no audio files. Frequencies in Hz, gains 0..1, times in seconds unless the key says ms. Each meaningful sound shows a caption (lang key sound.<cue>) for captionMs.",
+    "enabledDefault": true,
+    "masterGain": 0.5,
+    "captionMs": 2600,
+    "pad": { "notesHz": [110, 164.81, 220, 277.18], "detuneCents": 7, "gain": 0.07, "filterHz": 640, "fadeS": 2.5 },
+    "flow": { "gain": 0.14, "filterHz": 520, "q": 0.8, "minCurrent": 0.08 },
+    "cues": {
+      "eat": { "notesHz": [880, 1318.51], "stepS": 0.07, "decayS": 0.6, "gain": 0.18, "wave": "sine" },
+      "hiccup": { "notesHz": [520, 330], "stepS": 0.06, "decayS": 0.18, "gain": 0.16, "wave": "triangle", "bubbles": 3 },
+      "bounce": { "notesHz": [150, 98], "stepS": 0.05, "decayS": 0.35, "gain": 0.22, "wave": "sine" },
+      "arrive": { "notesHz": [659.25, 783.99, 987.77, 1318.51], "stepS": 0.16, "decayS": 1.4, "gain": 0.14, "wave": "sine" },
+      "end": { "notesHz": [523.25, 659.25], "stepS": 0.22, "decayS": 1.2, "gain": 0.12, "wave": "sine" }
+    },
+    "bubble": { "fromHz": 380, "toHz": 1100, "durS": 0.09, "gapS": 0.11, "gain": 0.1 }
   },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }

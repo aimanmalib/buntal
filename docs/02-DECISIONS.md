@@ -194,3 +194,32 @@ placeholder without touching the engine.
   process checks the payload shape and removes the API key from every byte before writing. A small stored-only zip
   writer (`src/main/zip.ts`) avoids a dependency. Limits (sessions kept, tape lines) are in `config/game.json` `log`.
 Rollback: the zip config is one file; Export log is one button and one IPC channel, and S7 will host the same call.
+
+## D14 · The estuary in motion, Buntal's faces and synthesised sound · 18 Dec 2026
+
+- The world keeps the approved dusk estuary (dark brackish teal, amber sun, moss, berembang tree of fireflies) and now
+  moves in three parallax layers: the far mangrove line, the near bank with the firefly tree and its reflection in the
+  water, and the near prop roots with glowing plankton. Level 2 ties the layers to the river distance (the near roots
+  pass at the speed of the root arches); Level 1 drifts at a steady speed, the other screens drift slowly. Depths and
+  speeds are in `config/game.json` `ui.parallax`.
+- The layers are painted on one canvas, not as moving SVG. A first SVG version translated three wide SVG layers with
+  blinking lights inside them, and with software rendering (no GPU, the same path used to record a demo) the app fell
+  to about 4 frames a second against about 15 before the change, and a Level 2 round no longer ended on time. Each
+  layer tile is now painted once into an offscreen canvas and only copied at an offset; lights are small stamps.
+  `renderScale` (0.5) paints at half resolution because the silhouettes are soft; with it the frame rate matched the
+  previous build on the same machine (12 to 23 a second under shared load, paint 3 to 8 ms, `#world[data-paint-ms]`).
+- Sky and water colours are one CSS gradient with the water line at 64 %; every layer is anchored to the window
+  height so the horizon lines up at any window shape. The sun stays as still SVG.
+- Buntal morphs from an oval at rest to a full ball at a full belly breath (non-uniform scale), spikes above 70 %
+  as before, and has three faces chosen by `data-mood`: calm (with a slow blink), hiccup (after a chest-led breath or a
+  bump on a root, for `ui.moodHiccupMs`) and sleepy (while paused for any reason).
+- Sound is synthesised with WebAudio in `src/renderer/sound.ts`: an evening pad under both levels, the current's
+  hush (filtered noise following the current) while breathing out in Level 2, and short cues: plankton eaten, hiccup
+  with bubbles, bump on a root, reaching the firefly tree, round over. Every value is in `config/game.json` `sound`.
+  Each meaningful sound shows a caption (`sound.*` in `lang/`) at the bottom left; captions follow the
+  `accessibility.soundCaptionsDefault` setting (on). A header switch turns sound off and on and says which it is.
+  A machine without an audio device stays silent and keeps the captions.
+- The design detector flags the plankton glow as a decorative radial halo. It is kept: glowing plankton are part of
+  the brief, the glow is the object, not a page wash.
+Rollback: `ui.parallax` speeds at 0 stop the motion; the sound switch or `sound.enabledDefault: false` silences it;
+the old static SVG world is in git history before this change.

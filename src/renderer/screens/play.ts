@@ -25,6 +25,8 @@ export interface PlayShell {
   endLine: HTMLElement;
   endActions: HTMLElement;
   signal: SignalWatch;
+  /** Shows a short-lived face on Buntal (hiccup); otherwise the face follows play: calm, or sleepy while paused. */
+  flash(mood: 'hiccup'): void;
   /** Shows a caption for `ms` (the latest one wins); pause captions stay until play resumes. */
   say(key: string, vars?: Record<string, string | number>, ms?: number): void;
   setPause(reason: PauseReason | null, code: number | null): void;
@@ -87,6 +89,11 @@ export function playShell(
   let captionUntil = 0;
   let pausedKey = '';
   let over = false;
+  let flashUntil = 0;
+  const setMood = (now: number): void => {
+    const mood = now < flashUntil ? 'hiccup' : el.dataset.pause ? 'sleepy' : 'calm';
+    if (fish.dataset.mood !== mood) fish.dataset.mood = mood;
+  };
   const clearCaption = (): void => {
     caption.textContent = '';
     delete caption.dataset.i18n;
@@ -100,11 +107,16 @@ export function playShell(
     (now) => {
       if (!pausedKey && captionUntil && now > captionUntil) clearCaption();
       onTick(now);
+      setMood(now);
     },
   );
 
   const shell: PlayShell = {
     el, stage, side, fish, count, countLabel, caption, pauseBtn, end, endTitle, endLine, endActions, signal,
+    flash() {
+      flashUntil = performance.now() + ui.moodHiccupMs;
+      fish.dataset.mood = 'hiccup';
+    },
     say(key, vars, ms = 3500) {
       if (pausedKey || over) return;
       setText(caption, key, vars);
@@ -136,7 +148,10 @@ export function playShell(
       clearCaption();
       pauseBtn.hidden = false;
       pauseHint.hidden = false;
+      flashUntil = 0;
+      fish.dataset.mood = 'calm';
       player.start();
+      ctx.sound.pad(true);
       shell.rate();
     },
     finish() {
@@ -147,6 +162,7 @@ export function playShell(
     },
     stop() {
       player.stop();
+      ctx.sound.quiet();
     },
     stalled: () => player.stalled,
     rate() {

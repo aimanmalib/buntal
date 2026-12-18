@@ -14,7 +14,8 @@ import type { AppContext, Screen, ScreenId } from './screens/context';
 import { readyScreen } from './screens/ready';
 import { consentScreen, welcomeScreen } from './screens/welcome';
 import { PlaySession } from './session';
-import { worldSvg } from './world';
+import { Estuary } from './estuary';
+import { Sound } from './sound';
 import { simKeyFor, type BuntalBridge } from './source';
 
 const params = new URLSearchParams(location.search);
@@ -31,7 +32,25 @@ const host = document.getElementById('screen') as HTMLElement;
 const modeChip = document.getElementById('mode') as HTMLElement;
 const stopBtn = document.getElementById('stop') as HTMLButtonElement;
 const simHint = document.getElementById('sim-hint') as HTMLElement;
-(document.getElementById('world') as HTMLElement).innerHTML = worldSvg();
+const worldHost = document.getElementById('world') as HTMLElement;
+const world = new Estuary(worldHost, config.ui.parallax);
+world.setReducedMotion(config.accessibility.reducedMotionDefault);
+world.start();
+const soundBtn = document.getElementById('sound') as HTMLButtonElement;
+const soundCaption = document.getElementById('sound-caption') as HTMLElement;
+let captionTimer = 0;
+// Sound captions (PRD 4.6, on by default): the latest one shows for captionMs, then the line empties.
+const captionsOn = config.accessibility.soundCaptionsDefault;
+const sound = new Sound(config.sound, (key) => {
+  if (!captionsOn) return;
+  setText(soundCaption, key);
+  app.dataset.lastSound = key;
+  clearTimeout(captionTimer);
+  captionTimer = window.setTimeout(() => {
+    soundCaption.textContent = '';
+    delete soundCaption.dataset.i18n;
+  }, config.sound.captionMs);
+});
 (document.getElementById('brand-mark') as HTMLElement).innerHTML = MARK;
 
 let lang: Lang = isLang(config.language.default) ? config.language.default : 'en';
@@ -61,6 +80,8 @@ function chrome(): void {
 
 const ctx: AppContext = {
   cfg: config,
+  world,
+  sound,
   bridge,
   lang: () => lang,
   mode: () => mode,
@@ -129,6 +150,8 @@ async function show(id: ScreenId, arg?: string): Promise<void> {
   }
   current = next;
   app.dataset.screen = id;
+  // Level 2 ties the world to the river itself; everywhere else it drifts (faster in Level 1, where the water flows).
+  if (id !== 'l2') world.drift(id === 'l1' ? config.ui.parallax.level1PxPerS : config.ui.parallax.ambientPxPerS);
   host.replaceChildren(next.el);
   translate(next.el, lang);
   const focus = await next.enter(arg);
@@ -149,6 +172,17 @@ document.getElementById('lang')?.addEventListener('click', () => {
   render();
 });
 stopBtn.addEventListener('click', () => void ctx.stopSession());
+function soundLabel(): void {
+  soundBtn.setAttribute('aria-pressed', String(sound.enabled));
+  setText(soundBtn, sound.enabled ? 'sound.toggleOn' : 'sound.toggleOff');
+}
+soundBtn.addEventListener('click', () => {
+  sound.setEnabled(!sound.enabled);
+  // Turning sound back on in a level brings its pad back.
+  if (sound.enabled && (current?.id === 'l1' || current?.id === 'l2')) sound.pad(true);
+  soundLabel();
+});
+soundLabel();
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (!session || session.mode !== 'sim' || e.repeat) return;
