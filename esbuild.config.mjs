@@ -13,7 +13,7 @@ await Promise.all([
   build({ ...common, entryPoints: ['src/preload/preload.ts'], outfile: 'dist/preload/preload.js', platform: 'node', format: 'cjs', external }),
   build({ ...common, entryPoints: ['src/renderer/main.ts'], outfile: 'dist/renderer/renderer.js', platform: 'browser', format: 'iife' }),
 ]);
-for (const f of ['index.html', 'styles.css']) cpSync(`src/renderer/${f}`, `dist/renderer/${f}`);
+for (const f of ['index.html', 'styles.css', 'panels.css']) cpSync(`src/renderer/${f}`, `dist/renderer/${f}`);
 // Bundled OFL font (no CDN): the app works offline except for the SDK key check.
 cpSync('assets/fonts', 'dist/renderer/fonts', { recursive: true });
 console.log('build: dist/ ready');

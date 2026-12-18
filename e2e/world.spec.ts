@@ -1,4 +1,5 @@
 import { _electron as electron, expect, test } from '@playwright/test';
+import { withProfile } from './profile';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -9,7 +10,7 @@ const root = resolve(__dirname, '..');
 test('the estuary is painted and drifts, reduced motion holds it still, and sound can be switched off', async () => {
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: 'sim' };
   delete env.SMARTSPECTRA_API_KEY;
-  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
+  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
   const page = await app.firstWindow();
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.locator('#start')).toBeFocused();

@@ -1,12 +1,13 @@
 // What every screen can reach: language, the chosen input, navigation and the play session.
 import type { GameConfig, InputMode } from '../../core/config';
 import type { Lang } from '../../core/i18n';
+import type { Prefs } from '../../core/prefs';
 import type { PlaySession, SessionUpdate } from '../session';
 import type { Estuary } from '../estuary';
 import type { Sound } from '../sound';
 import type { BuntalBridge } from '../source';
 
-export type ScreenId = 'welcome' | 'consent' | 'ready' | 'calib' | 'l1' | 'l2';
+export type ScreenId = 'welcome' | 'consent' | 'ready' | 'calib' | 'l1' | 'l2' | 'settings';
 
 export interface Screen {
   id: ScreenId;
@@ -43,4 +44,9 @@ export interface AppContext {
   /** Writes buntal-log-<date>.zip to Downloads and shows the outcome in the notice. */
   exportLog(): Promise<void>;
   notice(key: string, vars?: Record<string, string | number>): void;
+  /** Saved player settings (S7). setPrefs saves and applies at once (language, motion, contrast, sound, captions). */
+  prefs(): Prefs;
+  setPrefs(patch: Partial<Prefs>): void;
+  /** Delete everything (S7): settings back to defaults and the saved API key removed. */
+  deleteEverything(): Promise<void>;
 }

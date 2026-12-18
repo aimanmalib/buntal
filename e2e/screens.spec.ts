@@ -1,4 +1,5 @@
 import { _electron as electron, expect, test, type Page } from '@playwright/test';
+import { withProfile } from './profile';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -9,7 +10,7 @@ const shots = process.env.SHOTS_DIR;
 async function launch(input: string) {
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: input };
   delete env.SMARTSPECTRA_API_KEY; // never a real key in tests
-  return electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
+  return electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
 }
 
 async function shot(page: Page, name: string): Promise<void> {

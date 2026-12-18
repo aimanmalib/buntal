@@ -7,8 +7,8 @@ import type { AppContext, Screen } from './context';
 export function welcomeScreen(ctx: AppContext): Screen {
   const start = button('start', 'welcome.start', 'primary');
   const trySim = button('try-sim', 'welcome.trySim', 'secondary');
-  // Export log appears once a session ran in this app run: K2 asks the player to send it (PRD 4.1 S7).
-  const exportLog = button('export-log', 'log.export', 'quiet');
+  // Settings and data (S7) holds Export log, the key, the camera and the display switches.
+  const settings = button('open-settings', 'welcome.settings', 'quiet');
   const el = h(
     'section',
     { class: 'screen welcome', 'aria-labelledby': 'title' },
@@ -19,7 +19,7 @@ export function welcomeScreen(ctx: AppContext): Screen {
       h('p', { class: 'lede', i18n: 'app.tagline' }),
       h('div', { class: 'actions' }, start, trySim),
       h('p', { id: 'notice', class: 'notice', role: 'status' }),
-      exportLog,
+      settings,
       h('p', { class: 'fineprint', i18n: 'app.disclaimer' }),
     ),
     h('div', { class: 'stage', role: 'img', 'data-i18n-label': 'art.buntal' }, h('div', { class: 'buntal-float', html: BUNTAL })),
@@ -29,13 +29,12 @@ export function welcomeScreen(ctx: AppContext): Screen {
     ctx.setMode('sim');
     ctx.go('consent');
   });
-  exportLog.addEventListener('click', () => void ctx.exportLog());
+  settings.addEventListener('click', () => ctx.go('settings'));
   return {
     id: 'welcome',
     el,
     enter() {
       trySim.hidden = ctx.mode() === 'sim';
-      exportLog.hidden = !ctx.hasLog();
       return start;
     },
   };

@@ -3,10 +3,12 @@
 // just happened, Pause (button or P), and the end panel. Esc is not handled here: it stops the session everywhere.
 import type { Frame } from '../../core/breath';
 import { SignalWatch, type PauseReason } from '../../core/game/common';
+import { TideTracker, type TideResult } from '../../core/tide';
 import { BUNTAL } from '../art';
 import { button, h, setText } from '../dom';
 import { FramePlayer } from '../frame-player';
 import type { SessionUpdate } from '../session';
+import { tideView } from '../tide-card';
 import { createWaveStrip, type WaveStrip } from '../wave';
 import type { AppContext } from './context';
 
@@ -32,8 +34,9 @@ export interface PlayShell {
   setPause(reason: PauseReason | null, code: number | null): void;
   update(u: SessionUpdate): void;
   start(): void;
-  /** Round over: clears the caption for good (a language switch must not bring it back) and hides Pause. */
-  finish(): void;
+  /** Round over: clears the caption for good (a language switch must not bring it back), hides Pause and shows the
+   * tide card (S6) for this round in the end panel. */
+  finish(result: TideResult): void;
   stop(): void;
   stalled(): boolean;
   rate(): void;
@@ -66,7 +69,17 @@ export function playShell(
   const endTitle = h('h2', { id: `${id}-end-title` });
   const endLine = h('p', { class: 'end-line' });
   const endActions = h('div', { class: 'actions' });
-  const end = h('div', { class: 'end-panel', id: `${id}-end`, role: 'dialog', 'aria-labelledby': `${id}-end-title`, hidden: true }, endTitle, endLine, endActions);
+  const tracker = new TideTracker(ctx.cfg);
+  const tide = tideView(ctx, id, () => endTitle.textContent ?? '');
+  // Done ends the session (camera off) and goes back to Welcome; without Save card the round is gone.
+  tide.done.addEventListener('click', () => void ctx.stopSession());
+  const end = h(
+    'div',
+    { class: 'end-panel', id: `${id}-end`, role: 'dialog', 'aria-labelledby': `${id}-end-title`, hidden: true },
+    h('div', { class: 'end-head' }, endTitle, endLine),
+    tide.el,
+    endActions,
+  );
   const el = h(
     'section',
     { class: `screen play ${id}`, 'aria-labelledby': `${id}-title`, 'data-level': id },
@@ -136,6 +149,11 @@ export function playShell(
     update(u) {
       if (u.event.k === 'validation') signal.validation(u.event.code, u.event.at);
       else signal.tick(u.event.at);
+      if (!over) {
+        tracker.frames(u.frames);
+        if (u.event.k === 'metrics') tracker.rate(u.event.rate);
+        tracker.breaths(u.breaths, u.frames.at(-1)?.lead ?? null);
+      }
       wave?.push(u.frames);
       player.push(u.frames);
     },
@@ -150,15 +168,18 @@ export function playShell(
       pauseHint.hidden = false;
       flashUntil = 0;
       fish.dataset.mood = 'calm';
+      tracker.reset();
       player.start();
       ctx.sound.pad(true);
       shell.rate();
     },
-    finish() {
+    finish(result) {
       over = true;
       clearCaption();
       pauseBtn.hidden = true;
       pauseHint.hidden = true;
+      if (!endActions.contains(tide.save)) endActions.append(tide.save, tide.done);
+      tide.show(tracker.card(result, new Date()));
     },
     stop() {
       player.stop();

@@ -23,11 +23,9 @@ export function level1Screen(ctx: AppContext): Screen {
   setText(shell.countLabel, 'play.plankton');
   const toL2 = button('l1-to-l2', 'calib.playFirefly', 'primary');
   const again = button('l1-again', 'play.again', 'secondary');
-  const recal = button('l1-recal', 'play.recalibrate', 'quiet');
-  shell.endActions.append(toL2, again, recal);
+  shell.endActions.append(toL2, again);
   toL2.addEventListener('click', () => ctx.go('l2'));
   again.addEventListener('click', () => ctx.go('l1'));
-  recal.addEventListener('click', () => ctx.go('calib'));
   shell.pauseBtn.addEventListener('click', togglePause);
   let lastRate = 0;
 
@@ -92,10 +90,10 @@ export function level1Screen(ctx: AppContext): Screen {
   function finish(): void {
     const s = level.state;
     el.dataset.done = 'true';
-    shell.finish();
+    shell.finish({ level: 'l1', plankton: s.eaten, belly: { n: s.bellyBreaths, total: s.breaths } });
     ctx.sound.cue('end');
     setText(shell.endTitle, 'l1.end', { n: s.eaten });
-    setText(shell.endLine, 'l1.endBreaths', { b: s.bellyBreaths, n: s.breaths });
+    // Belly breaths n/N is on the tide card below, so the panel has no second line here.
     shell.end.hidden = false;
     toL2.focus();
   }

@@ -164,7 +164,7 @@ p { margin: 0; }
 
 /* S0 Welcome */
 .welcome .copy { gap: calc(var(--u) * 3); }
-.welcome #export-log { align-self: flex-start; }
+.welcome #open-settings { align-self: flex-start; }
 .wordmark {
   font-size: var(--fs-h1);
   font-weight: 850;

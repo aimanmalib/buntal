@@ -1,4 +1,5 @@
 import { _electron as electron, expect, test } from '@playwright/test';
+import { withProfile } from './profile';
 import { resolve } from 'node:path';
 
 const root = resolve(__dirname, '..');
@@ -6,7 +7,7 @@ const root = resolve(__dirname, '..');
 async function launch(input: string) {
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: input };
   delete env.SMARTSPECTRA_API_KEY; // never a real key in tests
-  return electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
+  return electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
 }
 
 test('sim mode boots without SDK, key or camera and plays keyboard breaths', async () => {
@@ -40,7 +41,7 @@ test('tape mode without a tape says so instead of crashing', async () => {
 test('tape mode replays a committed synthetic tape through the main process', async () => {
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: 'tape', BUNTAL_TAPE: resolve(root, 'fixtures', 'sim-belly.jsonl') };
   delete env.SMARTSPECTRA_API_KEY;
-  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
+  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
   const page = await app.firstWindow();
   await page.locator('#start').click();
   await page.locator('#consent-go').click();

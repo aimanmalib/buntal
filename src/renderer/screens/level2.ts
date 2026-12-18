@@ -37,11 +37,9 @@ export function level2Screen(ctx: AppContext): Screen {
   shell.side.insertBefore(route, shell.side.children[1]);
   const again = button('l2-again', 'play.again', 'primary');
   const toL1 = button('l2-to-l1', 'calib.playBelly', 'secondary');
-  const recal = button('l2-recal', 'play.recalibrate', 'quiet');
-  shell.endActions.append(again, toL1, recal);
+  shell.endActions.append(again, toL1);
   again.addEventListener('click', () => ctx.go('l2'));
   toL1.addEventListener('click', () => ctx.go('l1'));
-  recal.addEventListener('click', () => ctx.go('calib'));
   shell.pauseBtn.addEventListener('click', togglePause);
   let lastRate = 0;
   let flowShown: boolean | null = null;
@@ -104,7 +102,7 @@ export function level2Screen(ctx: AppContext): Screen {
   function finish(): void {
     const s = level.state;
     el.dataset.done = 'true';
-    shell.finish();
+    shell.finish({ level: 'l2', distancePct: pct(), reached: s.reached, breathsOut: s.exhales });
     ctx.sound.flow(0);
     ctx.sound.cue(s.reached ? 'arrive' : 'end');
     el.dataset.reached = String(s.reached);

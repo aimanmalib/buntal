@@ -1,6 +1,7 @@
-// Renderer entry: the header (brand, input chip, Stop, language) and the screen router for S0 to S5.
+// Renderer entry: the header (brand, input chip, Stop, sound, language), saved settings and the screen router (S0-S7).
 // Esc always backs out: on Consent it means "Not now"; once a session runs it stops it, which turns the camera off.
-import { isLang, otherLang, type Lang } from '../core/i18n';
+import { otherLang, type Lang } from '../core/i18n';
+import { defaultPrefs, parsePrefs, type Prefs } from '../core/prefs';
 import { config, resolveInputMode, type InputMode } from '../core/config';
 import { SessionLog } from '../core/session-log';
 import type { TapeEvent } from '../core/tape';
@@ -12,6 +13,7 @@ import { level1Screen } from './screens/level1';
 import { level2Screen } from './screens/level2';
 import type { AppContext, Screen, ScreenId } from './screens/context';
 import { readyScreen } from './screens/ready';
+import { settingsScreen } from './screens/settings';
 import { consentScreen, welcomeScreen } from './screens/welcome';
 import { PlaySession } from './session';
 import { Estuary } from './estuary';
@@ -34,15 +36,31 @@ const stopBtn = document.getElementById('stop') as HTMLButtonElement;
 const simHint = document.getElementById('sim-hint') as HTMLElement;
 const worldHost = document.getElementById('world') as HTMLElement;
 const world = new Estuary(worldHost, config.ui.parallax);
-world.setReducedMotion(config.accessibility.reducedMotionDefault);
 world.start();
 const soundBtn = document.getElementById('sound') as HTMLButtonElement;
 const soundCaption = document.getElementById('sound-caption') as HTMLElement;
 let captionTimer = 0;
+// Settings (S7) live in localStorage on this computer; a damaged entry falls back to defaults field by field.
+const systemReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefsDefaults = (): Prefs => defaultPrefs(config, systemReduced);
+let prefs: Prefs = parsePrefs(readStored(), prefsDefaults());
+function readStored(): string | null {
+  try {
+    return localStorage.getItem(config.prefs.storageName);
+  } catch {
+    return null;
+  }
+}
+function savePrefs(): void {
+  try {
+    localStorage.setItem(config.prefs.storageName, JSON.stringify(prefs));
+  } catch {
+    /* settings still apply for this run */
+  }
+}
 // Sound captions (PRD 4.6, on by default): the latest one shows for captionMs, then the line empties.
-const captionsOn = config.accessibility.soundCaptionsDefault;
 const sound = new Sound(config.sound, (key) => {
-  if (!captionsOn) return;
+  if (!prefs.captions) return;
   setText(soundCaption, key);
   app.dataset.lastSound = key;
   clearTimeout(captionTimer);
@@ -53,7 +71,7 @@ const sound = new Sound(config.sound, (key) => {
 });
 (document.getElementById('brand-mark') as HTMLElement).innerHTML = MARK;
 
-let lang: Lang = isLang(config.language.default) ? config.language.default : 'en';
+let lang: Lang = prefs.lang;
 let mode: InputMode = envMode;
 let session: PlaySession | null = null;
 let current: Screen | null = null;
@@ -93,7 +111,7 @@ const ctx: AppContext = {
   session: () => session,
   async startSession() {
     await session?.stop();
-    session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap);
+    session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap, () => prefs.cameraId);
     log.begin(mode, new Date());
     session.listen((u) => {
       if (u.calib?.result) log.calibration(u.calib.result);
@@ -130,6 +148,22 @@ const ctx: AppContext = {
     const n = document.getElementById('notice');
     if (n) setText(n, key, vars);
   },
+  prefs: () => prefs,
+  setPrefs(patch) {
+    prefs = { ...prefs, ...patch };
+    savePrefs();
+    applyPrefs();
+  },
+  async deleteEverything() {
+    try {
+      localStorage.removeItem(config.prefs.storageName);
+    } catch {
+      /* nothing saved */
+    }
+    await bridge.key.clear();
+    prefs = prefsDefaults();
+    applyPrefs();
+  },
 };
 
 const screens: Record<ScreenId, Screen> = {
@@ -139,6 +173,7 @@ const screens: Record<ScreenId, Screen> = {
   calib: calibScreen(ctx),
   l1: level1Screen(ctx),
   l2: level2Screen(ctx),
+  settings: settingsScreen(ctx),
 };
 
 async function show(id: ScreenId, arg?: string): Promise<void> {
@@ -164,25 +199,41 @@ function render(): void {
   document.documentElement.lang = lang;
   setLang(lang);
   translate(document, lang);
+  current?.relabel?.();
   chrome();
 }
 
-document.getElementById('lang')?.addEventListener('click', () => {
-  lang = otherLang(lang);
+/** Applies saved settings: language, reduced motion (world still, no CSS motion), high contrast (tokens swap and the
+ * canvas layers are drawn again from them), sound and its captions. */
+function applyPrefs(): void {
+  const root = document.documentElement;
+  root.dataset.motion = prefs.reducedMotion ? 'reduced' : '';
+  const contrast = prefs.highContrast ? 'high' : '';
+  const contrastChanged = (root.dataset.contrast ?? '') !== contrast;
+  root.dataset.contrast = contrast;
+  world.setReducedMotion(prefs.reducedMotion);
+  if (contrastChanged) world.refresh();
+  if (sound.enabled !== prefs.sound) {
+    sound.setEnabled(prefs.sound);
+    if (prefs.sound && (current?.id === 'l1' || current?.id === 'l2')) sound.pad(true);
+  }
+  if (!prefs.captions) {
+    soundCaption.textContent = '';
+    delete soundCaption.dataset.i18n;
+  }
+  soundLabel();
+  lang = prefs.lang;
   render();
-});
+}
+
+document.getElementById('lang')?.addEventListener('click', () => ctx.setPrefs({ lang: otherLang(lang) }));
 stopBtn.addEventListener('click', () => void ctx.stopSession());
 function soundLabel(): void {
   soundBtn.setAttribute('aria-pressed', String(sound.enabled));
   setText(soundBtn, sound.enabled ? 'sound.toggleOn' : 'sound.toggleOff');
 }
-soundBtn.addEventListener('click', () => {
-  sound.setEnabled(!sound.enabled);
-  // Turning sound back on in a level brings its pad back.
-  if (sound.enabled && (current?.id === 'l1' || current?.id === 'l2')) sound.pad(true);
-  soundLabel();
-});
-soundLabel();
+// Turning sound back on in a level brings its pad back (applyPrefs).
+soundBtn.addEventListener('click', () => ctx.setPrefs({ sound: !sound.enabled }));
 
 function setKey(e: KeyboardEvent, down: boolean): void {
   if (!session || session.mode !== 'sim' || e.repeat) return;
@@ -201,5 +252,5 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => setKey(e, false));
 
-render();
+applyPrefs();
 void show('welcome');

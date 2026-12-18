@@ -31,7 +31,7 @@ export function setText(el: HTMLElement, key: string, vars?: Record<string, stri
   if (el.textContent !== text) el.textContent = text;
 }
 
-export function button(id: string, key: string, kind: 'primary' | 'secondary' | 'quiet' = 'secondary'): HTMLButtonElement {
+export function button(id: string, key: string, kind: 'primary' | 'secondary' | 'quiet' | 'danger' = 'secondary'): HTMLButtonElement {
   return h('button', { id, type: 'button', class: `btn ${kind}`, i18n: key });
 }
 

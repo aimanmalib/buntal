@@ -223,3 +223,36 @@ Rollback: the zip config is one file; Export log is one button and one IPC chann
   the brief, the glow is the object, not a page wash.
 Rollback: `ui.parallax` speeds at 0 stop the motion; the sound switch or `sound.enabledDefault: false` silences it;
 the old static SVG world is in git history before this change.
+
+## D15 · Tide card, Settings and data, and the two display modes · 18 Dec 2026
+
+- The tide card (S6) lives in the end panel of each level, under the line that ends the round, so the round and its
+  card are read together and Play again or the next level stay one key away. It shows three plain lines: plankton
+  (Level 1) or how far down the river (Level 2); belly-led breaths n of N; and the breathing rate at the start and at
+  the end of the round from stable readings only (stable flag and confidence at least
+  `engine.rateStableMinConfidence`). Fewer than two stable readings shows "Not enough stable readings" instead of a
+  number. Level 1 uses its own n/N; Level 2 counts breaths with a lead and says "not counted" when calibration did not
+  pass, rather than guessing. The repeated n/N line under the Level 1 title was removed.
+- The chart is the last `card.chartSeconds` (60) of both smoothed waves: chest on top with a solid line, belly below
+  with a dotted line, each with a text label, the same coding as the live strip.
+- Save card draws the same card as a PNG (1200 x 675, `card.pngWidth/pngHeight`) from the same data and colour tokens
+  and sends it with the card JSON. Main checks the PNG signature and size and the card shape, asks for a folder, and
+  writes `buntal-card-<YYYYMMDD-HHMM>.png` and `.json`. Without Save the card is dropped when the player leaves. Done
+  ends the session (camera off) and goes back to Welcome.
+- Settings and data (S7) opens from Welcome. Groups: key and camera (status of the key, save or remove a saved key,
+  pick a camera), display and sound (language, reduce motion, high contrast, sound, sound captions), play (calibrate
+  again, play from a video file) and your data ("Telemetry: off (fixed in code)" as text with no switch, Export log,
+  Delete everything with a confirm step). Export log moved here from Welcome.
+- Settings are saved in the app profile (localStorage) and checked field by field on load, so a damaged entry falls
+  back to defaults. The system reduced-motion setting turns reduced motion on by default. Tests point the app profile
+  at a fresh folder (`prefs.profileDirEnvVar`) so runs never share settings.
+- High contrast swaps colour tokens (cream text everywhere, firmer lines, solid panels, a darker veil over the world)
+  and repaints the canvas layers. A unit test reads the tokens and checks every text colour at 4.5:1 or more on the
+  panel laid over the brightest sky colours, in both modes. Reduce motion stops every CSS animation and transition and
+  holds the estuary still; Buntal still moves with the breath, because that is the game.
+- The chosen camera is opened by deviceId; when it is gone the default camera is used once instead of failing.
+- Play from a video file opens a file dialog in main; main keeps the path and starts the file source for that
+  session. The renderer only learns the file name.
+- The demo recorder switch is not in this change: it arrives with the recorder itself (P3c), so there is never a switch that does nothing.
+Rollback: the card and settings are two renderer modules and two IPC channels; removing `panels.css` and the
+Settings button returns the previous screens.

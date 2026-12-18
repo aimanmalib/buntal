@@ -1,4 +1,5 @@
 import { _electron as electron, expect, test, type Page } from '@playwright/test';
+import { withProfile } from './profile';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -41,7 +42,7 @@ test('both levels play from the keyboard: belly lifts, chest hiccups, breathing 
   test.setTimeout(240_000);
   const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: 'sim', BUNTAL_ROUND_S: '40' };
   delete env.SMARTSPECTRA_API_KEY;
-  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env });
+  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
   const page = await app.firstWindow();
   const cspErrors: string[] = [];
   page.on('console', (m) => {
