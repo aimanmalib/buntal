@@ -82,6 +82,10 @@
     "chestSegmentS": [60, 120], "bellySegmentS": [120, 180], "pacedSegmentS": [180, 240], "settleS": 5,
     "minTestBreathsPerKind": 3, "passAccuracy": 0.8, "passShareDifference": 0.1, "pacerBreathsPerMin": 6
   },
+  "h2": {
+    "$comment": "H2 latency analysis (PRD 3, scripts/h2-latency.mjs). For each breath, the filtered belly peak and the fish height peak are searched from searchBeforeS before to searchAfterS after the raw belly peak; a delay at the window edge means the window was too short.",
+    "searchBeforeS": 0.5, "searchAfterS": 2.5
+  },
   "recorder": {
     "$comment": "Demo recorder (PRD 4.5), off by default. Records the app's own window (VP9 WebM, up to width x height at fps) while a session runs, plus the session tape next to it. Files go to the system Videos folder, in subfolder (dirEnvVar overrides it in tests). The fileTemplate name is fixed: the owner's upload check looks for buntal-demo-*. Chunks reach main every timesliceMs; a take stops writing at maxBytes. Dock: camera preview and a waveSeconds two-wave strip shown while recording.",
     "defaultOn": false, "fps": 30, "width": 1920, "height": 1080,

@@ -27,6 +27,67 @@ about real bodies.
 Status: **pending owner clip** (segment 4, belly breathing with a 6 breaths per minute audio pacer). Reported by the same
 script: absolute error of `stable` breathing-rate readings only, no pass mark.
 
+## H2 · Latency from breath to fish
+
+Method: `node scripts/h2-latency.mjs --tape <tape>` splits the delay in two.
+
+- SDK stage, wall clock: time between processed frames, speed (content seconds per wall second), and how far each
+  packet falls behind the least-delayed packet of the session.
+- Engine stage, signal time: the tape goes through the same breath engine and Level 1 spring the game uses. For every
+  breath it times the halfway point of the rise (raw belly trace, filtered belly trace, fish height) and reports the
+  gaps. Halfway timing is used because a breath held at the top has no clear peak time. Search windows: `config/game.json` `h2`.
+
+Run 2 (stock clip S1, first 180 s, file mode on the build server, CPU only):
+
+| Stage | Median | p90 | n |
+|---|---|---|---|
+| SDK: wall time between processed frames | 72 ms | 126 ms | 5321 |
+| SDK: speed | 0.469 x real time | | |
+| SDK: first frame report to first trace sample | 1140 ms | | |
+| Engine: raw belly rise to filtered rise | 133 ms | 267 ms | 11 breaths |
+| Engine: raw belly rise to fish height rise | 500 ms | 633 ms | 11 breaths |
+
+What this shows: the game's own part (filter plus spring) adds about half a second, inside the 1.0 s target, so no
+tuning (PRD R5) is needed for it. What it does not show: the full delay on a laptop. The build server is shared and
+has no GPU, so it ran the SDK at 0.47 x real time and packets queued up (median 60 s behind by the end). A live
+session needs a frame every 33 ms or less. The same script reads a live session from Export log, so the owner's
+laptop try (K2) gives the full number. Status: **engine stage measured; full delay pending the K2 log.**
+
+## H5 · Network
+
+Method: `bash scripts/measure-net.sh --video <clip> --key-file <.env> --out-dir <dir>` runs one file-mode session
+under `strace -f -e trace=connect,sendto,sendmmsg,sendmsg`. It keeps the address and port of every connection and the
+question name of every DNS lookup; the raw trace is deleted once read. Buntal's settings in these runs are the app's:
+telemetry off, accumulated output off, four metrics (chest trace, belly trace, breathing rate, talking).
+
+| Run | Content | DNS names looked up | Remote connections |
+|---|---|---|---|
+| 3 | 180 s, complete | `cont-api.physiology.presagetech.com` | not read (a parser fault, fixed with a test) |
+| 4 | 65.8 s, ended by SDK error 5 | `cont-api.physiology.presagetech.com` | `15.197.69.23:443` and `76.223.65.59:443`, both addresses of that name |
+
+The only other connection is the local DNS resolver on the same machine (127.0.0.53). Result: in these sessions the
+SDK contacted one host, Presage's `cont-api.physiology.presagetech.com`, over HTTPS (port 443). Nothing else.
+
+What the SDK's own log lines say about that traffic: "Usage verification failed" from its auth client is the line
+that ended run 4, so the SDK checks usage with that server during a session and stops with error 5 when it cannot reach
+it. On Linux it also logs "Unable to resolve configured model path. Falling back to remote delivery if available."
+
+## H6 · Files left on the computer
+
+Method: the same runs start with an empty HOME and an empty TMPDIR, then list what is there afterwards.
+The SDK package folder is checked too.
+
+| Where | What appeared | Size |
+|---|---|---|
+| HOME `.cache/SmartSpectraSDK/` | an empty folder | 0 bytes |
+| HOME `.cache/mesa_shader_cache/` | Mesa's compiled GPU shader cache (Linux graphics driver, not SDK data) | 1.3 MB index + 5 files under 1 KB |
+| TMPDIR | SDK log files `SmartSpectra.<computer>.<user>.log.INFO`, `.WARNING` and, in run 4, `.ERROR`, plus links to them | 348 to 540 bytes each |
+| SDK package folder | nothing | |
+
+The log files are text. In run 4 they held the log header (time, computer name, line format), the model path line and
+the two "Usage verification failed" lines. No video, no images, no measurements. Their names include the computer
+name and the user name, which is how this kind of log (glog) names files. Buntal itself writes nothing during a session.
+
 ## H7 · Real SDK runs (credit use)
 
 Development runs on recorded tapes (`BUNTAL_INPUT=tape`) and the keyboard simulator, so real SDK runs stay few.
@@ -35,8 +96,11 @@ One row per run of the real SDK. "Content" is the length of video the SDK proces
 | # | Date (UTC) | Mode | Input | Content | Wall time | Result |
 |---|---|---|---|---|---|---|
 | 1 | 2026-12-18 | file, 1x, Linux x64, plain Node | stock clip S1, 60 s, 810×1080, 30 fps | 1.0 min | 149.5 s | complete, 0 errors |
+| 2 | 2026-12-18 | file, 1x, Linux x64, under strace | stock clip S1, 180 s, 810×1080, 30 fps | 3.0 min | 395.0 s | complete, 0 errors; tape used for H2. Its network and file lists were lost to a script fault (fixed), so runs 3 and 4 repeat them |
+| 3 | 2026-12-18 | file, 1x, Linux x64, under strace, fresh HOME and TMPDIR | same 180 s clip | 3.0 min | 390.6 s | complete, 0 errors; H5 DNS names, H6 files |
+| 4 | 2026-12-18 | same as run 3 | same 180 s clip | 1.1 min (65.8 s) | 340.3 s | SDK error 5 "A network error occurred" after 5 min of wall time; H5 addresses |
 
-Total so far: 1 run, 1.0 min of content.
+Total so far: 4 runs, 8.1 min of content.
 
 ### Run 1 · what the SDK returned (stock clip S1)
 

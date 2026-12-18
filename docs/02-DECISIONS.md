@@ -295,3 +295,31 @@ until the renderer asks.
   rename takes away from what the upload check finds.
 Rollback: remove the `checkDemoNames` call in `registerRecorderIpc`.
 
+
+## D18 · Measuring latency, network and local files (H2, H5, H6) · 18 Dec 2026
+
+- H2 is split in two stages because the build server cannot run the SDK in real time (shared, no GPU: 0.47 x).
+  The engine stage (filter plus Level 1 spring) is deterministic and measured on a real SDK tape: about 0.5 s median,
+  inside the 1.0 s target, so PRD R5 (shorter smoothing, phase prediction) is not applied. The full delay on a laptop
+  comes from the same script run on a live tape from Export log (K2). `src/core/latency.ts` holds the arithmetic,
+  `scripts/h2-latency.mjs` prints the table; search windows live in `config/game.json` `h2`.
+- Breath timing uses the halfway point of the rise, not the peak: a held breath has a flat top and its peak time jumps
+  (the synthetic belly tape gave negative delays with peaks).
+- H5 uses strace (connect and send calls, DNS question names) rather than polling sockets: it also catches
+  short connections. The raw trace is deleted after reading; only addresses, ports and names are kept.
+  H6 starts the session with an empty HOME and TMPDIR, so every file the SDK leaves is visible.
+- One extra SDK run was spent because the first network run's lists were lost (the script was edited while bash was
+  still reading it). The script now says to run a copy, and saves its lists before summarising.
+- Findings that change later text: the SDK talks to one Presage host during a session and stops with error 5 when the
+  usage check cannot reach it; it writes small log files (named with the computer and user name) to the temp folder.
+  The Consent section (P4a) says both. During a level, an input that ends with an error currently leaves the fish
+  still with no message; that gets its own slice (P3e) instead of growing this one.
+- Level 2 retuning (D12 said P3d would retune on real tapes) waits for a real player's tape: the presenter in the
+  stock clip talks through 94 % of the engine frames of the 180 s tape, so play is paused almost throughout and only
+  23 frames read as breathing out. Tuning on that would tune on noise. The K2 log tape is the first usable one.
+- Gallery scan (DEV tag `presagechallenge`, one API call on 18 Dec): 63 posts since 25 Nov, 30 of them
+  mention breathing in the title or summary (breath games, pacers, calm breaks). One names chest versus diaphragmatic breathing (CareBridge, a
+  12 s RMS comparison studio, already known). None plays a game from the split between the chest and belly waves in
+  real time. The post should lead with that split, not with "a breathing game", since breathing games are crowded.
+Rollback: delete `scripts/measure-net.sh`, `scripts/net-summary.mjs`, `scripts/lib/strace-hosts.mjs`,
+`scripts/h2-latency.mjs`, `src/core/latency.ts` and the `h2` config block; no app code uses them.
