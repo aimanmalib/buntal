@@ -58,6 +58,19 @@ Shape notes used by the simulator and the breathing engine: trace samples arrive
 The presenter in this clip talks almost the whole minute, so it shows that the talking signal arrives, not that the
 belly and chest waves separate. That comparison (H1) needs the guided owner session.
 
+## Builds
+
+Windows x64 zips from `scripts/build-win.sh` (electron-builder, no installer, unsigned). The script's check lists the
+SDK's win32-x64 runtime (`smartspectra_capi.dll`, `smartspectra.dll`, OpenCV, Vulkan loader, graph and models) and
+koffi's win32_x64 binding inside the zip.
+
+| Version | Commit | File | Size | SHA-256 |
+|---|---|---|---|---|
+| 0.1.0 | `34fa981` | `buntal-win-x64-0.1.0.zip` | 200,547,426 bytes (326 entries) | `0c0eee2ed085d652d5bd0a5f6cd4328947ad2c40f6635f507d5ee303ec282e83` |
+
+0.1.0 is a first try on a real Windows laptop. Its app folder also boots in simulation on Linux with the same Electron
+version; the live camera path is untested on Windows until that try.
+
 ## Sources
 
 | ID | Clip | License | Use |
