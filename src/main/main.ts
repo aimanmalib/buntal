@@ -10,6 +10,7 @@ import { cardFiles } from './card-save';
 import { createKeyStore } from './key-store';
 import { buildLogZip, isLogPayload, logFileName } from './log-export';
 import { checkReadiness, nodeReadinessDeps } from './readiness';
+import { allowOwnWindowCapture, registerRecorderIpc } from './recorder';
 import { mainSourceFor, startMainSource } from './sources';
 import { allowPermission, isAppOrigin, windowOptions } from './window-options';
 
@@ -123,8 +124,12 @@ function registerIpc(win: BrowserWindow): void {
       return { ok: false };
     }
   });
+  // Demo recorder (PRD 4.5): the app's own window only, written to Videos/Buntal.
+  allowOwnWindowCapture(win, (url) => isAppOrigin(url, appUrlPrefix));
+  const stopTake = registerRecorderIpc(config.recorder, fromApp);
   win.on('closed', () => {
     stop?.();
+    stopTake();
     chosenFile = null;
     for (const ch of Object.values(IPC)) ipcMain.removeHandler(ch);
   });

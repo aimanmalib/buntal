@@ -1,11 +1,11 @@
-// S7 Settings and data (PRD 4.1): key and camera, display and sound, play (calibrate again, play from a video file),
-// and your data (telemetry off in code, Export log, Delete everything). Every control is a real button, switch,
+// S7 Settings and data (PRD 4.1): key and camera, display and sound, play (calibrate again, play from a video file,
+// demo recorder) and your data (telemetry off in code, Export log, Delete everything). Every control is a real button, switch,
 // input or select, so the whole screen works from the keyboard; Esc goes back to Welcome.
 import type { Prefs } from '../../core/prefs';
-import { button, h, setText } from '../dom';
+import { button, h, setText, switchButton } from '../dom';
 import type { AppContext, Screen } from './context';
 
-type SwitchKey = 'reducedMotion' | 'highContrast' | 'sound' | 'captions';
+type SwitchKey = 'reducedMotion' | 'highContrast' | 'sound' | 'captions' | 'recorder';
 
 const LOCK =
   '<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
@@ -18,7 +18,7 @@ export function settingsScreen(ctx: AppContext): Screen {
   const switches = new Map<SwitchKey, HTMLButtonElement>();
   function toggle(key: SwitchKey, labelKey: string, hintKey: string): HTMLElement {
     const id = `set-${key}`;
-    const sw = h('button', { id, type: 'button', role: 'switch', class: 'switch', 'aria-checked': 'false', 'aria-describedby': `${id}-hint` }, h('span', { class: 'switch-label', i18n: labelKey }), h('span', { class: 'switch-track', 'aria-hidden': 'true' }, h('span', { class: 'switch-thumb' })));
+    const sw = switchButton(id, labelKey, `${id}-hint`);
     sw.addEventListener('click', () => {
       ctx.setPrefs({ [key]: !ctx.prefs()[key] } as Partial<Prefs>);
       sync();
@@ -79,6 +79,7 @@ export function settingsScreen(ctx: AppContext): Screen {
             h('h3', { id: 'set-g-play', i18n: 'settings.groupPlay' }),
             row(h('p', { class: 'set-hint', i18n: 'settings.sensitivityHint' }), null, recal),
             h('div', { class: 'set-row stack' }, fileState, playFile),
+            toggle('recorder', 'settings.recorder', 'settings.recorderHint'),
           ),
         ),
         h(

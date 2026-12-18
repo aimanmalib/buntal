@@ -256,3 +256,33 @@ the old static SVG world is in git history before this change.
 - The demo recorder switch is not in this change: it arrives with the recorder itself (P3c), so there is never a switch that does nothing.
 Rollback: the card and settings are two renderer modules and two IPC channels; removing `panels.css` and the
 Settings button returns the previous screens.
+
+## D16 · The demo recorder · 18 Dec 2026
+
+- Off by default (`recorder.defaultOn`). One saved setting, switched from Consent (S1) or Settings › Play (S7). When it
+  is on, every session is recorded from the moment the input starts until the session stops (Stop, Esc or Done). A
+  replay inside the same session continues the same take.
+- What is recorded: the app's own page only. The renderer calls `getDisplayMedia`; main's display-media handler hands
+  back the app window's main frame and refuses any other frame. `display-capture` is now allowed for the app's own
+  origin next to `media`; every other permission is still denied. The PRD names `desktopCapturer`; capturing the
+  window's own frame meets the same goal (this window and nothing else) without a window list. Under a display
+  without a window manager, as in CI, `desktopCapturer` lists no windows at all, so the frame is the only path the
+  end-to-end test can prove. No sound is recorded; the narration is added later.
+- Encoding: `MediaRecorder`, the first type in `recorder.mimeTypes` this Chromium supports (VP9 first), up to
+  1920 x 1080 at 30 fps, `videoBitsPerSecond` from config. Chunks reach main every `timesliceMs` through one ordered
+  chain and are appended to `Videos/Buntal/buntal-demo-<YYYYMMDD-HHMM>.webm` (fixed name; a second take in the same
+  minute gets `-2`). Files are opened with `wx` (never overwritten). A take stops writing at `maxBytes` and the notice
+  says so.
+- The session tape goes next to the video as `buntal-demo-<YYYYMMDD-HHMM>.jsonl` (same header as Export log).
+- While recording: a red REC marker with the take time sits in the header (steady red, not pulsing, so every frame of
+  the video shows it). A dock in the bottom-right corner shows a small mirrored camera preview (live) or "No camera in
+  this mode", the two-wave strip (chest on top with a round head, belly below with a square head: the head marks the
+  breath right now) and the stable breathing rate or a dash. The screens' own strips step aside so one strip shows at
+  a time. On S2 Ready the framing panel already shows camera and strip side by side, so the dock steps aside there;
+  on the round-over card the dock steps aside so it never covers the card's buttons (the card has its own chart).
+  An end-to-end test checks that the dock covers no button, caption or heading at 1280 x 800 and 1024 x 640.
+- Stopping writes the last chunk and tape lines before main closes both files; the Welcome notice names the file.
+- Not yet proven: the camera preview tile with a real camera (no camera on the build host). The owner's recorded
+  take (K3) is the first real check.
+Rollback: remove the recorder switch from Consent and Settings and the `rec.css` link; the main handlers do nothing
+until the renderer asks.

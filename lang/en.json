@@ -184,5 +184,12 @@
   "settings.deleteYes": "Delete now",
   "settings.deleteNo": "Keep them",
   "settings.deleted": "Settings and saved key deleted.",
-  "settings.back": "Back"
+  "settings.back": "Back",
+  "settings.recorderHint": "Off by default. When on, each session records this window to Videos, in a Buntal folder, with a red REC marker. The file stays on your computer.",
+  "rec.marker": "REC",
+  "rec.dockLabel": "Recording: camera and live breathing waves",
+  "rec.noCamera": "No camera in this mode",
+  "rec.saved": "Stopped. Saved {name} in Videos, Buntal folder.",
+  "rec.savedFull": "Stopped. The recording reached its size limit and was saved as {name} in Videos, Buntal folder.",
+  "rec.failed": "Stopped. The recording could not be saved."
 }

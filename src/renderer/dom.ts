@@ -35,6 +35,16 @@ export function button(id: string, key: string, kind: 'primary' | 'secondary' | 
   return h('button', { id, type: 'button', class: `btn ${kind}`, i18n: key });
 }
 
+/** An on/off switch (role="switch") with its label inside; the caller keeps aria-checked in step. */
+export function switchButton(id: string, labelKey: string, hintId: string): HTMLButtonElement {
+  return h(
+    'button',
+    { id, type: 'button', role: 'switch', class: 'switch', 'aria-checked': 'false', 'aria-describedby': hintId },
+    h('span', { class: 'switch-label', i18n: labelKey }),
+    h('span', { class: 'switch-track', 'aria-hidden': 'true' }, h('span', { class: 'switch-thumb' })),
+  );
+}
+
 /** Translates every [data-i18n] text and [data-i18n-label] aria-label under root. */
 export function translate(root: ParentNode, lang: Lang): void {
   root.querySelectorAll<HTMLElement>('[data-i18n]').forEach((el) => {

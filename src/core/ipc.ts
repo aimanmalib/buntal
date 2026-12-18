@@ -11,6 +11,10 @@ export const IPC = {
   logExport: 'buntal:log:export',
   cardSave: 'buntal:card:save',
   fileChoose: 'buntal:file:choose',
+  recStart: 'buntal:rec:start',
+  recChunk: 'buntal:rec:chunk',
+  recTape: 'buntal:rec:tape',
+  recStop: 'buntal:rec:stop',
 } as const;
 
 /** Where the active API key comes from. 'env' wins over 'stored' so development and CI never touch saved keys. */

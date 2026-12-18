@@ -82,7 +82,14 @@
     "chestSegmentS": [60, 120], "bellySegmentS": [120, 180], "pacedSegmentS": [180, 240], "settleS": 5,
     "minTestBreathsPerKind": 3, "passAccuracy": 0.8, "passShareDifference": 0.1, "pacerBreathsPerMin": 6
   },
-  "recorder": { "defaultOn": false, "fps": 30, "width": 1920, "height": 1080, "fileTemplate": "buntal-demo-{YYYYMMDD-HHMM}.webm" },
+  "recorder": {
+    "$comment": "Demo recorder (PRD 4.5), off by default. Records the app's own window (VP9 WebM, up to width x height at fps) while a session runs, plus the session tape next to it. Files go to the system Videos folder, in subfolder (dirEnvVar overrides it in tests). The fileTemplate name is fixed: the owner's upload check looks for buntal-demo-*. Chunks reach main every timesliceMs; a take stops writing at maxBytes. Dock: camera preview and a waveSeconds two-wave strip shown while recording.",
+    "defaultOn": false, "fps": 30, "width": 1920, "height": 1080,
+    "fileTemplate": "buntal-demo-{YYYYMMDD-HHMM}.webm", "tapeTemplate": "buntal-demo-{YYYYMMDD-HHMM}.jsonl",
+    "mimeTypes": ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], "videoBitsPerSecond": 8000000,
+    "timesliceMs": 1000, "maxBytes": 4000000000, "maxChunkBytes": 67108864, "maxTapeLineBytes": 1048576,
+    "subfolder": "Buntal", "dirEnvVar": "BUNTAL_VIDEO_DIR", "waveSeconds": 8
+  },
   "exportLog": { "fileTemplate": "buntal-log-{YYYYMMDD-HHMM}.zip" },
   "sim": {
     "$comment": "Keyboard simulator: hold B = belly inhale, hold C = chest inhale, release = exhale, hold T = talk. Scale and rate cadence follow a real SDK file-mode tape (traces about plus or minus 10 to 20, rate about every 3 s); packets are batched to keep fixtures small.",

@@ -7,12 +7,14 @@
   <title>Buntal</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="rec.css">
 </head>
 <body>
   <div id="world" class="world-host" aria-hidden="true"></div>
   <header class="bar">
     <div class="brand"><span id="brand-mark"></span><span class="brand-name" data-i18n="app.name">Buntal</span></div>
     <div class="bar-end">
+      <p id="rec" class="rec" hidden><span class="rec-dot" aria-hidden="true"></span><span data-i18n="rec.marker">REC</span><span id="rec-time" class="rec-time"></span></p>
       <p id="mode" class="chip" hidden></p>
       <button id="stop" class="btn quiet stop" type="button" data-i18n="common.stop" hidden></button>
       <button id="sound" class="btn quiet" type="button" aria-pressed="true" data-i18n="sound.toggleOn"></button>

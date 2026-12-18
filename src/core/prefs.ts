@@ -1,4 +1,5 @@
-// Player settings (PRD 4.1 S7): language, reduced motion, high contrast, sound, sound captions and the chosen camera.
+// Player settings (PRD 4.1 S7): language, reduced motion, high contrast, sound, sound captions, the chosen camera and
+// the demo recorder (PRD 4.5, off by default).
 // Pure: the renderer keeps them in localStorage; this module only builds defaults and checks what comes back, so a
 // damaged or old entry falls back to defaults field by field instead of breaking the app.
 import type { GameConfig } from './config';
@@ -10,6 +11,8 @@ export interface Prefs {
   highContrast: boolean;
   sound: boolean;
   captions: boolean;
+  /** Demo recorder: records the app window and the session tape to Videos/Buntal while a session runs. */
+  recorder: boolean;
   /** MediaDeviceInfo.deviceId of the chosen camera; empty = the system's default camera. */
   cameraId: string;
 }
@@ -23,6 +26,7 @@ export function defaultPrefs(cfg: GameConfig, systemReducedMotion = false): Pref
     highContrast: a.highContrastDefault,
     sound: cfg.sound.enabledDefault,
     captions: a.soundCaptionsDefault,
+    recorder: cfg.recorder.defaultOn,
     cameraId: '',
   };
 }
@@ -45,6 +49,7 @@ export function parsePrefs(raw: string | null, defaults: Prefs): Prefs {
     highContrast: bool('highContrast'),
     sound: bool('sound'),
     captions: bool('captions'),
+    recorder: bool('recorder'),
     cameraId: typeof o.cameraId === 'string' && o.cameraId.length <= 512 ? o.cameraId : defaults.cameraId,
   };
 }

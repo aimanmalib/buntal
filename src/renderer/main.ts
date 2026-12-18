@@ -3,7 +3,7 @@
 import { otherLang, type Lang } from '../core/i18n';
 import { defaultPrefs, parsePrefs, type Prefs } from '../core/prefs';
 import { config, resolveInputMode, type InputMode } from '../core/config';
-import { SessionLog } from '../core/session-log';
+import { SessionLog, tapeHeader } from '../core/session-log';
 import type { TapeEvent } from '../core/tape';
 import { rendererSdkDeps } from '../input/live-sdk';
 import { MARK } from './art';
@@ -15,6 +15,8 @@ import type { AppContext, Screen, ScreenId } from './screens/context';
 import { readyScreen } from './screens/ready';
 import { settingsScreen } from './screens/settings';
 import { consentScreen, welcomeScreen } from './screens/welcome';
+import { createRecDock } from './rec-dock';
+import { DemoRecorder } from './recorder';
 import { PlaySession } from './session';
 import { Estuary } from './estuary';
 import { Sound } from './sound';
@@ -76,12 +78,32 @@ let mode: InputMode = envMode;
 let session: PlaySession | null = null;
 let current: Screen | null = null;
 
+// Demo recorder (PRD 4.5): when switched on, each session is recorded with the REC marker and the signal dock.
+const recorder = new DemoRecorder(config.recorder, bridge);
+const dock = createRecDock(config, document.getElementById('rec') as HTMLElement, document.getElementById('rec-time') as HTMLElement, document.body);
+async function startTake(s: PlaySession): Promise<void> {
+  if (!prefs.recorder || !(await recorder.start(tapeHeader(s.mode)))) return;
+  if (session !== s) return void (await endTake());
+  app.dataset.rec = 'on';
+  dock.show(s.controller.preview());
+}
+/** Ends the take, if any; returns the notice for its outcome. */
+async function endTake(): Promise<{ key: string; vars?: Record<string, string> } | null> {
+  dock.hide();
+  delete app.dataset.rec;
+  const r = await recorder.stop();
+  if (!r) return null;
+  if (r.ok && r.name) app.dataset.recSaved = r.name;
+  return r.ok && r.name ? { key: r.full ? 'rec.savedFull' : 'rec.saved', vars: { name: r.name } } : { key: 'rec.failed' };
+}
+
 // Test hooks on #app: event counts and the end reason (read by the end-to-end tests).
 const counts = { events: 0, metrics: 0 };
 // The session log stays in memory until the player presses Export log (PRD 4.1 S7).
 const log = new SessionLog(config.log);
 function tap(e: TapeEvent): void {
   log.push(e);
+  recorder.tape(e);
   counts.events++;
   if (e.k === 'metrics') counts.metrics++;
   app.dataset.events = String(counts.events);
@@ -113,8 +135,14 @@ const ctx: AppContext = {
     await session?.stop();
     session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap, () => prefs.cameraId);
     log.begin(mode, new Date());
-    session.listen((u) => {
+    const s = session;
+    s.listen((u) => {
       if (u.calib?.result) log.calibration(u.calib.result);
+      dock.push(u.frames);
+      if (u.event.k === 'metrics') {
+        dock.rate(s.rate);
+        dock.camera(s.controller.preview());
+      }
       current?.update?.(u);
     });
     app.dataset.source = mode;
@@ -127,6 +155,7 @@ const ctx: AppContext = {
       chrome();
       return `source.error.${r.reason}`;
     }
+    void startTake(s);
     return null;
   },
   async stopSession(noticeKey = 'session.stopped') {
@@ -134,10 +163,13 @@ const ctx: AppContext = {
     session = null;
     s?.listen(null);
     await s?.stop();
+    const take = await endTake();
     chrome();
     await show('welcome');
     // Only on Welcome: if the player already moved on (Settings), the notice must not land on that screen.
-    if (noticeKey && current?.id === 'welcome') ctx.notice(noticeKey);
+    if (current?.id !== 'welcome') return;
+    if (take) ctx.notice(take.key, take.vars);
+    else if (noticeKey) ctx.notice(noticeKey);
   },
   hasLog: () => !log.isEmpty,
   async exportLog() {

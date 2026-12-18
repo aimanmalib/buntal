@@ -39,5 +39,9 @@ describe('permission handler', () => {
     expect(allowPermission('media', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(true);
     expect(allowPermission('geolocation', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(false);
     expect(allowPermission('media', 'https://example.com/', 'file:///app/renderer')).toBe(false);
+    // Demo recorder (PRD 4.5): window capture for the app's own page only.
+    expect(allowPermission('display-capture', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(true);
+    expect(allowPermission('display-capture', 'https://example.com/', 'file:///app/renderer')).toBe(false);
+    expect(allowPermission('notifications', 'file:///app/renderer/index.html', 'file:///app/renderer')).toBe(false);
   });
 });

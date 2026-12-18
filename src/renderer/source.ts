@@ -13,6 +13,13 @@ export interface BuntalBridge {
   card?: { save(payload: unknown): Promise<{ ok: boolean; name?: string; canceled?: boolean }> };
   /** Settings > Play from a video file: opens the file dialog in main. */
   file?: { choose(): Promise<{ ok: boolean; name?: string }> };
+  /** Demo recorder (PRD 4.5): main writes the WebM chunks and tape lines to Videos/Buntal. */
+  recorder?: {
+    start(): Promise<{ ok: boolean; name?: string }>;
+    chunk(data: ArrayBuffer): Promise<boolean>;
+    tape(lines: string[]): Promise<boolean>;
+    stop(): Promise<{ ok: boolean; name?: string; bytes?: number; full?: boolean }>;
+  };
   readiness(): Promise<{ verdict: 'ready' | 'limited' | 'blocked' | 'inconclusive'; reason: string }>;
   key: { status(): Promise<KeySource>; get(): Promise<string | null>; set(k: string): Promise<boolean>; clear(): Promise<boolean> };
   source: {

@@ -42,9 +42,12 @@ export function windowOptions(cfg: GameConfig, preloadPath: string, backgroundCo
   };
 }
 
-/** Only the app's own file:// pages may use the camera; every other permission is denied. */
+/** Permissions the app's own pages may use: the camera, and capturing its own window for the demo recorder
+ * (main's display-media handler then hands over only the app's own page). Every other permission is denied. */
+const ALLOWED_PERMISSIONS = new Set(['media', 'display-capture']);
+
 export function allowPermission(permission: string, url: string, appUrlPrefix: string): boolean {
-  return permission === 'media' && isAppOrigin(url, appUrlPrefix);
+  return ALLOWED_PERMISSIONS.has(permission) && isAppOrigin(url, appUrlPrefix);
 }
 
 /** Only the app's own file:// origin may ask for camera/microphone-free media access. */

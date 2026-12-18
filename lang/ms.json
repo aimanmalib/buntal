@@ -184,5 +184,12 @@
   "settings.deleteYes": "Padam sekarang",
   "settings.deleteNo": "Kekalkan",
   "settings.deleted": "Tetapan dan kunci tersimpan dipadam.",
-  "settings.back": "Kembali"
+  "settings.back": "Kembali",
+  "settings.recorderHint": "Mati secara lalai. Bila hidup, setiap sesi merakam tetingkap ini ke folder Videos, dalam folder Buntal, dengan penanda REC merah. Fail kekal dalam komputer kau.",
+  "rec.marker": "REC",
+  "rec.dockLabel": "Merakam: kamera dan gelombang nafas langsung",
+  "rec.noCamera": "Tiada kamera dalam mod ini",
+  "rec.saved": "Dihentikan. {name} disimpan dalam Videos, folder Buntal.",
+  "rec.savedFull": "Dihentikan. Rakaman mencapai had saiz dan disimpan sebagai {name} dalam Videos, folder Buntal.",
+  "rec.failed": "Dihentikan. Rakaman tidak dapat disimpan."
 }

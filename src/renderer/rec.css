@@ -1,0 +1,75 @@
+/* Demo recorder (PRD 4.5): the REC marker in the header and the dock (camera preview + live two-wave strip) in the
+   bottom-right corner, where the levels keep their own strip. While it shows, the screens' strips step aside, so one
+   strip is on screen at a time. Same dusk palette; the only new colour is the recording red, used for marks, not text. */
+:root { --rec: #ff4a26; }
+:root[data-contrast="high"] { --rec: #ff6a4d; }
+
+.rec {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border: 2px solid var(--rec);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: var(--fs-small);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+/* Steady, not pulsing: the take time already ticks, and every frame of the video shows the marker at full red. */
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--rec); }
+.rec-time { font-weight: 600; letter-spacing: 0; color: var(--cream-soft); min-width: 3.5ch; }
+
+.rec-dock {
+  position: fixed;
+  z-index: 3;
+  right: calc(var(--u) * 5);
+  bottom: calc(var(--u) * 7);
+  width: 440px;
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  gap: var(--u);
+  padding: var(--u);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-bg);
+}
+body:has(#sim-hint:not([hidden])) .rec-dock { bottom: 76px; }
+.rec-cam {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  align-self: center;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--near);
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+}
+/* Mirrored like the framing preview, so moving left moves left. */
+.rec-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.rec-nocam { margin: 0; padding: var(--u); font-size: var(--fs-small); line-height: 1.35; color: var(--cream-soft); text-align: center; }
+.rec-signal { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 4px; min-width: 0; }
+.rec-wave { position: relative; min-height: 0; }
+.rec-wave .wave-canvas { inset: 4px 0 4px 64px; width: calc(100% - 64px); height: calc(100% - 8px); }
+.rec-wave .wave-tag { left: 2px; }
+.rec-wave .wave-tag.chest { top: 14%; }
+.rec-wave .wave-tag.belly { top: 60%; }
+.rec-dock .rate { margin: 0; font-size: var(--fs-small); }
+
+/* One strip at a time: the dock's replaces the screen's while recording (the tide card's 60 s chart stays). S2 Ready
+   already frames the camera preview and the strip side by side, so there the dock steps aside instead. */
+:root[data-rec="on"] .screen:not(.ready) .wave { visibility: hidden; }
+body:has(.screen.ready) .rec-dock { display: none; }
+/* The round-over card fills the middle at every window size and carries its own 60 s chart: the dock steps aside
+   (REC stays in the header) so it never covers the card's buttons. */
+body:has(.end-panel:not([hidden])) .rec-dock { display: none; }
+
+@media (max-width: 1150px), (max-height: 720px) {
+  .rec-dock { width: 380px; grid-template-columns: 136px minmax(0, 1fr); }
+}
+
+/* S1 Consent: the recorder switch sits under the two buttons, the same control as in Settings. */
+.consent-rec { display: grid; gap: 2px; max-width: 34rem; }

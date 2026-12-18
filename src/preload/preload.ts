@@ -22,6 +22,12 @@ contextBridge.exposeInMainWorld('buntal', {
   log: { export: (payload: unknown) => ipcRenderer.invoke(IPC.logExport, payload) },
   card: { save: (payload: unknown) => ipcRenderer.invoke(IPC.cardSave, payload) },
   file: { choose: () => ipcRenderer.invoke(IPC.fileChoose) },
+  recorder: {
+    start: () => ipcRenderer.invoke(IPC.recStart),
+    chunk: (data: ArrayBuffer) => ipcRenderer.invoke(IPC.recChunk, data),
+    tape: (lines: string[]) => ipcRenderer.invoke(IPC.recTape, lines),
+    stop: () => ipcRenderer.invoke(IPC.recStop),
+  },
   source: {
     start: (mode?: string) => ipcRenderer.invoke(IPC.sourceStart, mode),
     stop: () => ipcRenderer.invoke(IPC.sourceStop),

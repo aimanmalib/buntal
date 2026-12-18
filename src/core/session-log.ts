@@ -44,6 +44,12 @@ export interface LogPayload {
   tapes: string[];
 }
 
+/** The first tape line of a session in this mode (Export log and the demo recorder's tape). */
+export function tapeHeader(mode: InputMode): TapeLine {
+  const source = mode === 'live' ? 'sdk-live' : mode === 'sim' ? 'sim' : 'sdk-file';
+  return { k: 'header', v: TAPE_VERSION, source, note: `buntal ${mode}` };
+}
+
 export class SessionLog {
   private entries: Entry[] = [];
 
@@ -51,9 +57,7 @@ export class SessionLog {
 
   /** A new session starts (live, file, tape or sim). Old sessions beyond maxSessions are dropped. */
   begin(mode: InputMode, now: Date): void {
-    const source = mode === 'live' ? 'sdk-live' : mode === 'sim' ? 'sim' : 'sdk-file';
-    const header: TapeLine = { k: 'header', v: TAPE_VERSION, source, note: `buntal ${mode}` };
-    this.entries.push({ summary: emptySummary(mode, now), firstAt: null, lastAt: 0, lines: [JSON.stringify(header)] });
+    this.entries.push({ summary: emptySummary(mode, now), firstAt: null, lastAt: 0, lines: [JSON.stringify(tapeHeader(mode))] });
     while (this.entries.length > this.cfg.maxSessions) this.entries.shift();
   }
 
