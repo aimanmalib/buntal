@@ -1,0 +1,36 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+release/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal recordings and SDK tapes stay outside the repo (only synthetic fixtures/sim-*.jsonl are committed)
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.y4m
+*.heic
+*.wav
+*.mp3
+*.m4a
+tapes/
+/fixtures/owner-*
+buntal-log-*.zip
+
+# Internal planning notes (kept local, never committed)
+/docs/PRD-*.md
+/docs/PELAN-*.md
+/PASTE-*
+/CLAUDE.md
+/NEXT.md
+.autopilot/
