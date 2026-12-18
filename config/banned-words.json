@@ -1,0 +1,31 @@
+{
+  "$comment": "Banned-claims gate (scripts/kata-larangan.mjs). Case-insensitive regular expressions. Buntal is a game, not a health product. See docs/02-DECISIONS.md D4.",
+  "scan": ["lang", "README.md", "docs/hantar"],
+  "extensions": [".json", ".md", ".txt", ".html"],
+  "patterns": [
+    "diagnos",
+    "\\btreat",
+    "therap",
+    "\\bheal(?!th)",
+    "\\bcur(?:e|es|ed|ing)\\b",
+    "anxiety",
+    "\\bpanic",
+    "stress relief",
+    "\\b(?:reduc|lower)(?:e|es|ed|ing)? (?:your )?stress",
+    "health score",
+    "medical advice",
+    "detects? (?:your )?emotions?",
+    "\\bmood",
+    "lie detect",
+    "\\bterapi",
+    "\\bsembuh",
+    "\\b(?:me)?rawat",
+    "\\bpanik",
+    "kebimbangan",
+    "\\bstres\\b"
+  ],
+  "allowedSentences": [
+    "Buntal is a game. It does not diagnose, treat or give health advice.",
+    "Buntal ialah permainan. Ia tidak mendiagnosis, merawat atau memberi nasihat kesihatan."
+  ]
+}

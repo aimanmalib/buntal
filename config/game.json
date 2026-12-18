@@ -1,0 +1,44 @@
+{
+  "$comment": "Every tunable value in Buntal lives here. Code reads these; it does not hold them. Units are in the key names.",
+  "window": { "width": 1280, "height": 800, "minWidth": 1024, "minHeight": 640 },
+  "language": { "default": "en", "available": ["en", "ms"] },
+  "input": { "default": "live", "allowed": ["live", "file", "tape", "sim"], "envVar": "BUNTAL_INPUT" },
+  "sdk": {
+    "requestedMetrics": ["CHEST_BREATHING", "ABDOMEN_BREATHING", "BREATHING_RATE", "TALKING"],
+    "apiKeyEnvVar": "SMARTSPECTRA_API_KEY"
+  },
+  "ready": { "validationOkSeconds": 5, "lowerTraceFlowingSeconds": 10, "lowerTraceMissingSeconds": 3 },
+  "engine": {
+    "resampleHz": 30,
+    "emaTauMs": 150,
+    "baselineWindowS": 8,
+    "zWindowS": 20,
+    "breathMinS": 1.5,
+    "breathMaxS": 15,
+    "minAmplitudeOfMedian": 0.25,
+    "medianBreaths": 6,
+    "rateStableMinConfidence": 45
+  },
+  "calibration": {
+    "chestBreaths": 3,
+    "bellyBreaths": 3,
+    "minShareDifference": 0.1,
+    "minCorrectOfSix": 5,
+    "approxDurationS": 60
+  },
+  "level1": {
+    "durationS": 180,
+    "classifyAfterInhaleS": 0.6,
+    "hysteresis": 0.02,
+    "chestLiftFactor": 0.15,
+    "springOmegaRadS": 6,
+    "planktonPaceFactor": 1.15,
+    "slowestPaceBreathsPerMin": 6,
+    "pauseInvalidS": 1
+  },
+  "talking": { "pauseAfterS": 0.5, "resumeAfterS": 1.5 },
+  "level2": { "durationS": 120, "exhaleEpsilon": 0.05, "exhaleMinS": 0.3, "currentGain": 1, "currentMax": 1 },
+  "recorder": { "defaultOn": false, "fps": 30, "width": 1920, "height": 1080, "fileTemplate": "buntal-demo-{YYYYMMDD-HHMM}.webm" },
+  "exportLog": { "fileTemplate": "buntal-log-{YYYYMMDD-HHMM}.zip" },
+  "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
+}

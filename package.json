@@ -1,0 +1,33 @@
+{
+  "name": "buntal",
+  "productName": "Buntal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A pufferfish that only puffs up when you breathe with your belly. Webcam breathing game built on the Presage SmartSpectra SDK.",
+  "license": "MIT",
+  "author": "Aiman Malib",
+  "main": "dist/main/main.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "start": "npm run build && electron .",
+    "sim": "npm run build && cross-env BUNTAL_INPUT=sim electron .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "banned-words": "node scripts/kata-larangan.mjs",
+    "test": "node scripts/kata-larangan.mjs && tsc --noEmit -p tsconfig.json && vitest run",
+    "gate": "bash scripts/gerbang-ujian.sh"
+  },
+  "dependencies": {
+    "@smartspectra/node-sdk": "3.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "cross-env": "7.0.3",
+    "electron": "45.8.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vitest": "3.2.4"
+  }
+}

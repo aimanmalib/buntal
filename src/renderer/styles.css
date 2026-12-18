@@ -1,0 +1,44 @@
+/* Boot screen only. The full estuary-at-dusk world (parallax, Buntal SVG, plankton) arrives with the visual pass. */
+:root {
+  --water-deep: #0b1a1c;
+  --water: #12302f;
+  --moss: #6f8f4e;
+  --amber: #f0a840;
+  --text: #f3ead6;
+  --text-soft: #c9c1ae;
+  --focus: #ffd27a;
+  --space: 8px;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: linear-gradient(180deg, var(--water) 0%, var(--water-deep) 70%);
+  color: var(--text);
+  font: 17.6px/1.5 system-ui, sans-serif;
+}
+.welcome {
+  min-height: 100%;
+  max-width: 56rem;
+  padding: calc(var(--space) * 8) calc(var(--space) * 6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: calc(var(--space) * 3);
+}
+h1 { margin: 0; font-size: 96px; line-height: 1; letter-spacing: -0.02em; color: var(--amber); }
+.tagline { margin: 0; font-size: 26px; max-width: 32ch; }
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 2); }
+button {
+  font: inherit;
+  padding: calc(var(--space) * 1.5) calc(var(--space) * 3);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.primary { background: var(--amber); color: var(--water-deep); border: 2px solid var(--amber); font-weight: 600; }
+.secondary { background: transparent; color: var(--text); border: 2px solid var(--moss); }
+.lang { align-self: flex-start; background: transparent; color: var(--text-soft); border: 1px solid var(--text-soft); }
+button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.disclaimer { margin: 0; color: var(--text-soft); font-size: 14px; }
+.mode { margin: 0; align-self: flex-start; padding: 4px 12px; border: 1px solid var(--moss); border-radius: 999px; color: var(--text-soft); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
