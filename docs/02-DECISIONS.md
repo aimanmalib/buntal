@@ -286,3 +286,12 @@ Settings button returns the previous screens.
   take (K3) is the first real check.
 Rollback: remove the recorder switch from Consent and Settings and the `rec.css` link; the main handlers do nothing
 until the renderer asks.
+
+## D17 · The demo name prefix is a contract, not a setting · 18 Dec 2026
+
+- The owner's upload check matches `buntal-demo-*`. The file and tape templates stay in `config/game.json`, but
+  `src/main/recorder.ts` now holds the fixed prefix `buntal-demo-` and refuses to start the recorder (throws at
+  registration) when either template drops that prefix or the `{YYYYMMDD-HHMM}` stamp. A config edit can no longer
+  rename takes away from what the upload check finds.
+Rollback: remove the `checkDemoNames` call in `registerRecorderIpc`.
+

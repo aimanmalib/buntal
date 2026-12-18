@@ -7,7 +7,10 @@ import { closeSync, existsSync, mkdirSync, openSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
 import type { GameConfig } from '../core/config';
 import { IPC } from '../core/ipc';
-import { DemoTake, type RecFs } from './demo-take';
+import { checkDemoNames, DemoTake, type RecFs } from './demo-take';
+
+/** Fixed name prefix of every take: the owner's upload check matches buntal-demo-* (not a setting). */
+export const DEMO_PREFIX = 'buntal-demo-';
 
 const nodeFs: RecFs = {
   mkdir: (dir) => mkdirSync(dir, { recursive: true }),
@@ -36,6 +39,7 @@ export function allowOwnWindowCapture(win: BrowserWindow, isApp: (url: string) =
 }
 
 export function registerRecorderIpc(cfg: GameConfig['recorder'], fromApp: (e: Electron.IpcMainInvokeEvent) => boolean): () => void {
+  checkDemoNames(cfg, DEMO_PREFIX);
   const take = new DemoTake(cfg, nodeFs, recorderDir(cfg, process.env), join);
   ipcMain.handle(IPC.recStart, (e) => (fromApp(e) ? take.start(new Date()) : { ok: false }));
   ipcMain.handle(IPC.recChunk, (e, data: unknown) => fromApp(e) && take.chunk(data));

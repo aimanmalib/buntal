@@ -17,6 +17,14 @@ type RecCfg = Pick<GameConfig['recorder'], 'fileTemplate' | 'tapeTemplate' | 'ma
 
 const STAMP = '{YYYYMMDD-HHMM}';
 
+/** Throws unless both templates start with `prefix` and carry the time stamp, so a config edit cannot rename takes
+ * away from the name the owner's upload check looks for. */
+export function checkDemoNames(cfg: Pick<RecCfg, 'fileTemplate' | 'tapeTemplate'>, prefix: string): void {
+  for (const t of [cfg.fileTemplate, cfg.tapeTemplate]) {
+    if (!t.startsWith(prefix) || !t.includes(STAMP)) throw new Error(`recorder template must start with ${prefix} and hold ${STAMP}`);
+  }
+}
+
 /** Both file names for a take started at `when`, with a -n suffix when the video name is already taken. */
 export function takeNames(cfg: RecCfg, when: Date, taken: (name: string) => boolean): { video: string; tape: string } {
   const base = stamp(when);

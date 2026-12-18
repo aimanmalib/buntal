@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join as joinPath } from 'node:path';
 import { config } from '../src/core/config';
-import { asBytes, DemoTake, takeNames, type RecFs } from '../src/main/demo-take';
+import { asBytes, checkDemoNames, DemoTake, takeNames, type RecFs } from '../src/main/demo-take';
 import { takeTime } from '../src/renderer/rec-dock';
 import { pickMime } from '../src/renderer/recorder';
 
@@ -103,5 +105,22 @@ describe('demo recorder renderer helpers', () => {
     expect(takeTime(0)).toBe('0:00');
     expect(takeTime(61_900)).toBe('1:01');
     expect(takeTime(-5)).toBe('0:00');
+  });
+});
+
+describe('demo name contract', () => {
+  const prefix = 'buntal-demo-';
+  it('accepts the shipped templates', () => {
+    expect(() => checkDemoNames(config.recorder, prefix)).not.toThrow();
+  });
+  it('rejects a template that drops the prefix or the stamp', () => {
+    const ok = config.recorder;
+    expect(() => checkDemoNames({ ...ok, fileTemplate: 'take-{YYYYMMDD-HHMM}.webm' }, prefix)).toThrow();
+    expect(() => checkDemoNames({ ...ok, tapeTemplate: 'buntal-demo-tape.jsonl' }, prefix)).toThrow();
+  });
+  it('main/recorder.ts registers with the fixed buntal-demo- prefix', () => {
+    const src = readFileSync(joinPath(__dirname, '..', 'src', 'main', 'recorder.ts'), 'utf8');
+    expect(src).toMatch(/DEMO_PREFIX = 'buntal-demo-'/);
+    expect(src).toMatch(/checkDemoNames\(cfg, DEMO_PREFIX\)/);
   });
 });
