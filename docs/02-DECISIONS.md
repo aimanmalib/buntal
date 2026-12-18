@@ -62,3 +62,23 @@ Overrides: D6 (location of the schedules file only).
 `fixtures/` holds synthetic `sim-*.jsonl` tapes and nothing else, so the schedule source moved to
 `config/sim-schedules.json`. `scripts/make-sim.mjs` and the fixture test read it from there; tapes are unchanged.
 Rollback: move the file back and update the two paths.
+
+## D8 · Breath engine details the PRD leaves open · 18 Dec 2026
+The engine (`src/core/breath.ts`, `segment.ts`, `signal.ts`, `talk.ts`, `calib.ts`) follows PRD 4.3 steps 1 to 9. Where
+the PRD is silent, the simplest choice was taken; each value lives in `config/game.json` under `engine`.
+- Resampling uses an absolute 30 Hz grid (index = time × 30), so chest and belly line up by index. A jump between
+  samples longer than `gapMaxS` (1 s) is not bridged: filters and the breath in progress reset, breath history stays.
+- Breaths are segmented only after `warmupS` (4 s) of samples, so the rolling statistics have settled.
+- Trough and peak are confirmed with a zigzag hysteresis of `segmentHysteresisZ` on s = z(upper) + z(lower). It is 1.5,
+  not smaller: when one trace barely moves (belly-only breathing), its z-score is mostly noise, and a 0.4 to 0.8
+  hysteresis split noisy breaths into pieces in the synthetic noise test. A clean breath spans about 5.6 on s.
+- Breath amplitude on s = peak minus the mean of its two troughs; the 25 % rule compares it with the median of the last
+  six accepted breaths.
+- A_up and A_low are max minus min of the smoothed, baseline-removed traces inside the breath window.
+- Live lift is measured from the belly value at the trough that opened the breath. Because a trough is confirmed only
+  once s has risen by the hysteresis (about 0.8 s into a 5 s breath), classification and lift start then; the spring
+  smooths the step.
+- Calibration scales "5 of 6" to the configured breath counts. A breath that overlaps a talking pause is flagged, and
+  callers leave it out of calibration and scoring.
+- The engine reports no lead and no lift until a calibration has passed, which is what routes play to Level 2.
+Rollback: every threshold is a config value; the segmenter is one class and can be swapped without touching callers.

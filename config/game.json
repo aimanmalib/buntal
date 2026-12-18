@@ -17,7 +17,11 @@
     "breathMaxS": 15,
     "minAmplitudeOfMedian": 0.25,
     "medianBreaths": 6,
-    "rateStableMinConfidence": 45
+    "rateStableMinConfidence": 45,
+    "gapMaxS": 1,
+    "warmupS": 4,
+    "zMinSd": 0.001,
+    "segmentHysteresisZ": 1.5
   },
   "calibration": {
     "chestBreaths": 3,
