@@ -9,10 +9,14 @@ import { createSimSource, type SimKeys } from '../input/sim';
 export interface BuntalBridge {
   /** Export log (main writes the zip). Optional so test bridges can leave it out. */
   log?: { export(payload: unknown): Promise<{ ok: boolean; name?: string }> };
+  /** Save card: PNG + JSON to a folder the player picks. */
+  card?: { save(payload: unknown): Promise<{ ok: boolean; name?: string; canceled?: boolean }> };
+  /** Settings > Play from a video file: opens the file dialog in main. */
+  file?: { choose(): Promise<{ ok: boolean; name?: string }> };
   readiness(): Promise<{ verdict: 'ready' | 'limited' | 'blocked' | 'inconclusive'; reason: string }>;
   key: { status(): Promise<KeySource>; get(): Promise<string | null>; set(k: string): Promise<boolean>; clear(): Promise<boolean> };
   source: {
-    start(): Promise<{ ok: boolean; reason?: string }>;
+    start(mode?: string): Promise<{ ok: boolean; reason?: string }>;
     stop(): Promise<boolean>;
     onEvent(cb: (e: unknown) => void): void;
   };
@@ -42,6 +46,7 @@ export function createInputController(
   bridge: BuntalBridge,
   onEvent: (e: TapeEvent) => void,
   liveDeps: () => LiveDeps,
+  cameraId: () => string = () => '',
 ): InputController {
   const keys: SimKeys = { belly: false, chest: false, talk: false };
   let stopFn: (() => Promise<void>) | null = null;
@@ -50,7 +55,7 @@ export function createInputController(
   async function startLive(): Promise<StartOutcome> {
     const apiKey = await bridge.key.get();
     if (!apiKey) return { ok: false, reason: 'no-key' };
-    const session = createLiveSession({ cfg, apiKey, deps: liveDeps(), onEvent });
+    const session = createLiveSession({ cfg, apiKey, deps: liveDeps(), onEvent, cameraId: cameraId() });
     stopFn = () => session.stop();
     stream = () => session.stream();
     return (await session.start()) ? { ok: true } : { ok: false, reason: 'live-failed' };
@@ -72,7 +77,7 @@ export function createInputController(
 
   async function startMain(): Promise<StartOutcome> {
     bridge.source.onEvent((e) => onEvent(e as TapeEvent));
-    const r = await bridge.source.start();
+    const r = await bridge.source.start(mode);
     stopFn = async () => {
       await bridge.source.stop();
     };

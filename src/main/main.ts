@@ -1,20 +1,24 @@
-import { app, BrowserWindow, ipcMain, safeStorage, session } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, safeStorage, session } from 'electron';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { release } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, resolveInputMode } from '../core/config';
 import { IPC } from '../core/ipc';
 import { loadNodeSdk } from '../input/file';
+import { cardFiles } from './card-save';
 import { createKeyStore } from './key-store';
 import { buildLogZip, isLogPayload, logFileName } from './log-export';
 import { checkReadiness, nodeReadinessDeps } from './readiness';
-import { startMainSource } from './sources';
+import { mainSourceFor, startMainSource } from './sources';
 import { allowPermission, isAppOrigin, windowOptions } from './window-options';
 
 const inputMode = resolveInputMode(process.env[config.input.envVar]);
 const rendererDir = join(__dirname, '..', 'renderer');
 const appUrlPrefix = pathToFileURL(rendererDir).href;
+// One profile folder for settings and the saved key; tests point it at a fresh folder so runs never share state.
+const profileDir = process.env[config.prefs.profileDirEnvVar];
+if (profileDir) app.setPath('userData', profileDir);
 
 function keyStore() {
   const file = join(app.getPath('userData'), 'api-key.bin');
@@ -45,12 +49,25 @@ function registerIpc(win: BrowserWindow): void {
     return true;
   });
   let stop: (() => void) | null = null;
-  ipcMain.handle(IPC.sourceStart, (e) => {
+  // Settings > Play from a video file: the path stays in main; the renderer only learns the file name.
+  let chosenFile: string | null = null;
+  ipcMain.handle(IPC.fileChoose, async (e) => {
+    if (!fromApp(e)) return { ok: false };
+    const r = await dialog.showOpenDialog(win, {
+      properties: ['openFile'],
+      filters: [{ name: 'Video', extensions: [...config.fileInput.extensions] }],
+    });
+    if (r.canceled || !r.filePaths[0]) return { ok: false };
+    chosenFile = r.filePaths[0];
+    return { ok: true, name: basename(chosenFile) };
+  });
+  ipcMain.handle(IPC.sourceStart, (e, requested: unknown) => {
     if (!fromApp(e)) return { ok: false, reason: 'not-main-mode' };
     stop?.();
-    const r = startMainSource(inputMode, {
+    const pick = mainSourceFor(requested, inputMode, chosenFile, process.env, config.input.fileEnvVar);
+    const r = startMainSource(pick.mode, {
       cfg: config,
-      env: process.env,
+      env: pick.env,
       readText: (p) => readFileSync(p, 'utf8'),
       apiKey: () => keys.get(),
       loadSdk: loadNodeSdk,
@@ -87,9 +104,29 @@ function registerIpc(win: BrowserWindow): void {
       return { ok: false };
     }
   });
+  // Save card: only when the player asks, to a folder they pick (BUNTAL_CARD_DIR in tests). Returns the PNG name.
+  ipcMain.handle(IPC.cardSave, async (e, payload: unknown) => {
+    if (!fromApp(e)) return { ok: false };
+    const files = cardFiles(payload, config.card, new Date());
+    if (!files) return { ok: false };
+    let dir = process.env[config.card.dirEnvVar];
+    if (!dir) {
+      const r = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled || !r.filePaths[0]) return { ok: false, canceled: true };
+      dir = r.filePaths[0];
+    }
+    try {
+      writeFileSync(join(dir, files.png.name), files.png.data);
+      writeFileSync(join(dir, files.json.name), files.json.data);
+      return { ok: true, name: files.png.name };
+    } catch {
+      return { ok: false };
+    }
+  });
   win.on('closed', () => {
     stop?.();
-    for (const ch of [IPC.keyStatus, IPC.keyGet, IPC.keySet, IPC.keyClear, IPC.sourceStart, IPC.sourceStop, IPC.readiness, IPC.logExport]) ipcMain.removeHandler(ch);
+    chosenFile = null;
+    for (const ch of Object.values(IPC)) ipcMain.removeHandler(ch);
   });
 }
 

@@ -13,10 +13,15 @@ export interface ExportMeta {
 
 export const KEY_MASK = '[removed]';
 
+/** YYYYMMDD-HHMM in local time: the stamp every file Buntal writes carries. */
+export function stamp(when: Date): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${when.getFullYear()}${p(when.getMonth() + 1)}${p(when.getDate())}-${p(when.getHours())}${p(when.getMinutes())}`;
+}
+
 /** buntal-log-YYYYMMDD-HHMM.zip, local time. */
 export function logFileName(prefix: string, when: Date): string {
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${prefix}${when.getFullYear()}${p(when.getMonth() + 1)}${p(when.getDate())}-${p(when.getHours())}${p(when.getMinutes())}.zip`;
+  return `${prefix}${stamp(when)}.zip`;
 }
 
 export function isLogPayload(x: unknown): x is LogPayload {

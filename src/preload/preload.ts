@@ -20,8 +20,10 @@ contextBridge.exposeInMainWorld('buntal', {
   },
   readiness: () => ipcRenderer.invoke(IPC.readiness),
   log: { export: (payload: unknown) => ipcRenderer.invoke(IPC.logExport, payload) },
+  card: { save: (payload: unknown) => ipcRenderer.invoke(IPC.cardSave, payload) },
+  file: { choose: () => ipcRenderer.invoke(IPC.fileChoose) },
   source: {
-    start: () => ipcRenderer.invoke(IPC.sourceStart),
+    start: (mode?: string) => ipcRenderer.invoke(IPC.sourceStart, mode),
     stop: () => ipcRenderer.invoke(IPC.sourceStop),
     /** One listener: a later call replaces the earlier one. */
     onEvent: (cb: Listener) => {

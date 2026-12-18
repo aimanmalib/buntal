@@ -44,3 +44,16 @@ export function startMainSource(mode: InputMode, d: MainSourceDeps): StartResult
   }
   return { ok: false, reason: 'not-main-mode' };
 }
+
+/** Which main-process source a session start runs. A video the player picked in Settings (Play from a video file)
+ * wins when the renderer asks for 'file'; otherwise the env selector decides, as before. */
+export function mainSourceFor(
+  requested: unknown,
+  envMode: InputMode,
+  chosenFile: string | null,
+  env: Record<string, string | undefined>,
+  fileEnvVar: string,
+): { mode: InputMode; env: Record<string, string | undefined> } {
+  if (requested === 'file' && chosenFile) return { mode: 'file', env: { ...env, [fileEnvVar]: chosenFile } };
+  return { mode: envMode, env };
+}

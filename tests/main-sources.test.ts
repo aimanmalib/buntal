@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { config } from '../src/core/config';
 import { encodeLine, type TapeEvent } from '../src/core/tape';
 import { replayTape, type Scheduler } from '../src/input/tape-replay';
-import { startMainSource, type MainSourceDeps } from '../src/main/sources';
+import { mainSourceFor, startMainSource, type MainSourceDeps } from '../src/main/sources';
 import type { SdkModule } from '../src/input/file';
 
 function fakeTimers() {
@@ -119,5 +119,21 @@ describe('main-process input selector', () => {
     await new Promise((res) => setTimeout(res, 0));
     expect(stopped).toBe(true);
     expect(sent.at(-1)).toMatchObject({ k: 'end', reason: 'stopped' });
+  });
+});
+
+describe('Play from a video file (S7)', () => {
+  const env = { [config.input.fileEnvVar]: '/env/clip.mp4', OTHER: 'x' };
+  it('runs the picked video when the renderer asks for file mode', () => {
+    const r = mainSourceFor('file', 'live', '/picked/me.mov', env, config.input.fileEnvVar);
+    expect(r.mode).toBe('file');
+    expect(r.env[config.input.fileEnvVar]).toBe('/picked/me.mov');
+    expect(r.env.OTHER).toBe('x');
+    expect(env[config.input.fileEnvVar]).toBe('/env/clip.mp4');
+  });
+  it('keeps the env selector otherwise', () => {
+    expect(mainSourceFor('file', 'tape', null, env, config.input.fileEnvVar)).toEqual({ mode: 'tape', env });
+    expect(mainSourceFor('live', 'file', '/picked/me.mov', env, config.input.fileEnvVar)).toEqual({ mode: 'file', env });
+    expect(mainSourceFor(undefined, 'tape', '/picked/me.mov', env, config.input.fileEnvVar).mode).toBe('tape');
   });
 });

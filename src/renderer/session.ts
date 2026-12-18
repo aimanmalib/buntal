@@ -32,10 +32,11 @@ export class PlaySession {
     bridge: BuntalBridge,
     liveDeps: () => LiveDeps,
     private readonly tap: (e: TapeEvent) => void,
+    cameraId: () => string = () => '',
   ) {
     this.engine = new BreathEngine(cfg);
     this.gate = new ReadyGate(cfg.ready);
-    this.controller = createInputController(mode, cfg, bridge, (e) => this.onEvent(e), liveDeps);
+    this.controller = createInputController(mode, cfg, bridge, (e) => this.onEvent(e), liveDeps, cameraId);
   }
 
   /** One listener: the screen on show. */

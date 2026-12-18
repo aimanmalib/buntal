@@ -27,6 +27,8 @@ export interface LiveSessionOptions {
   deps: LiveDeps;
   onEvent: (event: TapeEvent) => void;
   elapsed?: () => number;
+  /** Camera picked in Settings (deviceId); empty or missing = the default camera. */
+  cameraId?: string;
 }
 
 export interface LiveSession {
@@ -38,12 +40,13 @@ export interface LiveSession {
   stream(): MediaStream | null;
 }
 
-/** Camera constraints from config. Audio is never requested. */
-export function cameraConstraints(cfg: GameConfig): MediaStreamConstraints {
+/** Camera constraints from config, plus the camera picked in Settings when there is one. Audio is never requested. */
+export function cameraConstraints(cfg: GameConfig, cameraId = ''): MediaStreamConstraints {
   const c = cfg.live.camera;
+  const size = { width: { ideal: c.width }, height: { ideal: c.height }, frameRate: { ideal: c.fps } };
   return {
     audio: false,
-    video: { width: { ideal: c.width }, height: { ideal: c.height }, frameRate: { ideal: c.fps }, facingMode: c.facingMode },
+    video: cameraId ? { ...size, deviceId: { exact: cameraId } } : { ...size, facingMode: c.facingMode },
   };
 }
 
@@ -83,7 +86,11 @@ export function createLiveSession(o: LiveSessionOptions): LiveSession {
       let options: BuntalSdkOptions;
       try {
         options = buildSdkOptions(o.cfg, o.apiKey, o.deps.metricType);
-        media = await o.deps.getUserMedia(cameraConstraints(o.cfg));
+        // A camera saved in Settings may be unplugged since: fall back to the default camera once.
+        media = await o.deps.getUserMedia(cameraConstraints(o.cfg, o.cameraId)).catch((err: unknown) => {
+          if (!o.cameraId) throw err;
+          return o.deps.getUserMedia(cameraConstraints(o.cfg));
+        });
       } catch (err) {
         return fail(err);
       }

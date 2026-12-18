@@ -11,13 +11,14 @@ function fakeTrack() {
   return { stopped: false, stop() { this.stopped = true; } };
 }
 
-function setup(opts: { cameraFails?: boolean; startFails?: boolean } = {}) {
+function setup(opts: { cameraFails?: boolean; startFails?: boolean; cameraId?: string; chosenGone?: boolean } = {}) {
   const calls: string[] = [];
   const listeners = new Map<string, Handler[]>();
   const tracks = [fakeTrack()];
   const stream = { getTracks: () => tracks } as unknown as MediaStream;
   let created: BuntalSdkOptions | undefined;
   let constraints: MediaStreamConstraints | undefined;
+  const asked: MediaStreamConstraints[] = [];
   const sdk = {
     on(event: string, cb: Handler) {
       listeners.set(event, [...(listeners.get(event) ?? []), cb]);
@@ -50,16 +51,37 @@ function setup(opts: { cameraFails?: boolean; startFails?: boolean } = {}) {
     metricType: MetricType as unknown as Record<string, number>,
     getUserMedia: async (c) => {
       constraints = c;
+      asked.push(c);
       calls.push('getUserMedia');
+      const exact = (c.video as MediaTrackConstraints).deviceId;
+      if (opts.chosenGone && exact) throw Object.assign(new Error('gone'), { name: 'OverconstrainedError' });
       if (opts.cameraFails) throw Object.assign(new Error('Permission denied'), { name: 'NotAllowedError' });
       return stream;
     },
   };
   const events: TapeEvent[] = [];
-  const session = createLiveSession({ cfg: config, apiKey: 'k', deps, onEvent: (e) => events.push(e), elapsed: () => 5 });
+  const session = createLiveSession({ cfg: config, apiKey: 'k', deps, onEvent: (e) => events.push(e), elapsed: () => 5, cameraId: opts.cameraId });
   const fire = (event: string, ...args: unknown[]) => listeners.get(event)?.forEach((cb) => (cb as (...a: unknown[]) => void)(...args));
-  return { session, calls, listeners, tracks, events, fire, created: () => created, constraints: () => constraints };
+  return { session, calls, listeners, tracks, events, fire, created: () => created, constraints: () => constraints, asked };
 }
+
+describe('camera chosen in Settings (S7)', () => {
+  it('opens the chosen camera by deviceId, without facingMode', async () => {
+    const s = setup({ cameraId: 'cam-2' });
+    expect(await s.session.start()).toBe(true);
+    const v = s.constraints()!.video as MediaTrackConstraints;
+    expect(v.deviceId).toEqual({ exact: 'cam-2' });
+    expect(v.facingMode).toBeUndefined();
+    expect(cameraConstraints(config, 'cam-2').audio).toBe(false);
+  });
+
+  it('falls back to the default camera once when the chosen one is gone', async () => {
+    const s = setup({ cameraId: 'cam-gone', chosenGone: true });
+    expect(await s.session.start()).toBe(true);
+    expect(s.asked).toHaveLength(2);
+    expect(s.asked[1]).toEqual(cameraConstraints(config));
+  });
+});
 
 describe('live input', () => {
   it('opens the camera, hands the stream to the SDK before start, and asks only for the allowed metrics', async () => {

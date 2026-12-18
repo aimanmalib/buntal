@@ -122,5 +122,15 @@
     },
     "bubble": { "fromHz": 380, "toHz": 1100, "durS": 0.09, "gapS": 0.11, "gain": 0.1 }
   },
+  "prefs": {
+    "$comment": "Player settings (S7) saved on this computer under storageName. profileDirEnvVar points the whole app profile (settings, saved key) at another folder: tests use it so runs never share settings.",
+    "storageName": "buntal-prefs-v1", "profileDirEnvVar": "BUNTAL_PROFILE_DIR"
+  },
+  "card": {
+    "$comment": "Tide card (S6). The chart shows the last chartSeconds of both waves (chartPoints per wave); the saved PNG is pngWidth x pngHeight. Nothing is written unless the player presses Save card and picks a folder (dirEnvVar skips the folder dialog in tests).",
+    "chartSeconds": 60, "chartPoints": 240, "filePrefix": "buntal-card-", "dirEnvVar": "BUNTAL_CARD_DIR",
+    "pngWidth": 1200, "pngHeight": 675, "maxPngBytes": 4000000, "maxJsonBytes": 200000
+  },
+  "fileInput": { "$comment": "Settings > Play from a video file: the file dialog offers these extensions.", "extensions": ["mp4", "mov", "m4v", "webm", "avi", "mkv"] },
   "accessibility": { "soundCaptionsDefault": true, "reducedMotionDefault": false, "highContrastDefault": false }
 }
