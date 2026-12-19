@@ -425,3 +425,13 @@ Rollback: delete `deck/` and `docs/deck.pdf`; nothing in the app depends on them
   hiccup, then a belly breath and the rise. Its caption in the post says it is simulation mode. A live take replaces it
   the same way as the film.
 Rollback: delete `video/`; the app does not depend on it.
+
+## D24 · Fallback film: shots overlap their crossfades · 19 Dec 2026
+
+- Each shot cross-fades into the next over 0.35 s. A shot used to end exactly on the cut, so the old picture was gone
+  while the new one faded in, and every cut dipped to black. Every shot now runs 0.35 s past the next cut
+  (`data-duration` + 0.35 in `video/index.tmpl`).
+- The Settings shot starts 0.5 s earlier in the take (264.0 s) so its longer run still ends inside the take.
+- `video/filem.json` holds the take length (`ambilan_tempoh`) and the fade length (`pudar`); `tests/video-film.test.ts`
+  checks that each shot outlasts the next cue by the fade and stays inside the take.
+Rollback: revert the template durations; the film renders as before, with the dips.

@@ -38,6 +38,26 @@ describe('fallback demo film', () => {
     for (const [start, dur] of shots) expect(start + dur).toBeLessThanOrEqual(film.tempoh);
   });
 
+  it('every shot is still playing under the crossfade into the next one, and stays inside the take', () => {
+    // Regression: shots used to end exactly on the cut, so each 0.35 s fade-in came up from black.
+    const shots = [...tmpl.matchAll(/<div id="(s-[\w-]+)" class="shot"[^>]*><video[^>]*data-start="([\d.]+)" data-duration="([\d.]+)" data-media-start="([\d.]+)"/g)].map(
+      (m) => ({ id: m[1], start: +m[2], dur: +m[3], media: +m[4] }),
+    );
+    const fades = new Map([...tmpl.matchAll(/\["#([\w-]+)", ([\d.]+)\]/g)].map((m) => [m[1], +m[2]]));
+    const fade = +(tmpl.match(/opacity: 1, duration: ([\d.]+)/)?.[1] ?? NaN);
+    expect(fade).toBe(film.pudar);
+    expect(shots.length).toBeGreaterThan(5);
+    const order = [...fades.keys()];
+    expect(order.slice(0, shots.length - 1)).toEqual(shots.slice(1).map((s) => s.id));
+    shots.forEach((s, i) => {
+      // The next picture fades in at its own cue (the next shot, or the held still after the last shot).
+      const nextAt = fades.get(order[i])!;
+      if (i + 1 < shots.length) expect(nextAt).toBe(shots[i + 1].start);
+      expect(s.start + s.dur).toBeGreaterThanOrEqual(nextAt + film.pudar - 1e-9);
+      expect(s.media + s.dur).toBeLessThanOrEqual(film.ambilan_tempoh);
+    });
+  });
+
   it('take steps are all of a known kind and name each mark once', () => {
     const kinds = ['mark', 'wait', 'press', 'focus', 'until', 'hold'];
     for (const s of take.steps) expect(kinds.filter((k) => k in s)).toHaveLength(1);

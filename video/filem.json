@@ -1,6 +1,8 @@
 {
- "_nota": "Fallback film: one simulated take (video/take.json, recorded by video/record.mjs). Length, the second each voice line starts, caption length and the {{key}} texts live here. Shot cuts live in index.tmpl next to the picture they show. After a change: python3 -P -E ~/hackathon/pakej video bina ~/buntal --semak-sahaja, then bash video/render.sh.",
+ "_nota": "Fallback film: one simulated take (video/take.json, recorded by video/record.mjs). Length, the second each voice line starts, caption length and the {{key}} texts live here. ambilan_tempoh = length of video/assets/take.mp4 in seconds (rounded down; re-measure after a new take), pudar = crossfade length every shot must outlast. Shot cuts live in index.tmpl next to the picture they show. After a change: python3 -P -E ~/hackathon/pakej video bina ~/buntal --semak-sahaja, then bash video/render.sh.",
  "tempoh": 153,
+ "ambilan_tempoh": 269.4,
+ "pudar": 0.35,
  "sari": {"maks_perkataan": 8, "tanpa": []},
  "suara": [
   {"id": "hook", "mula": 0.4},
