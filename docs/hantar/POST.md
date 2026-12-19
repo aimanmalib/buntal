@@ -17,7 +17,9 @@ are doing it. SmartSpectra gives two separate breathing waves from one camera, o
 abdomen. Buntal turns the gap between them into play. Level 2, "Firefly Bend", is a river in a Malaysian mangrove
 estuary at dusk: the current only flows while you breathe out, so a long slow breath out carries him further.
 
-GIF_6S: chest breath, hiccup, belly breath, rise.
+![A chest breath makes Buntal hiccup and stay down, then a belly breath lifts him toward the plankton](https://raw.githubusercontent.com/aimanmalib/buntal/main/docs/media/hook.gif)
+
+*Simulation mode: the C and B keys stand in for a chest breath and a belly breath.*
 
 ## Demo
 

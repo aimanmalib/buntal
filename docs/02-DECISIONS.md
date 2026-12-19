@@ -421,4 +421,7 @@ Rollback: delete `deck/` and `docs/deck.pdf`; nothing in the app depends on them
 - Rendering runs off the shared host (`video/render.sh`, a Chromium image with a static ffmpeg from npm). The take,
   stills, voice files, generated `index.html` and raw renders are rebuilt, so `video/assets/`, `video/work/`,
   `video/out/` and `video/index.html` are ignored by git.
+- The post's six-second GIF (`docs/media/hook.gif`, 640 px, 12 fps) is cut from the same take: a chest breath and the
+  hiccup, then a belly breath and the rise. Its caption in the post says it is simulation mode. A live take replaces it
+  the same way as the film.
 Rollback: delete `video/`; the app does not depend on it.
