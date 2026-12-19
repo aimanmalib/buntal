@@ -451,3 +451,16 @@ Supersedes the Settings part of D24.
   brightness across every cut stays between its two ends (plus or minus 3), and no dark frame in the whole film.
 - A new take (J2b) means measuring again before choosing shot edges.
 Rollback: revert the template values; the D24 film comes back, with the Start flash before Settings.
+
+## D26 · README head for judges, and a tag for 0.1.0 · 19 Dec 2026
+
+- The quick test heading is now "Judging quick start" (anchor `#judging-quick-start`), so a judge scanning the top of
+  the README finds it by name. The steps are unchanged.
+- The link row under the title now links the deck PDF with its slide count. `tests/readme-head.test.ts` checks the
+  heading sits in the first 60 lines, the deck link sits in the first 25 lines and matches `deck/JANA.json` (file and
+  slide count), and every in-page anchor points at a heading.
+- The video link joins that row once the video has a public URL (J2b). A link to a simulation film that will be
+  replaced would send judges to the wrong cut.
+- The changelog names 0.1.0, which had no tag. Tag `v0.1.0` now points at `34fa981`, the commit the 0.1.0 zip was built
+  from (`docs/MEASUREMENTS.md`, Windows builds).
+Rollback: revert the README lines and delete the test; `git push --delete origin v0.1.0` removes the tag.
