@@ -58,6 +58,30 @@ describe('fallback demo film', () => {
     });
   });
 
+  it('no shot starts or ends within potong_jarak of a real screen change in the take (ambilan_potong)', () => {
+    // Regression (D25): shot edges were picked from marks.json, which drifts from the picture, so a shot could open on
+    // the last frames of the previous screen (Start before Settings) or end on the first frames of the next one.
+    const cuts: number[] = film.ambilan_potong;
+    const gap: number = film.potong_jarak;
+    const inside: Record<string, number[]> = film.ambilan_dalam_syot ?? {};
+    expect(cuts.length).toBeGreaterThanOrEqual(5);
+    expect(gap).toBeGreaterThan(0);
+    const shots = [...tmpl.matchAll(/<div id="(s-[\w-]+)" class="shot"[^>]*><video[^>]*data-duration="([\d.]+)" data-media-start="([\d.]+)"/g)].map(
+      (m) => ({ id: m[1], dur: +m[2], media: +m[3] }),
+    );
+    expect(shots.length).toBeGreaterThan(5);
+    const bad: string[] = [];
+    for (const s of shots) {
+      const allowed = inside[s.id] ?? [];
+      for (const c of cuts) {
+        if (allowed.includes(c)) continue;
+        const clear = c <= s.media - gap + 1e-9 || c >= s.media + s.dur + gap - 1e-9;
+        if (!clear) bad.push(`${s.id} [${s.media}, ${+(s.media + s.dur).toFixed(3)}] vs cut ${c}`);
+      }
+    }
+    expect(bad).toEqual([]);
+  });
+
   it('take steps are all of a known kind and name each mark once', () => {
     const kinds = ['mark', 'wait', 'press', 'focus', 'until', 'hold'];
     for (const s of take.steps) expect(kinds.filter((k) => k in s)).toHaveLength(1);

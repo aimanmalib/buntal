@@ -1,8 +1,13 @@
 {
- "_nota": "Fallback film: one simulated take (video/take.json, recorded by video/record.mjs). Length, the second each voice line starts, caption length and the {{key}} texts live here. ambilan_tempoh = length of video/assets/take.mp4 in seconds (rounded down; re-measure after a new take), pudar = crossfade length every shot must outlast. Shot cuts live in index.tmpl next to the picture they show. After a change: python3 -P -E ~/hackathon/pakej video bina ~/buntal --semak-sahaja, then bash video/render.sh.",
+ "_nota": "Fallback film: one simulated take (video/take.json, recorded by video/record.mjs). Length, the second each voice line starts, caption length and the {{key}} texts live here. ambilan_tempoh = length of video/assets/take.mp4 in seconds (rounded down; re-measure after a new take), pudar = crossfade length every shot must outlast. Shot cuts live in index.tmpl next to the picture they show. ambilan_potong = the seconds where the picture really changes in the take, measured by `node video/potong.mjs` (ffmpeg -i video/assets/take.mp4 -vf \"scale=320:-1,select='gt(scene,0.08)',showinfo\" -f null -; the last entry is the take's end). Every shot keeps at least potong_jarak away from each of them, except the in-shot events in ambilan_dalam_syot (an end panel opening inside its own shot). marks.json drifts -0.6..+0.7 s from the picture: never use it for shot edges. A new take (J2b/K3) = measure again (node video/potong.mjs --tulis). semak_potong = settings of node video/semak-potong.mjs, run on every new render before it ships. After a change: python3 -P -E ~/hackathon/pakej video bina ~/buntal --semak-sahaja, then bash video/render.sh.",
  "tempoh": 153,
  "ambilan_tempoh": 269.4,
  "pudar": 0.35,
+ "potong_ukur": {"skala": 320, "ambang": 0.08},
+ "ambilan_potong": [0.6, 1.5, 9.8, 19.7, 34.7, 92.9, 93.0, 93.3, 156.8, 190.8, 256.0, 261.4, 264.3, 269.4],
+ "potong_jarak": 0.1,
+ "ambilan_dalam_syot": {"s-l1b": [156.8], "s-l2-end": [256.0]},
+ "semak_potong": {"bingkai": [-0.05, 0.03, 0.17, 0.33, 0.5], "baris_helaian": 6, "tetingkap": [224, 64, 1472, 920], "luma_lebih": 3, "gelap": 8},
  "sari": {"maks_perkataan": 8, "tanpa": []},
  "suara": [
   {"id": "hook", "mula": 0.4},

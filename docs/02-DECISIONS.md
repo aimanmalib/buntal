@@ -435,3 +435,19 @@ Rollback: delete `video/`; the app does not depend on it.
 - `video/filem.json` holds the take length (`ambilan_tempoh`) and the fade length (`pudar`); `tests/video-film.test.ts`
   checks that each shot outlasts the next cue by the fade and stays inside the take.
 Rollback: revert the template durations; the film renders as before, with the dips.
+
+## D25 · Fallback film: shot edges come from measured screen changes · 19 Dec 2026
+
+Supersedes the Settings part of D24.
+- Shot edges were picked from `marks.json`, which drifts -0.6 to +0.7 s from the picture. The Settings shot started at
+  264.0 s in the take while Settings only opens at 264.3 s, so its first frames showed the Start screen and then jumped.
+- `node video/potong.mjs` now measures where the picture really changes in the take (ffmpeg scene score above 0.08 on a
+  320 px copy) and writes the list to `video/filem.json` (`ambilan_potong`). Every shot keeps at least 0.1 s
+  (`potong_jarak`) clear of each change, except events inside a shot that belong to it (`ambilan_dalam_syot`: the end
+  panels of both levels). `tests/video-film.test.ts` checks this; on the D24 template it fails with 5 violations.
+- Moved: Welcome starts at 1.65 s, Consent ends at 19.55 s (the Ready cue moves to 24.8 s), calibration at 34.85 s,
+  Level 2 at 190.95 s, Settings at 264.45 s for 4.8 s, and the held Settings still fades in at 130.45 s.
+- `node video/semak-potong.mjs` checks each render before it ships: a contact sheet per cut, the window's mean
+  brightness across every cut stays between its two ends (plus or minus 3), and no dark frame in the whole film.
+- A new take (J2b) means measuring again before choosing shot edges.
+Rollback: revert the template values; the D24 film comes back, with the Start flash before Settings.
