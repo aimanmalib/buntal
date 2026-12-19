@@ -8,6 +8,10 @@ Source: a take from the in-app demo recorder (`Videos/Buntal/buntal-demo-*.webm`
 exists in time, the fallback is a replay of a recorded session in file mode, labelled "Replay of my recorded session"
 on screen for its whole length. A simulator take, if used, is labelled "Simulation".
 
+The simulator cut is built in `video/`: `video/take.json` drives the app from the keyboard, `video/record.mjs` records
+it, `video/skrip.json` holds its narration (the lines below, adjusted to say it is a simulation) and
+`video/index.tmpl` places the cuts. It carries no app sound, since the take is captured without an audio device.
+
 Every number spoken comes from `docs/MEASUREMENTS.md`. Placeholders in capitals are filled from it when the video is cut.
 
 | Time | Picture | Narration |

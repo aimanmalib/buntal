@@ -1,0 +1,61 @@
+{
+ "_nota": "Narration for the fallback film (simulation take, video/take.json). sari = caption on screen, baca = text read aloud when it differs. Every number traces to docs/MEASUREMENTS.md; the film says it is a simulation for its whole length.",
+ "baris": [
+  {
+   "id": "hook",
+   "sari": "A chest breath. He hiccups and stays down. A belly breath. Up he goes."
+  },
+  {
+   "id": "sim",
+   "sari": "This take is the simulator. Keys stand in for my chest and my belly, so anyone can try it without a camera."
+  },
+  {
+   "id": "consent",
+   "sari": "This is Buntal. Before the camera turns on, it tells you what it reads: a chest wave, a belly wave, breathing rate and whether you are talking. Telemetry is off in code."
+  },
+  {
+   "id": "frame",
+   "sari": "With a camera, you sit so your waist is in the picture."
+  },
+  {
+   "id": "calib",
+   "sari": "Calibration takes three chest breaths and three belly breaths. SmartSpectra gives the chest and the belly as two separate waves. For each breath, the game works out how much came from the belly."
+  },
+  {
+   "id": "dock",
+   "sari": "The strip in the corner shows the two waves the game is reading, and the breathing rate."
+  },
+  {
+   "id": "l1",
+   "sari": "Belly breaths lift him. Chest breaths make him hiccup. The plankton come at my own pace, and it never asks for fewer than six breaths a minute."
+  },
+  {
+   "id": "talk",
+   "sari": "If I talk, the game pauses, so speech never counts as a breath."
+  },
+  {
+   "id": "rate",
+   "sari": "The game itself adds about half a second between my belly rising and the fish rising."
+  },
+  {
+   "id": "tide",
+   "sari": "Each round ends on a tide card. It is only saved if I choose."
+  },
+  {
+   "id": "l2",
+   "sari": "Level 2 needs the opposite skill. The river only flows while I breathe out. A long, slow breath out carries him further than a sharp one."
+  },
+  {
+   "id": "a11y",
+   "sari": "It all works from the keyboard. There is high contrast, reduced motion, a caption for every sound, and Malay as well as English."
+  },
+  {
+   "id": "data",
+   "sari": "In my measured sessions the SDK talked to one Presage host, to check the key. Telemetry stays off, and one button deletes everything."
+  },
+  {
+   "id": "close",
+   "sari": "Buntal is a game. It does not diagnose, treat or give health advice. The code and a no-camera test are on GitHub."
+  }
+ ]
+}

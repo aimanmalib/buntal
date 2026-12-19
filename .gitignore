@@ -34,3 +34,10 @@ buntal-log-*.zip
 /CLAUDE.md
 /NEXT.md
 .autopilot/
+
+# Demo film working files: the take, stills and voice are rebuilt by video/record.mjs and the video kit
+/video/work/
+/video/assets/
+/video/index.html
+/video/out/
+/video/.hyperframes/

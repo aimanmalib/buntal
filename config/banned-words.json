@@ -8,7 +8,9 @@
     "docs/VIDEO-SCRIPT.md",
     "docs/MEASUREMENTS.md",
     "CHANGELOG.md",
-    "deck/kandungan.json"
+    "deck/kandungan.json",
+    "video/skrip.json",
+    "video/filem.json"
   ],
   "extensions": [
     ".json",

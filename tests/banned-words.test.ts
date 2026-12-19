@@ -34,7 +34,7 @@ describe('banned-claims gate', () => {
   });
 
   it('scans every public text file: app text, README, post, consent, video script, measurements', () => {
-    for (const t of ['lang', 'README.md', 'docs/hantar', 'docs/CONSENT.md', 'docs/VIDEO-SCRIPT.md', 'docs/MEASUREMENTS.md']) {
+    for (const t of ['lang', 'README.md', 'docs/hantar', 'docs/CONSENT.md', 'docs/VIDEO-SCRIPT.md', 'docs/MEASUREMENTS.md', 'video/skrip.json', 'video/filem.json']) {
       expect(rules.scan).toContain(t);
     }
   });

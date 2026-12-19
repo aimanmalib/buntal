@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- SOURCE of the fallback demo film; index.html is generated from it (pakej video bina). Every picture in the window is
+     the real app in simulation mode, recorded at normal speed by video/record.mjs from video/take.json. Shot cuts
+     (film second, length, second in the take) sit next to the picture; voice times and texts come from filem.json. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      /* The app window: 1280 x 800, shown 1.15 times as large, captions in their own band below it. */
+      #window { position: absolute; left: 224px; top: 64px; width: 1472px; height: 920px; border-radius: 14px; overflow: hidden; background: var(--latar); box-shadow: 0 0 0 2px var(--garis); }
+      .shot { position: absolute; inset: 0; opacity: 0; }
+      .shot video, .shot img { display: block; width: 1472px; height: 920px; }
+      #still img { transform-origin: 70% 75%; }
+      .top { position: absolute; top: 14px; height: 38px; display: flex; align-items: center; font: 700 28px/1 var(--fon-paparan); }
+      .top img { width: 45px; height: 36px; margin-right: 12px; }
+      #label { right: 224px; font: 600 22px/1 var(--fon-teks); color: var(--dakwat); border: 2px solid var(--aksen); border-radius: 999px; padding: 8px 18px; height: auto; }
+      #close { position: absolute; inset: 0; background: var(--latar); opacity: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 80px; }
+      #close img { width: 250px; height: 200px; }
+      #close h1 { font: 900 150px/1 var(--fon-paparan); letter-spacing: -0.02em; margin-top: 28px; }
+      #close .line { font: 600 44px/1.25 var(--fon-teks); margin-top: 26px; max-width: 1300px; }
+      #close .url { font: 700 52px/1 var(--fon-teks); color: var(--aksen); margin-top: 44px; }
+      #close .small { font: 500 32px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 22px; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 40px/1.2 var(--fon-teks); color: var(--dakwat); max-width: 1700px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div class="top" style="left:224px"><img src="assets/mark.svg" alt="" /><span>{{name}}</span></div>
+      <div id="label" class="top">{{label}}</div>
+      <div id="window">
+        <!-- Each shot: film second (data-start), length, and the second in the take it starts from (data-media-start). -->
+        <div id="s-hook-chest" class="shot" style="opacity:1"><video id="v-hook-chest" src="assets/take.mp4" data-start="0" data-duration="3.3" data-media-start="95.6" data-track-index="10" muted playsinline></video></div>
+        <div id="s-hook-belly" class="shot"><video id="v-hook-belly" src="assets/take.mp4" data-start="3.3" data-duration="8.7" data-media-start="103.6" data-track-index="11" muted playsinline></video></div>
+        <div id="s-welcome" class="shot"><video id="v-welcome" src="assets/take.mp4" data-start="12.0" data-duration="3.6" data-media-start="1.5" data-track-index="10" muted playsinline></video></div>
+        <div id="s-consent" class="shot"><video id="v-consent" src="assets/take.mp4" data-start="15.6" data-duration="9.4" data-media-start="10.0" data-track-index="11" muted playsinline></video></div>
+        <div id="s-ready" class="shot"><video id="v-ready" src="assets/take.mp4" data-start="25.0" data-duration="6.0" data-media-start="22.5" data-track-index="10" muted playsinline></video></div>
+        <div id="s-calib-chest" class="shot"><video id="v-calib-chest" src="assets/take.mp4" data-start="31.0" data-duration="9.0" data-media-start="34.8" data-track-index="11" muted playsinline></video></div>
+        <div id="s-calib-belly" class="shot"><video id="v-calib-belly" src="assets/take.mp4" data-start="40.0" data-duration="7.0" data-media-start="58.0" data-track-index="10" muted playsinline></video></div>
+        <div id="s-calib-result" class="shot"><video id="v-calib-result" src="assets/take.mp4" data-start="47.0" data-duration="6.0" data-media-start="85.0" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l1a" class="shot"><video id="v-l1a" src="assets/take.mp4" data-start="53.0" data-duration="12.5" data-media-start="129.0" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l1-talk" class="shot"><video id="v-l1-talk" src="assets/take.mp4" data-start="65.5" data-duration="8.5" data-media-start="122.0" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l1b" class="shot"><video id="v-l1b" src="assets/take.mp4" data-start="74.0" data-duration="15.0" data-media-start="150.0" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l1-end" class="shot"><video id="v-l1-end" src="assets/take.mp4" data-start="89.0" data-duration="8.0" data-media-start="179.6" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l2a" class="shot"><video id="v-l2a" src="assets/take.mp4" data-start="97.0" data-duration="9.0" data-media-start="190.8" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l2b" class="shot"><video id="v-l2b" src="assets/take.mp4" data-start="106.0" data-duration="15.0" data-media-start="214.0" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l2-end" class="shot"><video id="v-l2-end" src="assets/take.mp4" data-start="121.0" data-duration="5.0" data-media-start="254.0" data-track-index="10" muted playsinline></video></div>
+        <div id="s-settings" class="shot"><video id="v-settings" src="assets/take.mp4" data-start="126.0" data-duration="5.0" data-media-start="264.5" data-track-index="11" muted playsinline></video></div>
+        <!-- Settings, held: the take ends here, so the last picture is its still (settings-delete.png). -->
+        <div id="still" class="shot"><img src="assets/settings-delete.png" alt="" /></div>
+      </div>
+      <div id="close"><img src="assets/mark.svg" alt="" /><h1>{{name}}</h1><div class="line">{{tagline}}</div><div class="url">{{url}}</div><div class="small">{{built}}</div><div class="small">{{event}}</div></div>
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // Calm crossfades between shots (0.35 s) and no camera moves on the game itself; the held Settings still drifts slowly.
+      const show = (id, at) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, at);
+      [["#s-hook-belly", 3.3], ["#s-welcome", 12.0], ["#s-consent", 15.6], ["#s-ready", 25.0], ["#s-calib-chest", 31.0], ["#s-calib-belly", 40.0], ["#s-calib-result", 47.0], ["#s-l1a", 53.0], ["#s-l1-talk", 65.5], ["#s-l1b", 74.0], ["#s-l1-end", 89.0], ["#s-l2a", 97.0], ["#s-l2b", 106.0], ["#s-l2-end", 121.0], ["#s-settings", 126.0], ["#still", 131.0], ["#close", 143.0]].forEach(([id, at], i, all) => {
+        show(id, at);
+        tl.set(i ? all[i - 1][0] : "#s-hook-chest", { opacity: 0 }, at + 0.35);
+      });
+      tl.fromTo("#still img", { scale: 1 }, { scale: 1.08, duration: 12, ease: "none" }, 131.0);
+      document.querySelectorAll(".cap").forEach((c) => {
+        const s = c.firstElementChild, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "none" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

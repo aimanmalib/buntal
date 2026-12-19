@@ -84,7 +84,7 @@ Buntal does not request pulse, HRV, expressions or any other signal. A unit test
 session. Presage's Telemetry and Privacy docs say the SDK sends no raw frames or measured vitals.
 
 **Network:** telemetry is off in code (`enableTelemetry: false`) and there is no switch for it. Buntal never calls
-`requestInsight`, and LLM Insights need cardio metrics it never requests, so no insight snapshot is made. In my
+`requestInsight`, and the SDK's Insights feature needs cardio metrics it never requests, so no insight snapshot is made. In my
 measured sessions the SDK contacted only `cont-api.physiology.presagetech.com` over HTTPS, to check the API key and
 usage. It checks during the session too, so if the network drops the level stops and says why.
 

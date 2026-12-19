@@ -1,0 +1,29 @@
+{
+ "_nota": "Fallback film: one simulated take (video/take.json, recorded by video/record.mjs). Length, the second each voice line starts, caption length and the {{key}} texts live here. Shot cuts live in index.tmpl next to the picture they show. After a change: python3 -P -E ~/hackathon/pakej video bina ~/buntal --semak-sahaja, then bash video/render.sh.",
+ "tempoh": 153,
+ "sari": {"maks_perkataan": 8, "tanpa": []},
+ "suara": [
+  {"id": "hook", "mula": 0.4},
+  {"id": "sim", "mula": 6.6},
+  {"id": "consent", "mula": 14.6},
+  {"id": "frame", "mula": 25.5},
+  {"id": "calib", "mula": 31.4},
+  {"id": "dock", "mula": 47.4},
+  {"id": "l1", "mula": 53.5},
+  {"id": "talk", "mula": 65.9},
+  {"id": "rate", "mula": 75.0},
+  {"id": "tide", "mula": 89.5},
+  {"id": "l2", "mula": 97.4},
+  {"id": "a11y", "mula": 126.4},
+  {"id": "data", "mula": 133.8},
+  {"id": "close", "mula": 143.6}
+ ],
+ "teks": {
+  "name": "Buntal",
+  "label": "Simulation: keys stand in for breaths. No camera and no person in this take.",
+  "tagline": "A pufferfish that only puffs up when you breathe with your belly.",
+  "url": "github.com/aimanmalib/buntal",
+  "event": "Join the Presage SmartSpectra SDK Challenge: Round Two",
+  "built": "Built on the Presage SmartSpectra SDK"
+ }
+}

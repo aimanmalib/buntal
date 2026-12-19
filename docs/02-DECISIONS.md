@@ -398,3 +398,27 @@ Rollback: the tag and the draft release can be deleted; the version field is one
   3xx. Add it when the repository opens, then regenerate.
 - `deck/kandungan.json` is added to the banned-claims scan.
 Rollback: delete `deck/` and `docs/deck.pdf`; nothing in the app depends on them.
+
+## D23 · Fallback demo film from a simulated take · 19 Dec 2026
+
+- The video script (`docs/VIDEO-SCRIPT.md`) is written for a live take. Until one exists, the film is cut from one
+  take of the real app in simulation mode, and says so on screen for its whole length ("Simulation: keys stand in for
+  breaths. No camera and no person in this take."), next to the app's own "Simulation" chip. The narration says it
+  too, in its second line. Nothing in the film claims a camera reading.
+- The take is recorded, not staged: `video/record.mjs` drives the built app from the keyboard under Xvfb, following
+  `video/take.json` (steps, key holds and waits are data, not code), and captures the X display at 30 fps. It writes
+  `marks.json` (the second of each named moment) and a still per mark, which is how the cuts in `video/index.tmpl`
+  were placed. The last seconds of a capture can be shorter than the marks say (the encoder lags on a busy host), so
+  the Settings shot ends on its still.
+- Narration lines live in `video/skrip.json` and are spoken by the video kit's voice; both `video/skrip.json` and
+  `video/filem.json` are in the banned-claims scan. The live script's numbers stay: the half-second engine delay and
+  the one Presage host both come from `docs/MEASUREMENTS.md` (H2, H5). Two lines were added for the simulation cut:
+  the signal strip, and the accessibility settings (keyboard, high contrast, reduced motion, sound captions, Malay).
+- No app sound in this cut: the take is captured without an audio device. The live take from the in-app recorder
+  replaces it when it arrives.
+- The header mark in the film is the app's own pufferfish (`MARK` in `src/renderer/art.ts`), written to a standalone
+  SVG by `video/assets.mjs`, not the README monogram.
+- Rendering runs off the shared host (`video/render.sh`, a Chromium image with a static ffmpeg from npm). The take,
+  stills, voice files, generated `index.html` and raw renders are rebuilt, so `video/assets/`, `video/work/`,
+  `video/out/` and `video/index.html` are ignored by git.
+Rollback: delete `video/`; the app does not depend on it.
