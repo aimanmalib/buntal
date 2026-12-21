@@ -1,0 +1,33 @@
+{
+ "_nota": "Narration for the variant-B film. sari = caption on screen. Numbers only from docs/MEASUREMENTS.md.",
+ "baris": [
+  {
+   "id": "hook",
+   "sari": "Everyone says breathe into your belly. Nothing checks."
+  },
+  {
+   "id": "two",
+   "sari": "Buntal reads two waves from the SmartSpectra SDK: the chest and the belly."
+  },
+  {
+   "id": "calib",
+   "sari": "Calibration takes three chest breaths and three belly breaths, then scores how much of each breath came from the belly."
+  },
+  {
+   "id": "level",
+   "sari": "In the game, a belly breath lifts the fish. A chest breath makes him hiccup."
+  },
+  {
+   "id": "talk",
+   "sari": "If you talk, the game waits, so speech never counts as a breath."
+  },
+  {
+   "id": "data",
+   "sari": "Four metrics. One host. No video kept. Telemetry is off in code."
+  },
+  {
+   "id": "close",
+   "sari": "Buntal is a game. It does not diagnose, treat or give health advice."
+  }
+ ]
+}

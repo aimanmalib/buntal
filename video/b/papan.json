@@ -1,0 +1,117 @@
+{
+ "_nota": "Variant-B demo film (my own clip through the SmartSpectra SDK in file mode, replayed at 1x). klip = which seconds of the clip go in and the chin-to-waist crop (source pixels; the face never shows), chosen per clip by looking at frames. pita.lead_ms = when the clip's first second plays after the session starts. One command runs it all: video/b.sh (see its header).",
+ "klip": {
+  "dari": 0,
+  "hingga": 150,
+  "potong": {
+   "x": 130,
+   "y": 520,
+   "w": 600,
+   "h": 420
+  },
+  "saiz": [
+   800,
+   600
+  ]
+ },
+ "pita": {
+  "lead_ms": 1500
+ },
+ "filem": {
+  "_nota": "Shots name a take mark and a second after it (marks.json from video/record.mjs). Edges are moved off real screen changes (video/potong.mjs) by potong_jarak. Voices start at a second inside a named shot, or after the close card opens.",
+  "pudar": 0.35,
+  "potong_jarak": 0.1,
+  "tutup_s": 10,
+  "saat_gelombang": 8,
+  "syot": [
+   {
+    "id": "s-hook",
+    "dari": [
+     "level",
+     8
+    ],
+    "tempoh": 8
+   },
+   {
+    "id": "s-calib",
+    "dari": [
+     "calib",
+     0.3
+    ],
+    "hingga": [
+     "calib-result",
+     4.5
+    ]
+   },
+   {
+    "id": "s-level",
+    "dari": [
+     "level",
+     0.3
+    ],
+    "hingga": [
+     "level-end",
+     4
+    ]
+   },
+   {
+    "id": "s-settings",
+    "dari": [
+     "settings",
+     0.5
+    ],
+    "tempoh": 6,
+    "penuh": true
+   }
+  ],
+  "suara": [
+   {
+    "id": "hook",
+    "syot": "s-hook",
+    "lepas": 0.4
+   },
+   {
+    "id": "two",
+    "syot": "s-calib",
+    "lepas": 0.8
+   },
+   {
+    "id": "calib",
+    "syot": "s-calib",
+    "lepas": 8
+   },
+   {
+    "id": "level",
+    "syot": "s-level",
+    "lepas": 1
+   },
+   {
+    "id": "talk",
+    "syot": "s-level",
+    "lepas": 20
+   },
+   {
+    "id": "data",
+    "syot": "s-settings",
+    "lepas": 0.4
+   },
+   {
+    "id": "close",
+    "syot": "tutup",
+    "lepas": 0.6
+   }
+  ]
+ },
+ "teks": {
+  "name": "Buntal",
+  "label": "My own recording, processed by the SmartSpectra SDK in file mode, replayed at 1×",
+  "game": "Buntal is a game. It does not diagnose, treat or give health advice.",
+  "url": "github.com/aimanmalib/buntal",
+  "built": "Built on the Presage SmartSpectra SDK",
+  "event": "Join the Presage SmartSpectra SDK Challenge: Round Two"
+ },
+ "sari": {
+  "maks_perkataan": 8,
+  "tanpa": []
+ }
+}

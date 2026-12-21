@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SOURCE of the variant-B demo film; video/b/bina.mjs fills the shots and waves, pakej video bina makes index.html.
+     Left: my own clip, chin to waist, through the SmartSpectra SDK in file mode. Right: the real app replaying that
+     tape at 1x. Below: the two traces the game reads, drawn from the same tape. The provenance label never leaves. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .top { position: absolute; top: 20px; left: 68px; height: 44px; display: flex; align-items: center; font: 700 30px/1 var(--fon-paparan); }
+      .top img { width: 50px; height: 40px; margin-right: 14px; }
+      .shot { position: absolute; inset: 0; opacity: 0; }
+      .panel { position: absolute; top: 84px; height: 600px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px var(--garis); background: var(--latar); }
+      .panel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .clip { left: 68px; width: 800px; }
+      .game { left: 892px; width: 960px; }
+      .shot.full .game { left: 304px; top: 84px; width: 1312px; height: 820px; }
+      .shot.full .game video { object-fit: cover; object-position: top; }
+      .waves { position: absolute; left: 68px; top: 712px; width: 1784px; height: 188px; overflow: hidden; }
+      .waves svg { position: absolute; left: 0; top: 0; height: 188px; }
+      .waves .names { position: absolute; left: 0; top: 0; width: 1784px; height: 188px; font: 500 22px/1 var(--fon-mono, ui-monospace), monospace; }
+      .waves .names span { position: absolute; left: 0; background: var(--latar); padding: 4px 10px 4px 0; }
+      .waves .names .u { top: 6px; color: var(--dakwat); }
+      .waves .names .l { top: 100px; color: var(--aksen); }
+      .waves .now { position: absolute; right: 0; top: 0; width: 2px; height: 188px; background: var(--garis); }
+      #label { position: absolute; left: 50%; top: 918px; transform: translateX(-50%); white-space: nowrap; font: 600 24px/1 var(--fon-teks); border: 2px solid var(--aksen); border-radius: 999px; padding: 10px 22px; background: var(--latar); z-index: 40; }
+      #close { position: absolute; inset: 0; background: var(--latar); opacity: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 60px; }
+      #close img { width: 250px; height: 200px; }
+      #close h1 { font: 900 150px/1 var(--fon-paparan); letter-spacing: -0.02em; margin-top: 28px; }
+      #close .line { font: 600 44px/1.25 var(--fon-teks); margin-top: 26px; max-width: 1400px; }
+      #close .url { font: 700 52px/1 var(--fon-teks); color: var(--aksen); margin-top: 44px; }
+      #close .small { font: 500 32px/1.3 var(--fon-teks); margin-top: 22px; }
+      .cap { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 600 40px/1.2 var(--fon-teks); color: var(--dakwat); max-width: 1700px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div class="top"><img src="assets/mark.svg" alt="" /><span>{{name}}</span></div>
+      <!--SYOT-->
+      <div id="label">{{label}}</div>
+      <div id="close"><img src="assets/mark.svg" alt="" /><h1>{{name}}</h1><div class="line">{{game}}</div><div class="url">{{url}}</div><div class="small">{{built}}</div><div class="small">{{event}}</div></div>
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const fade = /*PUDAR*/;
+      const shots = /*SYOT_JS*/;
+      // Each shot crossfades in over the one before; its wave strip scrolls at the clip's own speed (one second = px).
+      shots.forEach((s, i) => {
+        if (i) tl.fromTo("#" + s.id, { opacity: 0 }, { opacity: 1, duration: fade, ease: "none" }, s.start);
+        else tl.set("#" + s.id, { opacity: 1 }, 0);
+        if (i) tl.set("#" + shots[i - 1].id, { opacity: 0 }, s.start + fade);
+        if (s.wave) tl.fromTo("#" + s.id + " .waves svg", { x: s.wave.x0 }, { x: s.wave.x1, duration: s.dur, ease: "none" }, s.start);
+      });
+      tl.fromTo("#close", { opacity: 0 }, { opacity: 1, duration: fade, ease: "none" }, /*TUTUP*/);
+      document.querySelectorAll(".cap").forEach((c) => {
+        const s = c.firstElementChild, st = +c.dataset.start, du = +c.dataset.duration;
+        tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);
+        tl.to(s, { opacity: 0, duration: 0.1, ease: "none" }, st + du - 0.1);
+      });
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
