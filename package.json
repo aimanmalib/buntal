@@ -1,7 +1,7 @@
 {
   "name": "buntal",
   "productName": "Buntal",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A pufferfish that only puffs up when you breathe with your belly. Webcam breathing game built on the Presage SmartSpectra SDK.",
   "license": "MIT",

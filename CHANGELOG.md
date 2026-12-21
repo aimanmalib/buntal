@@ -2,6 +2,12 @@
 
 All notable changes to Buntal. Dates are UTC.
 
+## 1.0.1 · 2026-12-21
+
+- Ready no longer resets the belly clock when an SDK packet carries the chest trace only, or no trace. On real SDK
+  output "Belly wave" can now reach 10 s, so Start calibration unlocks (D27).
+- Windows x64 zip 1.0.1.
+
 ## 1.0.0 · 2026-12-18
 
 - Windows x64 zip 1.0.0, attached to the GitHub release.

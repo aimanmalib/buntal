@@ -63,12 +63,11 @@ export class ReadyGate {
     return { code: this.code, okS, flowingS, waistMissing, passed: this.passedOnce };
   }
 
-  /** Keeps the samples of the last `flatWindowS`; a packet with no samples clears the channel (empty trace). */
+  /** Keeps the samples of the last `flatWindowS`. The SDK often sends a packet with one trace only (in the 180 s file
+   * tape, 1164 of 3977 packets carry the chest and no belly), so an empty packet changes nothing: a trace counts as
+   * missing once its newest sample is older than `flatWindowS` (see flows). */
   private track(buf: Point[], at: number, values: number[]): void {
-    if (!values.length) {
-      buf.length = 0;
-      return;
-    }
+    if (!values.length) return;
     for (const v of values) buf.push({ at, v });
     const from = at - this.cfg.flatWindowS * 1000;
     while (buf.length && buf[0].at < from) buf.shift();

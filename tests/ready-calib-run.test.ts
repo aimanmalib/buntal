@@ -50,6 +50,28 @@ describe('ReadyGate (PRD 4.1 S2)', () => {
     expect(s.flowingS).toBe(0);
   });
 
+  it('passes on SDK-shaped packets where some carry the chest trace only or no trace at all', () => {
+    const g = new ReadyGate(ready);
+    g.push({ k: 'validation', at: 0, ts: 0, code: 0 });
+    let s = g.status();
+    for (let at = 0; at <= 11000; at += 100) {
+      const kind = (at / 100) % 4;
+      s = g.push(metrics(at, kind === 3 ? [] : wave(at), kind === 1 || kind === 3 ? [] : wave(at)));
+    }
+    expect(s.flowingS).toBeGreaterThan(10);
+    expect(s.passed).toBe(true);
+  });
+
+  it('says the waistline is missing once the belly trace stops for good while the chest flows', () => {
+    const g = new ReadyGate(ready);
+    let s = g.status();
+    for (let at = 0; at <= 3000; at += 200) s = g.push(metrics(at, wave(at), wave(at)));
+    expect(s.waistMissing).toBe(false);
+    for (let at = 3200; at <= 9000; at += 200) s = g.push(metrics(at, wave(at), []));
+    expect(s.waistMissing).toBe(true);
+    expect(s.flowingS).toBe(0);
+  });
+
   it('treats a flat belly line as missing, not flowing', () => {
     const g = new ReadyGate(ready);
     let s = g.status();

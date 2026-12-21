@@ -464,3 +464,15 @@ Rollback: revert the template values; the D24 film comes back, with the Start fl
 - The changelog names 0.1.0, which had no tag. Tag `v0.1.0` now points at `34fa981`, the commit the 0.1.0 zip was built
   from (`docs/MEASUREMENTS.md`, Windows builds).
 Rollback: revert the README lines and delete the test; `git push --delete origin v0.1.0` removes the tag.
+
+## D27 · Ready ignores packets that carry one trace only · 21 Dec 2026
+
+- Real SDK output often carries the chest trace without the belly one. In the 180 s file tape, 1164 of 3977 metrics
+  packets have chest samples and no belly samples, and 1077 have neither. Ready cleared its belly buffer on every such
+  packet, so "Belly wave" never reached 10 s and Start calibration stayed disabled on SDK data. Simulated input always
+  sends both traces, so no test saw it.
+- Now an empty packet changes nothing. A trace counts as missing once its newest sample is older than `flatWindowS`
+  (2 s). "Waistline missing" can therefore show up to 2 s later than before when the belly trace stops after flowing.
+- Test: SDK-shaped packets (chest only, then neither) pass Ready. Red on the old code.
+- Shipped as version 1.0.1 with a new Windows zip, so the final live demo runs on the fixed Ready gate.
+Rollback: revert `src/core/ready.ts` `track()` and the two tests.

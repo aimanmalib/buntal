@@ -6,13 +6,13 @@ lang: ms
 # Buntal: rakam demo akhir (±20 minit)
 
 Tujuan: 2–3 rakaman Buntal dimainkan dengan kamera sebenar. Rakaman terbaik menjadi video pertandingan.
-Anda perlukan: laptop Windows yang sama seperti cubaan pertama, zip `presage-r2-buntal-win-v1.0.zip` dari FILE DROP,
+Anda perlukan: laptop Windows yang sama seperti cubaan pertama, zip `presage-r2-buntal-win-v1.0.1.zip` dari FILE DROP,
 kunci API Presage, bilik yang terang dan senyap.
 Sasaran: **Rabu 23 Dis, 22:00**. Rakaman masih diterima hingga **Sabtu 26 Dis, 12:00**.
 
 ## 1. Sebelum mula (sekali)
 
-1. Jika belum: Extract `presage-r2-buntal-win-v1.0.zip`, buka **Buntal.exe** (SmartScreen: **More info** → **Run anyway**).
+1. Jika belum: Extract `presage-r2-buntal-win-v1.0.1.zip`, buka **Buntal.exe** (SmartScreen: **More info** → **Run anyway**).
    Versi lama (v0.1) boleh dipadam.
 2. Cas laptop. Tutup Zoom, Teams, Camera dan tab pelayar yang berat.
 3. Duduk ±1 meter dari skrin. Condongkan skrin sehingga **muka hingga pinggang** kelihatan.
