@@ -56,7 +56,7 @@ export function wavePaths(events, fromS, windowS, width, height) {
     const abs = pts[lane].map(([, v]) => Math.abs(v)).sort((x, y) => x - y);
     gain[lane] = abs.length ? 38 / (abs[Math.floor(abs.length * 0.95)] || 1) : 0;
   }
-  const mid = { upper: height * 0.3, lower: height * 0.78 };
+  const mid = { upper: height * 0.3, lower: height * 0.72 }; // both lanes stay inside the strip at the ±1.2 clamp
   return {
     forRange(k0, k1) {
       const kStart = k0 - windowS;

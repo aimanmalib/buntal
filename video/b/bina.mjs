@@ -4,7 +4,7 @@
 //   node video/b/bina.mjs --take <folder> --pita <folder> --stage <folder> [--label "text"]
 // Shot edges keep potong_jarak clear of every real screen change in take.mp4 (video/potong.mjs), moved inward if not.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -22,9 +22,10 @@ const papan = JSON.parse(readFileSync(join(here, 'papan.json'), 'utf8'));
 const marks = JSON.parse(readFileSync(join(a.take, 'marks.json'), 'utf8'));
 if (typeof marks.sesi !== 'number') throw new Error('marks.json has no sesi: record the take with video/record.mjs <out> video/b/take.json');
 const takeMp4 = join(a.take, 'take.mp4');
-// Measured once per take and kept beside it (cuts.json), since the scan reads the whole take.
+// Measured once per take and kept beside it (cuts.json, measured again when take.mp4 is newer), since the scan reads
+// the whole take.
 const cutsFile = join(a.take, 'cuts.json');
-if (!existsSync(cutsFile)) writeFileSync(cutsFile, execFileSync('node', [join(root, 'video', 'potong.mjs'), takeMp4], { encoding: 'utf8' }).trim().split('\n')[0] + '\n');
+if (!existsSync(cutsFile) || statSync(cutsFile).mtimeMs < statSync(takeMp4).mtimeMs) writeFileSync(cutsFile, execFileSync('node', [join(root, 'video', 'potong.mjs'), takeMp4], { encoding: 'utf8' }).trim().split('\n')[0] + '\n');
 const cuts = JSON.parse(readFileSync(cutsFile, 'utf8'));
 const takeLen = cuts[cuts.length - 1];
 const pita = readFileSync(join(a.pita, 'pita.jsonl'), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));

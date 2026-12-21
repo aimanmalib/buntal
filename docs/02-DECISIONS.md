@@ -477,6 +477,27 @@ Rollback: revert the README lines and delete the test; `git push --delete origin
 - Shipped as version 1.0.1 with a new Windows zip, so the final live demo runs on the fixed Ready gate.
 Rollback: revert `src/core/ready.ts` `track()` and the two tests.
 
+## D28 · Demo film from my own clip (variant B) · 21 Dec 2026
+
+- The film is built in `video/b/`, apart from the simulated fallback film in `video/`, so the fallback stays
+  reproducible and the two never share shot lists. Layout: my clip chin to waist on the left, the real app replaying
+  that clip's SDK tape on the right, the two traces the game reads below them, the provenance label fixed for the whole
+  film, then the close card with the game sentence.
+- The SDK ran at 0.47 x real time on the build machine, so a file-mode tape's `at` falls minutes behind the clip. The
+  film replays the tape on the clip's own clock (`at = lead + ts - from`, `video/b/retime.mjs`). That is what "replayed
+  at 1x" means on the label: the clip plays at normal speed and the game reads each sample at the second it was filmed.
+  The game's own delay stays in the picture.
+- Clip and game share one clock: `video/record.mjs` writes `sesi`, the second in the take where the session clock
+  started, from the wall clock of the take's first frame.
+- The waves under the panels are drawn from the same tape (SVG paths, scrolled at the clip speed), not cropped from the
+  app's small strip, so they stay sharp at 1080p.
+- Shot edges keep 0.1 s off every measured screen change, as in D25, now done by `video/b/plan.mjs`.
+- One command: `bash video/b.sh <clip> <tape> <work> [label]`. The SDK tape is made first, once per clip, with
+  `scripts/file-session.mjs`. A rehearsal on a stock clip (another person, so it never leaves the build machine) ran
+  every step; its label said so.
+Rollback: delete `video/b/`, `video/b.sh`, `video/mark.mjs`, `tests/video-b.test.ts`; `video/assets.mjs` and
+`video/record.mjs` keep working for the fallback take.
+
 ## D29 · Recording-day note: one self-contained note, with the key step in pictures · 22 Dec 2026
 
 Supersedes the take order and the two-note setup in D21.
