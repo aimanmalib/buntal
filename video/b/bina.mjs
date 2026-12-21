@@ -36,7 +36,7 @@ const plan = planShots({ f, marks: marks.marks, sesi: marks.sesi, leadS: info.le
 const waves = wavePaths(pita, info.from, f.saat_gelombang, 1784, 188);
 
 const html = plan.shots.map((s) => {
-  const v = (cls, src, media, track) => `<div class="panel ${cls}"><video id="v-${s.id.slice(2)}-${cls}" src="assets/${src}" data-start="${s.start}" data-duration="${s.dur}" data-media-start="${media}" data-track-index="${track}" muted playsinline></video></div>`;
+  const v = (cls, src, media, track) => `<div class="panel p-${cls}"><video id="v-${s.id.slice(2)}-${cls}" src="assets/${src}" data-start="${s.start}" data-duration="${s.dur}" data-media-start="${media}" data-track-index="${track}" muted playsinline></video></div>`;
   const i = plan.shots.indexOf(s);
   const parts = [v('game', 'take.mp4', s.media, 10 + (i % 2) * 2)];
   if (s.klip !== null) {
