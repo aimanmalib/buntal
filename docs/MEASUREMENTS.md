@@ -132,12 +132,15 @@ koffi's win32_x64 binding inside the zip.
 |---|---|---|---|---|
 | 0.1.0 | `34fa981` | `buntal-win-x64-0.1.0.zip` | 200,547,426 bytes (326 entries) | `0c0eee2ed085d652d5bd0a5f6cd4328947ad2c40f6635f507d5ee303ec282e83` |
 | 1.0.0 | `f64363f` (tag `v1.0.0`) | `buntal-win-x64-1.0.0.zip` | 200,572,525 bytes (328 entries) | `82d2099acc39021c329bcb8c36b04bf4ce31bb3ae3faf28826d137a77b947875` |
+| 1.0.1 | `5322880` (tag `v1.0.1`) | `buntal-win-x64-1.0.1.zip` | 200,572,620 bytes (328 entries) | `c47fcc63af4860025bb5bc5b0c1d3f9f5a521339e08706c75f14965d67eafdfe` |
 
 0.1.0 is a first try on a real Windows laptop. Its app folder also boots in simulation on Linux with the same Electron
 version; the live camera path is untested on Windows until that try.
 
 1.0.0 is attached to the GitHub release. Its app folder ran 25 s in simulation on Linux with the same Electron version
 without an error in the log; the live camera path on Windows is still untested.
+
+1.0.1 carries the Ready fix (D27) and replaces 1.0.0 as the zip handed out for the final live demo.
 
 ## Sources
 
