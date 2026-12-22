@@ -34,8 +34,6 @@ Presage's Telemetry and Privacy page says the SDK sends no raw frames and no mea
 - Telemetry is off in code: `enableTelemetry: false`, set where the SDK is created. There is no switch for it in the
   app. Settings shows "Telemetry: off (fixed in code)" as plain text.
 - Accumulated output is off too (`enableAccumulatedOutput: false`).
-- Buntal never calls `requestInsight`. The SDK's LLM Insights need cardio metrics as well as breathing, and Buntal does
-  not request cardio, so no insight snapshot is made.
 - Measured: in my file-mode sessions under `strace` (H5), the only host the SDK looked up and connected to was
   `cont-api.physiology.presagetech.com`, over HTTPS on port 443. Nothing else, apart from the local DNS resolver.
 - The SDK checks the API key and usage with that host during a session, not only at the start. When the network
@@ -43,6 +41,11 @@ Presage's Telemetry and Privacy page says the SDK sends no raw frames and no mea
   the network is the cause.
 
 These network runs were on Linux, in file mode. I have not traced a live camera session on Windows yet.
+
+## AI services
+
+**AI services: none.** Buntal never calls `requestInsight`, and the SDK's Insights feature needs cardio metrics that
+Buntal never requests, so no insight snapshot is made.
 
 ## Storage and retention
 

@@ -5,7 +5,7 @@ Rows marked "pending" have not been measured yet.
 
 ## H1 · Belly and chest breaths separate (gate G1)
 
-Status: **pending owner clip.** H1 needs the guided 4 min 30 s clip (normal, chest, belly, belly at 6 breaths per minute).
+Status: **pending owner clip.** H1 needs a guided clip of me: quiet sitting, then chest breaths and belly breaths in turn.
 
 Method: `node scripts/g1-analyse.mjs --video <clip> --out <tape> --offset <s>` runs the clip once through the SDK at 1x
 (file mode), then replays the tape through the same breath engine the game uses. Breaths that overlap talking are left out.
@@ -15,17 +15,15 @@ Segment windows, the 5 s settle time at each switch and the thresholds live in `
 
 | Input | Verdict | Breaths (clean) | Accuracy | Share difference | AUC |
 |---|---|---|---|---|---|
-| stock clip S1 tape (run 1) | not measurable | 10 (0) | — | — | — |
 | synthetic dry run, guided layout (keyboard simulator, no person) | pass | 40 (40) | 1.00 (n 14) | 0.744 | 1.00 |
 
-The stock clip shows the script end to end on real SDK output, but the presenter talks through every breath, so no
-breath is clean and nothing is scored. The synthetic row only checks the layout and the arithmetic; it says nothing
-about real bodies.
+The stock clip (S1) cannot be used for H1 because its presenter talks throughout the clip. The synthetic row only
+checks the layout and the arithmetic; it says nothing about real bodies.
 
 ## H4 · Breathing rate against a pacer
 
-Status: **pending owner clip** (segment 4, belly breathing with a 6 breaths per minute audio pacer). Reported by the same
-script: absolute error of `stable` breathing-rate readings only, no pass mark.
+Status: **not measured.** It needs a clip with a 6 breaths per minute audio pacer, and the guided clip for H1 has no
+pacer. The same script reports it when there is one: absolute error of `stable` breathing-rate readings only, no pass mark.
 
 ## H2 · Latency from breath to fish
 
@@ -114,13 +112,12 @@ Total so far: 4 runs, 8.1 min of content.
 | belly trace samples (`lowerTrace`) | 1626 |
 | span of trace timestamps | 59.3 s |
 | breathing rate readings | 21 (8 marked `stable`) |
-| talking detections | 1496 (1273 detected) |
+| talking readings | 1496 |
 | validation status OK | 1634 of 1720 |
 
 Shape notes used by the simulator and the breathing engine: trace samples arrive one or two per packet, 33.3 ms apart
-(30 fps); trace values ranged from about −17 to +22 on this clip; a breathing rate reading arrives about every 3 s.
-The presenter in this clip talks almost the whole minute, so it shows that the talking signal arrives, not that the
-belly and chest waves separate. That comparison (H1) needs the guided owner session.
+(30 fps); a breathing rate reading arrives about every 3 s. These rows count what the SDK delivered. They say nothing
+about how the person in the clip breathes, and those values are not published here.
 
 ## Builds
 

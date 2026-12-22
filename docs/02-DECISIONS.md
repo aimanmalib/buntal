@@ -490,3 +490,18 @@ Supersedes the take order and the two-note setup in D21.
   needs that contrast.
 - `scripts/kit-pdf.mjs` resolves pictures relative to the note and fails when one is missing.
 Rollback: revert the note and the two scripts; the app is not touched.
+
+## D30 · One individual entrant, no third-party body readings, and a new owner clip · 22 Dec 2026
+
+- The README byline reads "Aiman Malib, solo founder of Sasa Teguh". Two names split by a dot could be read as two
+  entrants, and the challenge accepts individual entries only. `tests/readme-head.test.ts` checks the wording.
+- `docs/MEASUREMENTS.md` no longer carries breathing results from the presenter in stock clip S1 (the H1 row, the trace
+  value range, the talking count). The presenter is not part of this project, so readings of their body do not belong in
+  its results. System measurements from the same runs stay: delay (H2), network (H5), files (H6), run lengths (H7) and packet counts.
+  The clip could not answer H1 anyway, because the presenter talks throughout. The credit for the clip stays.
+- The README and `docs/CONSENT.md` now say "AI services: none" on a line of its own.
+- The first request for an owner clip was closed by mistake: an automatic check accepted a 14.7 s video that was too
+  short to measure. A new request replaces it: one clip of about three and a half minutes with chest and belly breaths
+  in turn. The check now looks at length and framing before H1 is run.
+- That clip has no audio pacer, so H4 is "not measured" instead of pending on it.
+Rollback: revert the text and the test; the app is not touched.

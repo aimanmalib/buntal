@@ -32,6 +32,12 @@ describe('README head for judges', () => {
     expect(Number(m![2])).toBe(built.slaid);
   });
 
+  it('names one individual entrant, not two names side by side', () => {
+    const byline = lines.slice(0, 25).find((l) => l.startsWith('Built in Malaysia by '));
+    expect(byline, 'byline').toBeDefined();
+    expect(byline).toContain('solo founder of');
+  });
+
   it('every in-page anchor points at a heading', () => {
     const anchors = new Set(
       lines.filter((l) => /^#{1,6}\s/.test(l)).map((l) => slug(l.replace(/^#{1,6}\s+/, ''))),
