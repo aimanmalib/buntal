@@ -13,6 +13,7 @@ const out = resolve(process.argv[2] ?? 'docs/media');
 const VIEW = { width: 1280, height: 800 };
 const CROP = { width: 640, height: 400 };
 const RING_PAD = 6;
+const PLACEHOLDER = 'x'.repeat(25); // the field shows dots, so only the length is visible
 mkdirSync(out, { recursive: true });
 const profile = mkdtempSync(join(tmpdir(), 'buntal-kit-'));
 const env = { ...process.env, BUNTAL_INPUT: 'sim', BUNTAL_PROFILE_DIR: profile };
@@ -45,7 +46,7 @@ try {
   await page.waitForTimeout(1500); // let the title settle
   await ringed(page, '#open-settings', 'k3-1-settings.png');
   await page.locator('#open-settings').click();
-  await page.locator('#set-key-input').fill('dummy-key-for-the-picture');
+  await page.locator('#set-key-input').fill(PLACEHOLDER);
   await ringed(page, '#set-key-input', 'k3-2-key.png');
   await page.locator('#set-key-save').click();
   await page.getByText('A key is saved on this computer', { exact: false }).waitFor({ timeout: 5000 });
