@@ -512,3 +512,13 @@ The README and the post state one plain fact: Buntal never calls `requestInsight
 runs. The reason (Insights needs cardio metrics that Buntal never requests) and the full network, storage and retention
 notes stay in `docs/CONSENT.md`, so the detail lives in one place.
 Rollback: remove the README sentence; the app is not touched.
+
+## D32 · Full post text and a cover taken from the app · 22 Dec 2026
+
+- `docs/hantar/POST.md` now has the full text under the six template headings. The fields that depend on the final
+  recording (`[[...]]`, `YOUTUBE_URL`, `COVER_IMAGE_URL`) stay as marked slots until those facts exist. The Demo paragraph,
+  the picture caption and the demo footage paragraph must match the recording that is really used.
+- `docs/media/cover.png` (1000x420) is the real welcome screen, captured by `scripts/cover.mjs`. Controls and small print
+  are hidden and the title is set larger for the picture only. Nothing is drawn that the app does not draw.
+- `tests/post.test.ts` checks the headings, the tags, the cover size and the SDK options quoted in the post.
+Rollback: revert the post, the script, the picture and the test; the app is not touched.
