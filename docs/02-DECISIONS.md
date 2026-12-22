@@ -505,3 +505,10 @@ Rollback: revert the note and the two scripts; the app is not touched.
   in turn. The check now looks at length and framing before H1 is run.
 - That clip has no audio pacer, so H4 is "not measured" instead of pending on it.
 Rollback: revert the text and the test; the app is not touched.
+
+## D31 · README and post say Insights is not used; the consent document has the detail · 22 Dec 2026
+
+The README and the post state one plain fact: Buntal never calls `requestInsight`, so the SDK's Insights feature never
+runs. The reason (Insights needs cardio metrics that Buntal never requests) and the full network, storage and retention
+notes stay in `docs/CONSENT.md`, so the detail lives in one place.
+Rollback: remove the README sentence; the app is not touched.
