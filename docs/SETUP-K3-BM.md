@@ -29,7 +29,7 @@ Sasaran: **Rabu 23 Dis, 22:00**. Rakaman masih diterima hingga **Ahad 27 Dis, 08
 
 | 1. Tekan **Settings** | 2. Tampal di **API key** | 3. Tekan **Save key** |
 |:-----------------------|:-----------------------|:-----------------------|
-| ![](media/k3-1-settings.png){width=100%} | ![](media/k3-2-key.png){width=100%} | ![](media/k3-3-saved.png){width=100%} |
+| ![](media/k3-settings.png){width=100%} | ![](media/k3-key.png){width=100%} | ![](media/k3-saved.png){width=100%} |
 
 Bila tersimpan, ayat dalam gambar 3 muncul. Tekan **Back** untuk kembali ke skrin pertama. Kunci disimpan berenkripsi dalam laptop ini sahaja.
 

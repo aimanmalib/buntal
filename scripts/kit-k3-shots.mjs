@@ -1,7 +1,7 @@
 // Pictures for the recording-day note: where to save the Presage API key, taken from the real app in simulation.
 //   npm run build && xvfb-run -a node scripts/kit-k3-shots.mjs docs/media
-// The key typed here is a dummy in a throwaway profile; nothing is sent anywhere. Writes k3-1-settings.png,
-// k3-2-key.png and k3-3-saved.png, each with a ring around the control to click.
+// The key typed here is a dummy in a throwaway profile; nothing is sent anywhere. Writes k3-settings.png,
+// k3-key.png and k3-saved.png, each with a ring around the control to click.
 import { _electron as electron } from '@playwright/test';
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,7 +20,8 @@ const env = { ...process.env, BUNTAL_INPUT: 'sim', BUNTAL_PROFILE_DIR: profile }
 delete env.SMARTSPECTRA_API_KEY;
 
 /** Saves a crop of the window centred on `target`, with a ring drawn around it for the picture only. */
-async function ringed(page, target, name) {
+async function ringed(page, target, step) {
+  const name = `k3-${step}.png`;
   await page.locator(target).scrollIntoViewIfNeeded();
   const b = await page.locator(target).boundingBox();
   await page.evaluate(([r, pad]) => {
@@ -44,13 +45,13 @@ try {
   await page.setViewportSize(VIEW);
   await page.locator('#start').waitFor();
   await page.waitForTimeout(1500); // let the title settle
-  await ringed(page, '#open-settings', 'k3-1-settings.png');
+  await ringed(page, '#open-settings', 'settings');
   await page.locator('#open-settings').click();
   await page.locator('#set-key-input').fill(PLACEHOLDER);
-  await ringed(page, '#set-key-input', 'k3-2-key.png');
+  await ringed(page, '#set-key-input', 'key');
   await page.locator('#set-key-save').click();
   await page.getByText('A key is saved on this computer', { exact: false }).waitFor({ timeout: 5000 });
-  await ringed(page, '#set-key-state', 'k3-3-saved.png');
+  await ringed(page, '#set-key-state', 'saved');
 } finally {
   await app.close();
   rmSync(profile, { recursive: true, force: true });
