@@ -4,7 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 5
+    # No version bumps while the challenge build is judged (docs/02-DECISIONS.md D33).
+    open-pull-requests-limit: 0
     ignore:
       # The SmartSpectra SDK is pinned on purpose (docs/02-DECISIONS.md D5).
       - dependency-name: "@smartspectra/node-sdk"

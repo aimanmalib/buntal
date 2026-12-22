@@ -522,3 +522,11 @@ Rollback: remove the README sentence; the app is not touched.
   are hidden and the title is set larger for the picture only. Nothing is drawn that the app does not draw.
 - `tests/post.test.ts` checks the headings, the tags, the cover size and the SDK options quoted in the post.
 Rollback: revert the post, the script, the picture and the test; the app is not touched.
+
+## D33 · Dependencies stay pinned until judging ends · 22 Dec 2026
+
+Dependabot opened four version bumps (typescript, @types/node, vitest, cross-env). All four are major versions of build
+and test tools, and the app does not ship them. Taking them days before the deadline adds risk and gives the judges
+nothing. The four pull requests are closed unmerged and `open-pull-requests-limit` is 0, so no new version bumps open.
+The SDK ignore rule from D5 stays.
+Rollback: set the limit back to 5 after judging; Dependabot then opens fresh pull requests.
