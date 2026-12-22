@@ -3,7 +3,7 @@
 // Light work (one page of text); no network; writes the PDF and a temporary HTML file beside this script, removed after.
 import { app, BrowserWindow } from 'electron';
 import { execFileSync } from 'node:child_process';
-import { rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -21,9 +21,14 @@ app.whenReady().then(async () => {
   let code = 0;
   try {
     execFileSync('pandoc', [resolve(src), '-s', '-o', html, '--css', 'kit-pdf.css', '--metadata', 'pagetitle=Buntal']);
+    // Picture paths in the note are relative to the note, not to this temporary HTML file.
+    const noteDir = pathToFileURL(dirname(resolve(src))).href;
+    writeFileSync(html, readFileSync(html, 'utf8').replace(/(<img[^>]*\ssrc=")(?![a-z]+:)/g, `$1${noteDir}/`));
     const win = new BrowserWindow({ show: false, webPreferences: { offscreen: true } });
     await win.loadURL(pathToFileURL(html).href);
     await win.webContents.executeJavaScript('document.fonts.ready.then(() => true)');
+    const broken = await win.webContents.executeJavaScript('[...document.images].filter((i) => !i.naturalWidth).map((i) => i.src)');
+    if (broken.length) throw new Error(`pictures not found: ${broken.join(', ')}`);
     const pdf = await win.webContents.printToPDF({ pageSize: 'A4', printBackground: true, preferCSSPageSize: true });
     writeFileSync(resolve(out), pdf);
     console.log(`wrote ${out} (${pdf.length} bytes)`);

@@ -476,3 +476,17 @@ Rollback: revert the README lines and delete the test; `git push --delete origin
 - Test: SDK-shaped packets (chest only, then neither) pass Ready. Red on the old code.
 - Shipped as version 1.0.1 with a new Windows zip, so the final live demo runs on the fixed Ready gate.
 Rollback: revert `src/core/ready.ts` `track()` and the two tests.
+
+## D29 · Recording-day note: one self-contained note, with the key step in pictures · 22 Dec 2026
+
+Supersedes the take order and the two-note setup in D21.
+- The first-try session and the recording session are now one: `docs/SETUP-K3-BM.md` covers unzip, camera permission, key,
+  takes and the log. The log lives in memory, so the note asks for Export log before the app is closed.
+- The note opens with what to do when the app or the camera does not start. Export log stays disabled until a session has
+  begun, so the note also gives the fallback: a screenshot.
+- Saving the key is shown as three pictures (`docs/media/k3-*.png`), taken from the real app in simulation with a dummy
+  key by `scripts/kit-k3-shots.mjs`. The ring is drawn for the picture only.
+- Order in Level 1: four chest breaths first (the fish hiccups and stays low), then belly breaths to the end. The film
+  needs that contrast.
+- `scripts/kit-pdf.mjs` resolves pictures relative to the note and fails when one is missing.
+Rollback: revert the note and the two scripts; the app is not touched.
