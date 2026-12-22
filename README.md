@@ -110,12 +110,8 @@ with `BUNTAL_TAPE=fixtures/sim-session.jsonl` replays a recorded signal tape wit
 
 The camera turns on only after a consent screen. Telemetry is off in code with no switch. Buntal saves nothing
 unless you choose to: a tide card, a log export or a demo recording. In my measured runs the SDK contacted one host,
-`cont-api.physiology.presagetech.com`, to check the key and usage, and left small text logs in the temp folder.
-
-**AI services:** none. Buntal never calls `requestInsight`, and the SDK's Insights feature needs cardio metrics that
-Buntal never requests, so no insight snapshot is made.
-
-The full section, with what is measured, kept and deleted, is in [the consent document](docs/CONSENT.md).
+`cont-api.physiology.presagetech.com`, to check the key and usage, and left small text logs in the temp folder. The
+full section, with what is measured, kept and deleted, is in [the consent document](docs/CONSENT.md).
 
 ## Results and tests
 

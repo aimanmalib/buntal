@@ -499,7 +499,7 @@ Rollback: revert the note and the two scripts; the app is not touched.
   value range, the talking count). The presenter is not part of this project, so readings of their body do not belong in
   its results. System measurements from the same runs stay: delay (H2), network (H5), files (H6), run lengths (H7) and packet counts.
   The clip could not answer H1 anyway, because the presenter talks throughout. The credit for the clip stays.
-- The README and `docs/CONSENT.md` now say "AI services: none" on a line of its own.
+- `docs/CONSENT.md` now says "AI services: none" in a section of its own. The README links to that document.
 - The first request for an owner clip was closed by mistake: an automatic check accepted a 14.7 s video that was too
   short to measure. A new request replaces it: one clip of about three and a half minutes with chest and belly breaths
   in turn. The check now looks at length and framing before H1 is run.
