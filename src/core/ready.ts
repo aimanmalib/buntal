@@ -1,7 +1,8 @@
 // Ready & framing gate (PRD 4.1 S2). Pure and streaming: tape events in, a small status out. The screen passes when the
 // picture has been valid (ValidationStatus OK) for `validationOkSeconds` AND the belly trace has been flowing for
 // `lowerTraceFlowingSeconds`. While the chest trace flows but the belly trace is empty or flat for
-// `lowerTraceMissingSeconds`, the player is told the waistline is out of view. Times use the event clock `at` (ms).
+// `lowerTraceMissingSeconds`, the player is told the waistline is out of view; after `chestOnlyOfferSeconds` of that with a
+// valid picture, Firefly Bend is offered on the chest wave alone. The levels read the same status during play. Times use the event clock `at` (ms).
 import type { GameConfig } from './config';
 import type { TapeEvent } from './tape';
 
@@ -15,6 +16,10 @@ export interface ReadyStatus {
   flowingS: number;
   /** Chest flows while belly is missing or flat for at least `lowerTraceMissingSeconds`. */
   waistMissing: boolean;
+  /** That has lasted `chestOnlyOfferSeconds` with a valid picture: offer Firefly Bend on the chest wave. */
+  chestOnlyOffer: boolean;
+  /** No moving chest wave for `lowerTraceMissingSeconds`: no level can be played, with or without the belly. */
+  wavesLost: boolean;
   passed: boolean;
 }
 
@@ -28,6 +33,7 @@ export class ReadyGate {
   private okSince: number | null = null;
   private flowSince: number | null = null;
   private missingSince: number | null = null;
+  private lostSince: number | null = null;
   private lower: Point[] = [];
   private upper: Point[] = [];
   private now = 0;
@@ -49,8 +55,10 @@ export class ReadyGate {
       else this.flowSince = null;
       if (upFlows && !lowFlows) this.missingSince ??= e.at;
       else this.missingSince = null;
+      if (upFlows) this.lostSince = null;
+      else this.lostSince ??= e.at;
     } else if (e.k === 'end' || e.k === 'error') {
-      this.okSince = this.flowSince = this.missingSince = null;
+      this.okSince = this.flowSince = this.missingSince = this.lostSince = null;
     }
     return this.status();
   }
@@ -58,9 +66,12 @@ export class ReadyGate {
   status(): ReadyStatus {
     const okS = this.okSince === null ? 0 : (this.now - this.okSince) / 1000;
     const flowingS = this.flowSince === null ? 0 : (this.now - this.flowSince) / 1000;
-    const waistMissing = this.missingSince !== null && (this.now - this.missingSince) / 1000 >= this.cfg.lowerTraceMissingSeconds;
+    const missingS = this.missingSince === null ? 0 : (this.now - this.missingSince) / 1000;
+    const waistMissing = missingS >= this.cfg.lowerTraceMissingSeconds;
+    const chestOnlyOffer = missingS >= this.cfg.chestOnlyOfferSeconds && okS >= this.cfg.validationOkSeconds;
+    const wavesLost = this.lostSince !== null && (this.now - this.lostSince) / 1000 >= this.cfg.lowerTraceMissingSeconds;
     this.passedOnce ||= okS >= this.cfg.validationOkSeconds && flowingS >= this.cfg.lowerTraceFlowingSeconds;
-    return { code: this.code, okS, flowingS, waistMissing, passed: this.passedOnce };
+    return { code: this.code, okS, flowingS, waistMissing, chestOnlyOffer, wavesLost, passed: this.passedOnce };
   }
 
   /** Keeps the samples of the last `flatWindowS`. The SDK often sends a packet with one trace only (in the 180 s file

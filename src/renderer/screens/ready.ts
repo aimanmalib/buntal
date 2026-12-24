@@ -1,6 +1,7 @@
 // S2 Ready & framing (PRD 4.1). Live: device readiness check first (before the camera opens), API key entry when none
 // is saved, then the camera preview with the head and waistline guide. Every mode: the two gate meters (steady picture,
-// flowing belly wave), the ValidationStatus message, the waistline hint, and the live two-wave strip.
+// flowing belly wave), the ValidationStatus message, the waistline hint, and the live two-wave strip. When the belly stays
+// out of the picture while the chest wave flows, Firefly Bend is offered on the chest wave alone.
 import { GUIDE } from '../art';
 import { button, h, setText, translate } from '../dom';
 import { createWaveStrip, type WaveStrip } from '../wave';
@@ -55,6 +56,8 @@ export function readyScreen(ctx: AppContext): Screen {
     h('p', { class: 'fineprint', i18n: 'ready.keyHelp' }),
   );
   const go = button('ready-go', 'ready.continue', 'primary');
+  const chestOnly = button('ready-chest-only', 'ready.playChestOnly', 'primary');
+  chestOnly.hidden = true;
   const trySim = button('ready-try-sim', 'welcome.trySim', 'secondary');
   const el = h(
     'section',
@@ -69,12 +72,13 @@ export function readyScreen(ctx: AppContext): Screen {
       keyForm,
       h('div', { class: 'meters' }, steady.el, flow.el),
       status,
-      h('div', { class: 'actions' }, go, trySim),
+      h('div', { class: 'actions' }, go, chestOnly, trySim),
     ),
   );
   let wave: WaveStrip | null = null;
   let token = 0;
   go.addEventListener('click', () => ctx.go('calib'));
+  chestOnly.addEventListener('click', () => ctx.go('l2'));
   trySim.addEventListener('click', async () => {
     await ctx.stopSession();
     ctx.setMode('sim');
@@ -88,17 +92,31 @@ export function readyScreen(ctx: AppContext): Screen {
     setText(m.value, 'ready.seconds', { s: Math.floor(done), total });
   }
 
+  /** One way on at a time: calibration, or Firefly Bend while the belly is out of the picture. Focus follows it, and
+   * the strip then draws the chest wave alone, so the player sees the wave the offer is about. */
+  function offerChestOnly(on: boolean): void {
+    if (chestOnly.hidden !== on) return;
+    const focused = document.activeElement === go || document.activeElement === chestOnly;
+    chestOnly.hidden = !on;
+    go.hidden = on;
+    ctx.session()?.setChestOnly(on);
+    if (on) chestOnly.focus();
+    else if (focused && !go.disabled) go.focus();
+  }
+
   function update(u: SessionUpdate): void {
+    offerChestOnly(u.ready.chestOnlyOffer);
     wave?.push(u.frames);
     show(steady, u.ready.okS, r.validationOkSeconds);
     show(flow, u.ready.flowingS, r.lowerTraceFlowingSeconds);
     if (u.event.k === 'end') setText(status, u.event.reason === 'error' ? 'source.error.live-failed' : 'ready.ended');
+    else if (u.ready.chestOnlyOffer) setText(status, 'ready.chestOnly');
     else if (u.ready.waistMissing) setText(status, 'ready.waistMissing');
     else if (u.ready.code !== null && u.ready.code !== 0) setText(status, `validation.${u.ready.code}`);
     else setText(status, u.ready.passed ? 'ready.passed' : 'ready.watching');
     if (u.ready.passed && go.disabled) {
       go.disabled = false;
-      go.focus();
+      if (!go.hidden) go.focus();
     }
   }
 
@@ -136,6 +154,7 @@ export function readyScreen(ctx: AppContext): Screen {
       const my = ++token;
       const live = ctx.mode() === 'live';
       go.disabled = true;
+      offerChestOnly(false);
       trySim.hidden = true;
       keyForm.hidden = true;
       check.hidden = !live;

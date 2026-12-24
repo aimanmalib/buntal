@@ -2,7 +2,7 @@
 // count, the breathing rate (stable readings only, PRD 4.3 step 7), the live two-wave strip, a caption line for what
 // just happened, Pause (button or P), and the end panel. Esc is not handled here: it stops the session everywhere.
 import type { Frame } from '../../core/breath';
-import { SignalWatch, type PauseReason } from '../../core/game/common';
+import { lostWave, SignalWatch, type LostWave, type PauseReason } from '../../core/game/common';
 import { TideTracker, type TideResult } from '../../core/tide';
 import { BUNTAL, SIGNAL_CUT } from '../art';
 import { button, h, setText } from '../dom';
@@ -21,6 +21,7 @@ export interface PlayShell {
   count: HTMLElement;
   countLabel: HTMLElement;
   caption: HTMLElement;
+  captionWrap: HTMLElement;
   pauseBtn: HTMLButtonElement;
   end: HTMLElement;
   endTitle: HTMLElement;
@@ -32,13 +33,16 @@ export interface PlayShell {
   /** Shows a caption for `ms` (the latest one wins); pause captions stay until play resumes. */
   say(key: string, vars?: Record<string, string | number>, ms?: number): void;
   setPause(reason: PauseReason | null, code: number | null): void;
+  /** The wave this level needs and does not get (Level 1 needs the belly, both need the chest), else null. */
+  lost(): LostWave | null;
+  /** Shows why play waits: the level's own reason, or, when no frames arrive, the missing wave or a silent input. */
+  showPause(own: PauseReason | null, done: boolean): void;
   update(u: SessionUpdate): void;
   start(): void;
   /** Round over: clears the caption for good (a language switch must not bring it back), hides Pause and shows the
    * tide card (S6) for this round in the end panel. */
   finish(result: TideResult): void;
   stop(): void;
-  stalled(): boolean;
   /** True once the input ended on its own during play and the halt panel shows (P3e). */
   halted(): boolean;
   rate(): void;
@@ -96,6 +100,7 @@ export function playShell(
     haltLine,
     h('div', { class: 'actions' }, haltRetry, haltBack),
   );
+  const captionWrap = h('div', { class: 'caption-wrap' }, caption, pauseHint);
   const el = h(
     'section',
     { class: `screen play ${id}`, 'aria-labelledby': `${id}-title`, 'data-level': id },
@@ -110,7 +115,7 @@ export function playShell(
       'div',
       { class: 'hud-low' },
       h('div', { class: 'wave' }, canvas, h('span', { class: 'wave-tag chest', i18n: 'wave.chest' }), h('span', { class: 'wave-tag belly', i18n: 'wave.belly' })),
-      h('div', { class: 'caption-wrap' }, caption, pauseHint),
+      captionWrap,
     ),
     end,
     halt,
@@ -122,6 +127,7 @@ export function playShell(
   let flashUntil = 0;
   let halted = false;
   let lastError: number | null = null;
+  let lost: LostWave | null = null;
   const setMood = (now: number): void => {
     const mood = now < flashUntil ? 'hiccup' : el.dataset.pause ? 'sleepy' : 'calm';
     if (fish.dataset.mood !== mood) fish.dataset.mood = mood;
@@ -144,7 +150,7 @@ export function playShell(
   );
 
   const shell: PlayShell = {
-    el, stage, side, fish, count, countLabel, caption, pauseBtn, end, endTitle, endLine, endActions, signal,
+    el, stage, side, fish, count, countLabel, caption, captionWrap, pauseBtn, end, endTitle, endLine, endActions, signal,
     flash() {
       flashUntil = performance.now() + ui.moodHiccupMs;
       fish.dataset.mood = 'hiccup';
@@ -165,7 +171,14 @@ export function playShell(
       else clearCaption();
       setText(pauseBtn, reason === 'user' ? 'play.resume' : 'play.pause');
     },
+    lost: () => lost,
+    showPause(own, done) {
+      if (done) shell.setPause(null, null);
+      else if (player.stalled) shell.setPause(lost ?? 'signal', null);
+      else shell.setPause(own, signal.blocking);
+    },
     update(u) {
+      lost = lostWave(u.ready, id === 'l1');
       if (u.event.k === 'error') lastError = u.event.code;
       if (u.event.k === 'end' && u.event.reason !== 'stopped' && !over && !halted) return haltPlay(u.event.reason);
       if (u.event.k === 'validation') signal.validation(u.event.code, u.event.at);
@@ -183,6 +196,7 @@ export function playShell(
       end.hidden = true;
       halt.hidden = true;
       halted = false;
+      lost = null;
       lastError = null;
       delete el.dataset.halt;
       el.dataset.done = '';
@@ -210,7 +224,6 @@ export function playShell(
       player.stop();
       ctx.sound.quiet();
     },
-    stalled: () => player.stalled,
     halted: () => halted,
     rate() {
       const r = ctx.session()?.rate ?? null;

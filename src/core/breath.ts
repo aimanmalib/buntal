@@ -16,7 +16,7 @@ export interface Frame {
   /** Detrended smoothed traces, in raw SDK units (chest, belly). */
   up: number;
   low: number;
-  /** s = z(upper) + z(lower). */
+  /** s = z(upper) + z(lower); chest only: s = z(upper) x chestOnlyGain. */
   s: number;
   phase: Phase;
   /** Lead of the current breath (kept from the last breath while undecided); null before calibration. */
@@ -70,6 +70,9 @@ interface Stored {
   paused: boolean;
 }
 
+/** Level 1 values of a chest-only frame: nothing about the belly is known. */
+const NO_BELLY = { lead: null, sharePartial: null, lift: 0, hiccup: false } as const;
+
 /** Breath share; 0.5 when neither trace moved. */
 export function shareOf(aLow: number, aUp: number): number {
   const sum = aLow + aUp;
@@ -104,6 +107,7 @@ export class BreathEngine {
   private breathStart: { n: number; low: number } | null = null;
   private hiccupDone = false;
   private latestRate: RateSample[] = [];
+  private upperOnly = false;
   calibration: Calibration | null = null;
 
   constructor(private readonly cfg: EngineConfig = config) {
@@ -126,6 +130,32 @@ export class BreathEngine {
     return displayRate(this.latestRate, this.cfg.engine.rateStableMinConfidence);
   }
 
+  /** True while frames come from the chest wave alone (the belly is out of the picture). */
+  get chestOnly(): boolean {
+    return this.upperOnly;
+  }
+
+  /**
+   * Chest only: one frame per chest sample, low = 0, no lead, no lift (Level 2 needs the out-breath only). Turning it
+   * on runs the chest samples that waited for a belly partner through the filters, so they are warm, and drops the
+   * frames: play goes on from now, not from the backlog. Turning it off starts the filters afresh, as after a gap.
+   */
+  setChestOnly(on: boolean): void {
+    if (on === this.upperOnly) return;
+    this.upperOnly = on;
+    this.lowQ = [];
+    this.lead = null;
+    if (on) {
+      this.seg.reset();
+      this.inhale = this.breathStart = this.breathLead = this.prevS = null;
+      this.exhaleRun = 0;
+      for (const p of this.upQ) this.frame(p.n, p.v, null);
+    } else {
+      this.resetFilters();
+    }
+    this.upQ = [];
+  }
+
   push(m: MetricsInput): { frames: Frame[]; breaths: Breath[] } {
     if (m.rate?.length) this.latestRate = [...m.rate];
     if (m.talking?.length) this.talk.push(m.talking);
@@ -133,6 +163,16 @@ export class BreathEngine {
     this.lowQ.push(...this.resLow.push(m.lower));
     const frames: Frame[] = [];
     const breaths: Breath[] = [];
+    if (this.upperOnly) {
+      this.lowQ = [];
+      for (const p of this.upQ) {
+        const out = this.frame(p.n, p.v, null);
+        frames.push(out.frame);
+        if (out.breath) breaths.push(out.breath);
+      }
+      this.upQ = [];
+      return { frames, breaths };
+    }
     while (this.upQ.length && this.lowQ.length) {
       const a = this.upQ[0];
       const b = this.lowQ[0];
@@ -165,14 +205,15 @@ export class BreathEngine {
     this.buf = [];
   }
 
-  private frame(n: number, vUp: number, vLow: number): { frame: Frame; breath: Breath | null } {
+  /** `vLow` null = chest only. */
+  private frame(n: number, vUp: number, vLow: number | null): { frame: Frame; breath: Breath | null } {
     const gap = this.lastN !== null && (n - this.lastN) / this.hz > this.cfg.engine.gapMaxS;
     if (gap) this.resetFilters();
     this.lastN = n;
     const t = n * this.usPerStep;
     const up = this.fUp.step(vUp);
-    const low = this.fLow.step(vLow);
-    const s = up.z + low.z;
+    const low = vLow === null ? { d: 0, z: 0 } : this.fLow.step(vLow);
+    const s = vLow === null ? up.z * this.cfg.engine.chestOnlyGain : up.z + low.z;
     const paused = this.talk.isPaused(t);
     this.sinceReset += 1;
     const warm = this.sinceReset / this.hz >= this.cfg.engine.warmupS;
@@ -182,7 +223,7 @@ export class BreathEngine {
 
     const segment = warm ? this.seg.step(n, s) : null;
     const breath = segment ? this.features(segment) : null;
-    const l1 = this.level1(n, up.d, low.d, paused);
+    const l1 = vLow === null ? NO_BELLY : this.level1(n, up.d, low.d, paused);
     const l2 = this.level2(s, paused);
     const frame: Frame = { t, up: up.d, low: low.d, s, phase: warm ? this.seg.phase : 'unknown', ...l1, ...l2, paused, gap, warm };
     return { frame, breath };

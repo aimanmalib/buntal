@@ -530,3 +530,22 @@ and test tools, and the app does not ship them. Taking them days before the dead
 nothing. The four pull requests are closed unmerged and `open-pull-requests-limit` is 0, so no new version bumps open.
 The SDK ignore rule from D5 stays.
 Rollback: set the limit back to 5 after judging; Dependabot then opens fresh pull requests.
+
+## D34 · Firefly Bend on the chest wave alone, and a lost wave is a named pause · 25 Dec 2026
+
+Before this, the engine gave a frame only when both waves had arrived, and Ready opened only on a flowing belly wave. A
+player whose waist was out of the picture had no way into the game except the simulator.
+- Ready: the chest flows, the belly is missing for `ready.chestOnlyOfferSeconds` (12) and the picture is valid. Then the
+  screen says why Belly mode is off and offers Firefly Bend. The offer goes away when the belly is back.
+- Engine: `setChestOnly`. Frames come from the chest alone, `s = z(chest) x engine.chestOnlyGain` (2, because two waves
+  add up to about twice one), and there is no lead, lift or belly value. A test holds the two-wave output to a digest
+  taken before this change.
+- Firefly Bend goes on with the chest if the belly leaves mid-round, and stays on the chest until that round ends. Belly
+  stops with a reason and a button to Firefly Bend. No chest wave stops either level, and the round clock waits.
+- The card and its JSON carry `chestOnly`, with no belly count and no belly line, also when the belly was seen for part
+  of the round.
+- A trace still counts as missing only after the times in `ready` (2 s without movement, then 3 s). No frames arrive
+  while a wave is absent, so the clock is already still. If samples arrive but are flat, those seconds do run.
+- Simulator: `BUNTAL_SIM_FAULT=belly-hidden`, then X and Z hide or show the belly and the chest.
+Still four metrics. This has run in the simulator and on synthetic tapes, not on a real person.
+Rollback: revert this commit; Ready then waits for the belly wave again.

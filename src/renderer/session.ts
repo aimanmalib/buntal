@@ -72,6 +72,15 @@ export class PlaySession {
     return !!this.engine.calibration?.pass;
   }
 
+  /** The engine runs on the chest wave alone (see BreathEngine.setChestOnly). */
+  get chestOnly(): boolean {
+    return this.engine.chestOnly;
+  }
+
+  setChestOnly(on: boolean): void {
+    this.engine.setChestOnly(on);
+  }
+
   get ready(): ReadyStatus {
     return this.gate.status();
   }

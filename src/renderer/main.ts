@@ -26,8 +26,10 @@ const params = new URLSearchParams(location.search);
 const envMode: InputMode = resolveInputMode(params.get('input') ?? undefined);
 // A shorter round for demos and tests (BUNTAL_ROUND_S): both levels end after this many seconds of play.
 const roundS = Number(params.get('roundS'));
-// Tests and demos (BUNTAL_SIM_FAULT): in sim, the fault key ends the session with this SDK error code.
-const simFault = params.has('simFault') ? Number(params.get('simFault')) : null;
+// Tests and demos (BUNTAL_SIM_FAULT): in sim, the fault key ends the session with this SDK error code; the value
+// config sim.hide.value starts with the belly wave missing, and its keys hide or show each wave.
+const simHide = params.get('simFault') === config.sim.hide.value;
+const simFault = params.has('simFault') && !simHide ? Number(params.get('simFault')) : null;
 if (roundS > 0) {
   config.level1.durationS = Math.min(config.level1.durationS, roundS);
   config.level2.durationS = Math.min(config.level2.durationS, roundS);
@@ -138,6 +140,7 @@ const ctx: AppContext = {
     session = new PlaySession(mode, config, bridge, rendererSdkDeps, tap, () => prefs.cameraId);
     log.begin(mode, new Date());
     const s = session;
+    s.controller.hidden.belly = simHide;
     s.listen((u) => {
       if (u.calib?.result) log.calibration(u.calib.result);
       dock.push(u.frames);
@@ -277,6 +280,10 @@ function setKey(e: KeyboardEvent, down: boolean): void {
   if (!session || session.mode !== 'sim' || e.repeat) return;
   if ((e.target as HTMLElement | null)?.tagName === 'INPUT') return;
   if (down && simFault !== null && e.key.toLowerCase() === config.sim.fault.key) return session.controller.fault(simFault);
+  if (down && simHide) {
+    const { hidden } = session.controller;
+    for (const w of ['belly', 'chest'] as const) if (e.key.toLowerCase() === config.sim.hide.keys[w]) hidden[w] = !hidden[w];
+  }
   const k = simKeyFor(config, e.key);
   if (k) session.controller.keys[k] = down;
 }

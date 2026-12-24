@@ -4,7 +4,7 @@ import type { GameConfig, InputMode } from '../core/config';
 import type { KeySource } from '../core/ipc';
 import type { TapeEvent } from '../core/tape';
 import { createLiveSession, type LiveDeps } from '../input/live';
-import { createSimSource, type SimKeys } from '../input/sim';
+import { createSimSource, type SimHidden, type SimKeys } from '../input/sim';
 
 export interface BuntalBridge {
   /** Export log (main writes the zip). Optional so test bridges can leave it out. */
@@ -38,6 +38,8 @@ export interface InputController {
   preview(): MediaStream | null;
   /** Sim only: which keys are held. */
   keys: SimKeys;
+  /** Sim only: waves left out, as when the waist or chest is out of the picture. */
+  hidden: SimHidden;
   /** Sim only: ends the session with an SDK-style error (error event, then end 'error'), as a lost network does. */
   fault(code: number): void;
 }
@@ -58,6 +60,7 @@ export function createInputController(
   cameraId: () => string = () => '',
 ): InputController {
   const keys: SimKeys = { belly: false, chest: false, talk: false };
+  const hidden: SimHidden = {};
   let stopFn: (() => Promise<void>) | null = null;
   let faultFn: ((code: number) => void) | null = null;
   let stream: () => MediaStream | null = () => null;
@@ -76,7 +79,7 @@ export function createInputController(
     const t0 = performance.now();
     const timer = setInterval(() => {
       const at = Math.round(performance.now() - t0);
-      for (const e of src.step(cfg.sim.liveTickMs, keys)) onEvent({ ...e, at });
+      for (const e of src.step(cfg.sim.liveTickMs, keys, hidden)) onEvent({ ...e, at });
     }, cfg.sim.liveTickMs);
     stopFn = async () => {
       clearInterval(timer);
@@ -104,6 +107,7 @@ export function createInputController(
 
   return {
     keys,
+    hidden,
     preview: () => stream(),
     fault: (code) => faultFn?.(code),
     async start() {

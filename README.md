@@ -36,7 +36,7 @@ Malay, with a switch on every screen.
 | Signal from the SDK | What Buntal does with it |
 |---|---|
 | `breathing.upperTrace` (chest wave) | Compared with the belly wave on every breath. A chest-led breath gives a hiccup and almost no lift. |
-| `breathing.lowerTrace` (belly wave) | A belly-led breath lifts Buntal. The lift follows the belly wave as you breathe in. |
+| `breathing.lowerTrace` (belly wave) | A belly-led breath lifts Buntal. The lift follows the belly wave as you breathe in. If it is missing, Belly mode is off and Firefly Bend plays on the chest wave alone. |
 | `breathing.rate` | Shown only when the SDK marks the reading `stable`. Otherwise a dash. |
 | `face.talking` | Talking pauses play, so speech never counts as a breath. |
 
@@ -98,7 +98,9 @@ https://physiology.presagetech.com/auth/register, then paste the key on the fram
 stored with Electron `safeStorage`. For development you can set `SMARTSPECTRA_API_KEY` instead.
 
 **Sit so your waist is in the picture.** The belly wave needs the abdomen in view. Tilt the laptop screen back and sit
-about a metre away. The framing screen tells you when the belly wave is missing.
+about a metre away. The framing screen tells you when the belly wave is missing, and after 12
+seconds offers Firefly Bend on your chest wave alone. To see that without a camera, set
+`BUNTAL_SIM_FAULT=belly-hidden` before `npm run sim`.
 
 **Other inputs:** Settings › Play › "Play from a video file" runs a recorded clip through the SDK. `BUNTAL_INPUT=tape`
 with `BUNTAL_TAPE=fixtures/sim-session.jsonl` replays a recorded signal tape without the SDK.
@@ -131,11 +133,11 @@ Tests:
 
 - `npm test` runs the banned-claims gate (no health claims in the app text, README or post), the TypeScript check and
   the unit tests. The unit tests cover the breath engine on synthetic chest-only, belly-only, mixed, noisy, gapped and
-  talking waves, calibration, both levels, the SDK options (a test fails if anything beyond the four metrics is
+  talking waves, the chest wave alone, calibration, both levels, the SDK options (a test fails if anything beyond the four metrics is
   requested or telemetry is turned on), key storage, the log export (no key, no images) and colour contrast at 4.5:1.
 - `npm run gate` adds the build and end-to-end tests with Playwright driving the real Electron app in simulation:
   every screen by keyboard alone, both levels to their end panel, the recorder writing a playable video, an input that
-  ends mid-round, and no sideways overflow at the smallest window (1024 × 640).
+  ends mid-round, a belly or chest wave that goes missing, and no sideways overflow at the smallest window (1024 × 640).
 
 ## Judging criteria
 
@@ -154,6 +156,8 @@ Tests:
   so it only measured the game's own share of the delay.
 - **The live camera on Windows is not proven yet.** The Windows zip boots and the simulator plays; the first live
   session on my laptop is next.
+- **Belly mode needs your waist in the picture.** If the camera sees only your chest, Belly is off and Firefly Bend plays
+  on the chest wave alone. Belly breaths are then not counted. So far this has run in the simulator only.
 - macOS is untested. The Windows build is unsigned.
 - The SDK needs the network for its key and usage check during a session. If the network drops, the level stops and
   says why.

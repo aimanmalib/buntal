@@ -21,8 +21,8 @@
     "apiKeyEnvVar": "SMARTSPECTRA_API_KEY"
   },
   "ready": {
-    "$comment": "S2 gate. A trace is flowing when samples arrive and their range over flatWindowS is above flatRange (SDK units). Readiness verdicts listed in warnVerdicts are shown to the player.",
-    "validationOkSeconds": 5, "lowerTraceFlowingSeconds": 10, "lowerTraceMissingSeconds": 3,
+    "$comment": "S2 gate. A trace is flowing when samples arrive and their range over flatWindowS is above flatRange (SDK units). chestOnlyOfferSeconds: belly missing this long while the chest flows and the picture is valid = Firefly Bend is offered on the chest wave alone. Readiness verdicts listed in warnVerdicts are shown to the player.",
+    "validationOkSeconds": 5, "lowerTraceFlowingSeconds": 10, "lowerTraceMissingSeconds": 3, "chestOnlyOfferSeconds": 12,
     "flatWindowS": 2, "flatRange": 0.05, "warnVerdicts": ["blocked", "limited"]
   },
   "engine": {
@@ -38,7 +38,8 @@
     "gapMaxS": 1,
     "warmupS": 4,
     "zMinSd": 0.001,
-    "segmentHysteresisZ": 1.5
+    "segmentHysteresisZ": 1.5,
+    "chestOnlyGain": 2
   },
   "calibration": {
     "chestBreaths": 3,
@@ -102,11 +103,15 @@
     "noise": 0.2, "talkJitter": 0.8,
     "rateEveryS": 3, "rateWindowS": 30, "rateMinBreaths": 3, "rateConfidenceStable": 70, "rateConfidenceUnstable": 20,
     "liveTickMs": 50, "liveSeed": 1, "keys": { "belly": "b", "chest": "c", "talk": "t" },
+    "hide": {
+      "$comment": "Tests and demos only: BUNTAL_SIM_FAULT=<value> starts the sim with the belly wave missing, as when the waist is out of the picture. The belly and chest keys then hide or show each wave.",
+      "value": "belly-hidden", "keys": { "belly": "x", "chest": "z" }
+    },
     "fault": { "$comment": "Tests and demos only: with BUNTAL_SIM_FAULT=<SDK error code> set, pressing this key ends the sim session with that error, as the SDK does when it loses the network.", "key": "x", "message": "Simulated error" }
   },
   "ui": {
     "$comment": "Screen display values. Stage heights are fractions of the stage from the top: Buntal at rest (stageRestY) and at a full belly breath (stageTopY). playbackLagFrames: frames queued before the level plays them smoothly at 30 per second; maxLagFrames: beyond this the level catches up at once.",
-    "waveSeconds": 12, "stageRestY": 0.8, "stageTopY": 0.5, "playbackLagFrames": 6, "maxLagFrames": 30, "stalledInputS": 1.5,
+    "waveSeconds": 12, "stageRestY": 0.8, "stageTopY": 0.5, "playbackLagFrames": 6, "maxLagFrames": 30, "stalledInputS": 1.5, "chestOnlyCaptionMs": 6000,
     "riverViewUnits": 18,
     "parallax": {
       "$comment": "The estuary layers slide sideways (PRD 4.6). depth: pixels a layer moves per pixel of travel (near roots move with the river in Level 2). Drift speeds in pixels of travel per second; Level 2 follows the river distance instead. maxFps caps how often the world is repainted. Reduced motion keeps every layer still and stops the lights blinking.",

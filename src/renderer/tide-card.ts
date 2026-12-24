@@ -18,7 +18,8 @@ export function cardLines(card: TideCard, lang: Lang): string[] {
   const lines: string[] = [];
   if (card.level === 'l1') lines.push(t(lang, 'tide.plankton', { n: card.plankton ?? 0 }));
   else lines.push(t(lang, 'tide.distance', { p: card.distancePct ?? 0 }));
-  lines.push(card.belly ? t(lang, 'tide.bellyBreaths', { n: card.belly.n, total: card.belly.total }) : t(lang, 'tide.bellyUnknown'));
+  if (card.belly) lines.push(t(lang, 'tide.bellyBreaths', { n: card.belly.n, total: card.belly.total }));
+  else lines.push(t(lang, card.chestOnly ? 'tide.bellyChestOnly' : 'tide.bellyUnknown'));
   lines.push(card.rate ? t(lang, 'tide.rate', { start: Math.round(card.rate.start), end: Math.round(card.rate.end) }) : t(lang, 'tide.noStableRate'));
   return lines;
 }
@@ -190,7 +191,7 @@ export function tideView(ctx: AppContext, id: 'l1' | 'l2', title: () => string):
       // Save and Done join the panel after the screen was translated: give them their text now.
       setText(save, 'tide.save');
       setText(done, 'tide.done');
-      el.dataset.card = JSON.stringify({ belly: next.belly, rate: next.rate, points: next.chart.chest.length });
+      el.dataset.card = JSON.stringify({ belly: next.belly, chestOnly: next.chestOnly, rate: next.rate, points: next.chart.chest.length });
       setText(ago, 'tide.ago', { s: next.chart.seconds });
       setText(status, 'tide.discard');
       save.hidden = !ctx.bridge.card;

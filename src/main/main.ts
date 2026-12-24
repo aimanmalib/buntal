@@ -158,9 +158,10 @@ function createWindow(): void {
   const query: Record<string, string> = { input: inputMode };
   const roundS = Number(process.env[config.input.roundSecondsEnvVar]);
   if (Number.isFinite(roundS) && roundS > 0) query.roundS = String(roundS);
-  // Tests and demos: BUNTAL_SIM_FAULT=<SDK error code> lets the fault key end a sim session with that error.
-  const fault = Number(process.env[config.input.simFaultEnvVar]);
-  if (inputMode === 'sim' && Number.isInteger(fault)) query.simFault = String(fault);
+  // Tests and demos: BUNTAL_SIM_FAULT=<SDK error code> lets the fault key end a sim session with that error;
+  // BUNTAL_SIM_FAULT=belly-hidden (config sim.hide) starts the sim with the belly wave missing.
+  const fault = process.env[config.input.simFaultEnvVar] ?? '';
+  if (inputMode === 'sim' && (/^\d+$/.test(fault) || fault === config.sim.hide.value)) query.simFault = fault;
   void win.loadFile(join(rendererDir, 'index.html'), { query });
 }
 

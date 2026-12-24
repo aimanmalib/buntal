@@ -5,7 +5,7 @@
 // berembang tree full of fireflies at the bend. Pure and frame-driven, numbers from config.
 import type { Frame } from '../breath';
 import type { GameConfig } from '../config';
-import { pauseReason, type PauseReason } from './common';
+import { pauseReason, type LostWave, type PauseReason } from './common';
 
 export type Level2Config = GameConfig['level2'];
 
@@ -63,11 +63,11 @@ export class FireflyLevel {
     else if (this.s.pause === 'user') this.s.pause = null;
   }
 
-  step(f: Frame, signalCode: number | null = null): Level2Events {
+  step(f: Frame, signalCode: number | null = null, lost: LostWave | null = null): Level2Events {
     const ev: Level2Events = { bounce: false, passed: null, done: false };
     const s = this.s;
     if (s.done) return ev;
-    s.pause = pauseReason(this.userPause, f.paused, signalCode);
+    s.pause = pauseReason(this.userPause, f.paused, signalCode, lost);
     if (s.pause) {
       s.current = 0;
       s.flowing = false;

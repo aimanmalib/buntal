@@ -1,6 +1,7 @@
 // S5 Level 2 "Firefly Bend" (PRD 4.1): the current runs only while the player breathes out. The river scrolls past
 // Buntal (root arches, current streaks), the berembang tree comes into view near the end, and a thin route line shows
-// how far there is to go. Breathing in or holding: the current stops and Buntal sways in place.
+// how far there is to go. Breathing in or holding: the current stops and Buntal sways in place. When the belly is out of
+// the picture, at the start or later, the round goes on with the chest wave alone and says so.
 import { FireflyLevel } from '../../core/game/l2';
 import { button, h, setText } from '../dom';
 import type { AppContext, Screen } from './context';
@@ -23,7 +24,7 @@ export function level2Screen(ctx: AppContext): Screen {
   const fishX = ctx.cfg.level1.fishX;
   let level = new FireflyLevel(c, ctx.cfg.engine.resampleHz);
   const shell = playShell(ctx, 'l2', (f) => {
-    const ev = level.step(f, shell.signal.blocking);
+    const ev = level.step(f, shell.signal.blocking, shell.lost());
     if (ev.bounce) bounce();
     if (ev.done) finish();
   }, draw);
@@ -43,7 +44,8 @@ export function level2Screen(ctx: AppContext): Screen {
   shell.pauseBtn.addEventListener('click', togglePause);
   let lastRate = 0;
   let flowShown: boolean | null = null;
-  let bounceUntil = 0;
+  let captionUntil = 0; // a bounce or chest-only caption stays this long before the flow caption returns
+  let chestOnly = false;
 
   function togglePause(): void {
     if (level.state.done) return;
@@ -56,17 +58,28 @@ export function level2Screen(ctx: AppContext): Screen {
     fish.classList.add('bounce');
     shell.flash('hiccup');
     ctx.sound.cue('bounce');
-    bounceUntil = performance.now() + 4000;
+    captionUntil = performance.now() + 4000;
     el.dataset.bounces = String(level.state.bounces);
     shell.say('l2.bounce', undefined, 4000);
+  }
+
+  function setChestOnly(on: boolean): void {
+    chestOnly = on;
+    ctx.session()?.setChestOnly(on);
+    el.dataset.chestOnly = String(on);
+    if (!on) return;
+    const ms = ctx.cfg.ui.chestOnlyCaptionMs;
+    captionUntil = performance.now() + ms;
+    flowShown = null;
+    shell.setPause(null, null); // the missing belly no longer holds play; let the caption through
+    shell.say('l2.chestOnly', undefined, ms);
   }
 
   const pct = () => Math.round((level.state.distance / level.state.length) * 100);
 
   function draw(now: number): void {
     const s = level.state;
-    const stalled = shell.stalled() && !s.done;
-    shell.setPause(s.done ? null : stalled ? 'signal' : s.pause, stalled ? null : shell.signal.blocking);
+    shell.showPause(s.pause, s.done);
     const w = stage.clientWidth;
     const view = ctx.cfg.ui.riverViewUnits;
     const unitPx = w / view;
@@ -89,7 +102,7 @@ export function level2Screen(ctx: AppContext): Screen {
     streaks.style.setProperty('--shift', `${(-(s.distance * unitPx) % w).toFixed(1)}px`);
     route.style.setProperty('--p', (s.distance / s.length).toFixed(4));
     setText(shell.count, 'l2.progress', { p: pct() });
-    if (!s.pause && !s.done && now > bounceUntil && flowShown !== s.flowing) {
+    if (!s.pause && !s.done && now > captionUntil && flowShown !== s.flowing) {
       flowShown = s.flowing;
       shell.say(s.flowing ? 'l2.flow' : 'l2.hold', undefined, 60_000);
     }
@@ -102,13 +115,13 @@ export function level2Screen(ctx: AppContext): Screen {
   function finish(): void {
     const s = level.state;
     el.dataset.done = 'true';
-    shell.finish({ level: 'l2', distancePct: pct(), reached: s.reached, breathsOut: s.exhales });
+    shell.finish({ level: 'l2', distancePct: pct(), reached: s.reached, breathsOut: s.exhales, ...(chestOnly ? { chestOnly } : {}) });
     ctx.sound.flow(0);
     ctx.sound.cue(s.reached ? 'arrive' : 'end');
     el.dataset.reached = String(s.reached);
     setText(shell.endTitle, s.reached ? 'l2.endReached' : 'l2.endShort', { p: pct() });
     setText(shell.endLine, 'l2.endBreaths', { x: s.exhales });
-    toL1.hidden = !ctx.session()?.canPlayBelly;
+    toL1.hidden = !ctx.session()?.canPlayBelly || !!ctx.session()?.ready.waistMissing;
     shell.end.hidden = false;
     again.focus();
   }
@@ -117,15 +130,17 @@ export function level2Screen(ctx: AppContext): Screen {
     id: 'l2',
     el,
     update(u) {
+      if (!chestOnly && !level.state.done && u.ready.waistMissing) setChestOnly(true);
       shell.update(u);
     },
     enter() {
       level = new FireflyLevel(c, ctx.cfg.engine.resampleHz);
       flowShown = null;
-      bounceUntil = 0;
+      captionUntil = 0;
       delete el.dataset.bounces;
       delete el.dataset.reached;
       shell.start();
+      setChestOnly(!!ctx.session()?.ready.waistMissing);
       return shell.pauseBtn;
     },
     leave() {

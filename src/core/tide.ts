@@ -17,7 +17,9 @@ export interface TideCard {
   reached?: boolean;
   /** Level 2: slow breaths out that carried the current. */
   breathsOut?: number;
-  /** Belly-led breaths of all counted breaths; null when no breath had a lead (calibration did not pass). */
+  /** Level 2 played, all or in part, on the chest wave alone: belly breaths are then not counted and not drawn. */
+  chestOnly?: true;
+  /** Belly-led breaths of all counted breaths; null when no breath had a lead (calibration did not pass) or in a chest-only round. */
   belly: { n: number; total: number } | null;
   /** Breaths per minute from stable SDK readings only; null when fewer than two stable readings arrived. */
   rate: { start: number; end: number; readings: number } | null;
@@ -25,7 +27,7 @@ export interface TideCard {
   chart: { seconds: number; chest: number[]; belly: number[] };
 }
 
-export type TideResult = Pick<TideCard, 'level' | 'plankton' | 'distancePct' | 'reached' | 'breathsOut'> & {
+export type TideResult = Pick<TideCard, 'level' | 'plankton' | 'distancePct' | 'reached' | 'breathsOut' | 'chestOnly'> & {
   /** The level's own n/N when it keeps one (Level 1); otherwise the tracker's count is used. */
   belly?: { n: number; total: number };
 };
@@ -86,9 +88,9 @@ export class TideTracker {
       schema: 1,
       ...rest,
       endedAt: endedAt.toISOString(),
-      belly: belly ?? ownBelly,
+      belly: rest.chestOnly ? null : (belly ?? ownBelly),
       rate: this.rates.length >= 2 ? { start: round1(this.rates[0]), end: round1(this.rates[this.rates.length - 1]), readings: this.rates.length } : null,
-      chart: { seconds: this.cfg.card.chartSeconds, chest: thin(this.up, this.cfg.card.chartPoints), belly: thin(this.low, this.cfg.card.chartPoints) },
+      chart: { seconds: this.cfg.card.chartSeconds, chest: thin(this.up, this.cfg.card.chartPoints), belly: rest.chestOnly ? [] : thin(this.low, this.cfg.card.chartPoints) },
     };
   }
 }

@@ -1,5 +1,5 @@
 {
-  "$comment": "Scripted keyboard sessions rendered by scripts/make-sim.mjs into fixtures/sim-<name>.jsonl. Synthetic only: no person, no camera. Keys: B belly inhale, C chest inhale, T talk, empty = exhale or rest.",
+  "$comment": "Scripted keyboard sessions rendered by scripts/make-sim.mjs into fixtures/sim-<name>.jsonl. Synthetic only: no person, no camera. Keys: B belly inhale, C chest inhale, T talk, empty = exhale or rest. hidden: waves left out of every packet.",
   "schedules": [
     {
       "name": "belly",
@@ -11,6 +11,13 @@
       "name": "chest",
       "note": "rest, then six chest breaths at 6 breaths per minute",
       "seed": 12,
+      "steps": [{ "keys": "", "s": 2 }, { "repeat": 6, "steps": [{ "keys": "C", "s": 4 }, { "keys": "", "s": 6 }] }]
+    },
+    {
+      "name": "chest-only",
+      "note": "waist out of the picture: no belly samples at all; rest, then six chest breaths at 6 breaths per minute",
+      "seed": 14,
+      "hidden": { "belly": true },
       "steps": [{ "keys": "", "s": 2 }, { "repeat": 6, "steps": [{ "keys": "C", "s": 4 }, { "keys": "", "s": 6 }] }]
     },
     {

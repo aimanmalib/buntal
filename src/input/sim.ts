@@ -9,6 +9,8 @@ export interface SimKeys {
   chest: boolean;
   talk: boolean;
 }
+/** Waves left out of the packets, as when that part of the body is out of the picture. */
+export type SimHidden = Partial<Record<'belly' | 'chest', boolean>>;
 export type SimConfig = GameConfig['sim'];
 
 /** Small seeded PRNG (mulberry32): same seed, same numbers on every platform. */
@@ -27,7 +29,7 @@ const round4 = (x: number) => Math.round(x * 1e4) / 1e4;
 
 export interface SimSource {
   /** Advances simulated time by `ms` (rounded down to whole samples) with these keys held; returns events emitted. */
-  step(ms: number, keys: Partial<SimKeys>): TapeEvent[];
+  step(ms: number, keys: Partial<SimKeys>, hidden?: SimHidden): TapeEvent[];
   /** Simulated milliseconds so far. */
   elapsedMs(): number;
 }
@@ -62,7 +64,7 @@ export function createSimSource(cfg: SimConfig, opts: { seed: number; stableMinC
 
   return {
     elapsedMs: () => n * dtS * 1000,
-    step(ms, keys) {
+    step(ms, keys, hidden = {}) {
       const out: TapeEvent[] = [];
       if (!sentValidation) {
         out.push({ k: 'validation', at: 0, ts: tUs(0), code: 0 });
@@ -86,8 +88,10 @@ export function createSimSource(cfg: SimConfig, opts: { seed: number; stableMinC
           packet = { k: 'metrics', at: 0, ts: t, upper: [], lower: [], rate: [], talking: [] };
           packetStartS = nowS;
         }
-        packet.upper.push({ t, v: round4(upper + jitter + (rng() * 2 - 1) * cfg.noise) });
-        packet.lower.push({ t, v: round4(lower + (rng() * 2 - 1) * cfg.noise) });
+        const vUp = round4(upper + jitter + (rng() * 2 - 1) * cfg.noise);
+        const vLow = round4(lower + (rng() * 2 - 1) * cfg.noise);
+        if (!hidden.chest) packet.upper.push({ t, v: vUp });
+        if (!hidden.belly) packet.lower.push({ t, v: vLow });
         n++;
         if ((nowS + dtS - packetStartS) * 1000 >= cfg.packetMs - 1e-6) {
           packet.ts = t;
@@ -120,6 +124,8 @@ export interface SimSchedule {
   name: string;
   note: string;
   seed: number;
+  /** Waves missing for the whole tape. */
+  hidden?: SimHidden;
   steps: ScheduleStep[];
 }
 
@@ -139,7 +145,7 @@ export function scheduleToTape(cfg: SimConfig, schedule: SimSchedule, stableMinC
   const src = createSimSource(cfg, { seed: schedule.seed, stableMinConfidence });
   const header: TapeHeader = { k: 'header', v: TAPE_VERSION, source: 'sim', note: `${schedule.name}: ${schedule.note}` };
   const lines = [encodeLine(header)];
-  for (const st of flatten(schedule.steps)) for (const e of src.step(st.s * 1000, keysFrom(st.keys))) lines.push(encodeLine(e));
+  for (const st of flatten(schedule.steps)) for (const e of src.step(st.s * 1000, keysFrom(st.keys), schedule.hidden)) lines.push(encodeLine(e));
   lines.push(encodeLine({ k: 'end', at: Math.round(src.elapsedMs()), reason: 'complete' }));
   return lines.join('\n') + '\n';
 }

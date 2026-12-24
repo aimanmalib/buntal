@@ -6,7 +6,7 @@ import type { Breath, Frame } from '../breath';
 import { springStep } from '../breath';
 import type { GameConfig } from '../config';
 import { mulberry32 } from '../../input/sim';
-import { median, pauseReason, type PauseReason } from './common';
+import { median, pauseReason, type LostWave, type PauseReason } from './common';
 
 export type Level1Config = GameConfig['level1'];
 
@@ -99,12 +99,12 @@ export class BellyLevel {
     });
   }
 
-  /** One engine frame. `signalCode` is a ValidationStatus code while the picture blocks play, else null. */
-  step(f: Frame, signalCode: number | null = null): Level1Events {
+  /** One engine frame. `signalCode` is a ValidationStatus code while the picture blocks play, else null; `lost` names a missing wave. */
+  step(f: Frame, signalCode: number | null = null, lost: LostWave | null = null): Level1Events {
     const ev: Level1Events = { eaten: [], hiccup: false, done: false };
     const s = this.s;
     if (s.done) return ev;
-    s.pause = pauseReason(this.userPause, f.paused, signalCode);
+    s.pause = pauseReason(this.userPause, f.paused, signalCode, lost);
     if (s.pause) return ev;
     const c = this.cfg;
     s.playS += this.dt;

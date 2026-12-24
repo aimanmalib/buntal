@@ -10,7 +10,7 @@ export function level1Screen(ctx: AppContext): Screen {
   let level = new BellyLevel(c, ctx.cfg.engine.resampleHz);
   const dots = new Map<number, HTMLElement>();
   const shell = playShell(ctx, 'l1', (f) => {
-    const ev = level.step(f, shell.signal.blocking);
+    const ev = level.step(f, shell.signal.blocking, shell.lost());
     if (ev.hiccup) hiccup();
     for (const id of ev.eaten) dots.get(id)?.classList.add('eaten');
     if (ev.eaten.length) {
@@ -24,6 +24,11 @@ export function level1Screen(ctx: AppContext): Screen {
   const toL2 = button('l1-to-l2', 'calib.playFirefly', 'primary');
   const again = button('l1-again', 'play.again', 'secondary');
   shell.endActions.append(toL2, again);
+  // The belly left the picture: Level 1 cannot go on, Firefly Bend can.
+  const chestOnly = button('l1-chest-only', 'ready.playChestOnly', 'secondary');
+  chestOnly.hidden = true;
+  chestOnly.addEventListener('click', () => ctx.go('l2'));
+  shell.captionWrap.append(chestOnly);
   toL2.addEventListener('click', () => ctx.go('l2'));
   again.addEventListener('click', () => ctx.go('l1'));
   shell.pauseBtn.addEventListener('click', togglePause);
@@ -32,6 +37,12 @@ export function level1Screen(ctx: AppContext): Screen {
   function togglePause(): void {
     if (level.state.done) return;
     level.setUserPause(level.state.pause !== 'user');
+  }
+
+  function offerFirefly(on: boolean): void {
+    if (chestOnly.hidden !== on) return;
+    if (!on && document.activeElement === chestOnly) shell.pauseBtn.focus();
+    chestOnly.hidden = !on;
   }
 
   function hiccup(): void {
@@ -56,8 +67,8 @@ export function level1Screen(ctx: AppContext): Screen {
 
   function draw(now: number): void {
     const s = level.state;
-    const stalled = shell.stalled() && !s.done;
-    shell.setPause(s.done ? null : stalled ? 'signal' : s.pause, stalled ? null : shell.signal.blocking);
+    shell.showPause(s.pause, s.done);
+    offerFirefly(el.dataset.pause === 'belly');
     placeFish(fish, stage, c.fishX, stageY(ctx, s.y), s.puff);
     el.dataset.y = s.y.toFixed(2);
     el.dataset.eaten = String(s.eaten);
@@ -111,6 +122,8 @@ export function level1Screen(ctx: AppContext): Screen {
       dots.clear();
       shell.count.textContent = '0';
       delete el.dataset.hiccups;
+      ctx.session()?.setChestOnly(false);
+      offerFirefly(false);
       shell.start();
       return shell.pauseBtn;
     },
