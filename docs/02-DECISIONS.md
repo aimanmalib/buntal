@@ -549,3 +549,14 @@ player whose waist was out of the picture had no way into the game except the si
 - Simulator: `BUNTAL_SIM_FAULT=belly-hidden`, then X and Z hide or show the belly and the chest.
 Still four metrics. This has run in the simulator and on synthetic tapes, not on a real person.
 Rollback: revert this commit; Ready then waits for the belly wave again.
+
+## D35 · A level that never gets a frame also pauses with a reason · 25 Dec 2026
+
+The end-to-end test for D34 failed twice in CI and passed on a slower machine. The cause was in the app, not in the
+test: `FramePlayer` measured silence from the last frame that arrived, so a level that started without a belly wave had
+nothing to measure from. It stood still and named no reason. The fast machine hid the belly before the first packet.
+- The wait (`ui.stalledInputS`, 1.5 s) now counts from the start of the level, or from the last frame if one came.
+  A restarted level also gets its full wait instead of using a time from the round before.
+- `tests/frame-player.test.ts` covers both. The end-to-end test hides the belly before Belly starts, so it no longer
+  depends on machine speed; the loss in the middle of play is still tested after it.
+Rollback: revert this commit.

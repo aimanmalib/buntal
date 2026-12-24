@@ -94,12 +94,13 @@ test('a wave lost mid-round: Belly pauses with a way on, Firefly Bend goes on, n
   await breathe(page, 'c', 4);
   await breathe(page, 'b', 4);
   await expect(page.locator('.calib')).toHaveAttribute('data-result', 'pass', { timeout: 15_000 });
+  // The belly leaves before Belly starts, so the level never gets a first frame. It must still name the reason. The
+  // same loss in the middle of play is checked further down.
+  await page.keyboard.press('x');
+  await page.waitForTimeout(500);
   await page.keyboard.press('Enter');
   const l1 = page.locator('.play.l1');
   await expect(l1).toBeVisible();
-  await expect(page.locator('#l1-chest-only')).toBeHidden();
-
-  await page.keyboard.press('x'); // and leaves it again
   await expect(l1).toHaveAttribute('data-pause', 'belly', { timeout: 15_000 });
   await expect(page.locator('#l1-caption')).toHaveText(/your belly is out of the picture/);
   await page.setViewportSize({ width: 1024, height: 640 });

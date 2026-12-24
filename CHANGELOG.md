@@ -7,6 +7,7 @@ All notable changes to Buntal. Dates are UTC.
 - Firefly Bend can be played on the chest wave alone. When the camera cannot see the belly, Ready says why Belly mode is
   off and offers Firefly Bend; the tide card says belly breaths were not counted.
 - A wave lost mid-round is a pause with its name. The round clock stops until the wave is back.
+- A level that starts while its wave is already missing says so too. Before, it stood still without a reason.
 - Simulator: `BUNTAL_SIM_FAULT=belly-hidden` starts without a belly wave.
 
 ## 1.0.1 · 2026-12-21

@@ -34,6 +34,7 @@ export class FramePlayer {
 
   start(): void {
     this.stop();
+    this.lastArrival = performance.now(); // the wait counts from here, so a level that never gets a frame also says why
     const loop = (now: number) => {
       this.tick(now);
       this.raf = requestAnimationFrame(loop);
