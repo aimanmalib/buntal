@@ -86,7 +86,8 @@ Rounds are 3 minutes (Level 1) and 2 minutes (Level 2). For a shorter look, set 
 
 **Windows (x64):** download `buntal-win-x64-1.1.0.zip` from the
 [v1.1.0 release](https://github.com/aimanmalib/buntal/releases/tag/v1.1.0), unzip it and run `Buntal.exe`. The build is not
-signed, so SmartScreen asks once: More info, then Run anyway.
+signed, so SmartScreen asks once: More info, then Run anyway. SHA-256 of the zip:
+`88f6a7c9c9a9f8b240011af54d9f06ce8581b5b2e75b1c9d4089b92718ccd0df`
 
 **From source (Windows, macOS, Linux):** Node 20 or newer, then:
 
@@ -161,10 +162,10 @@ Tests:
   calibration does not separate the two, the game says so and sends you to Level 2.
 - **The full delay on a laptop is not measured yet.** The build server has no GPU and ran the SDK at 0.47 × real time,
   so it only measured the game's own share of the delay.
-- **The live camera on Windows is not proven yet.** The Windows zip boots and the simulator plays; the first live
-  session on my laptop is next. A script has run the live path on Linux with a recorded clip as the camera. Chest and
-  belly waves arrived, but the server gave the SDK only about 9 readings a second, so it stopped with error 14 before
-  calibration. No round has been played live yet.
+- **The live camera on Windows is not proven yet.** The app inside the Windows zip has booted and run the simulator on
+  Linux only; the first session on my Windows laptop is next. A script has run the live path on Linux with a recorded
+  clip as the camera. Chest and belly waves arrived, but the server gave the SDK only about 9 readings a second, so it
+  stopped with error 14 before calibration. No round has been played live yet.
 - **Belly mode needs your waist in the picture.** If the camera sees only your chest, Belly is off and Firefly Bend plays
   on the chest wave alone. Belly breaths are then not counted. So far this has run in the simulator only.
 - macOS is untested. The Windows build is unsigned.
