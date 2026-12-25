@@ -11,13 +11,13 @@ Win + Shift + S dan muat naik gambar itu.)
 
 Tujuan: 2–3 rakaman Buntal dimainkan dengan kamera sebenar. Rakaman terbaik menjadi video pertandingan.
 Kit ini lengkap sendiri: cubaan pertama yang berasingan (kit K2) tidak perlu dibuat lagi.
-Anda perlukan: laptop Windows (Dell), zip `presage-r2-buntal-win-v1.0.1.zip` dari FILE DROP,
+Anda perlukan: laptop Windows (Dell), zip `presage-r2-buntal-win-v1.1.zip` dari FILE DROP,
 kunci API Presage, bilik yang terang dan senyap.
-Sasaran: **Rabu 23 Dis, 22:00**. Rakaman masih diterima hingga **Ahad 27 Dis, 08:00**.
+Sasaran: **Sabtu 26 Dis, 22:00**. Rakaman masih diterima hingga **Isnin 28 Dis, 07:00**.
 
 ## 1. Sebelum mula (sekali)
 
-1. Muat turun `presage-r2-buntal-win-v1.0.1.zip`. Klik kanan, **Extract All…**, kemudian **Extract**. Dalam folder baharu, buka
+1. Muat turun `presage-r2-buntal-win-v1.1.zip`. Klik kanan, **Extract All…**, kemudian **Extract**. Dalam folder baharu, buka
    **Buntal.exe** (jika keluar «Windows protected your PC»: **More info** → **Run anyway**). Versi lama boleh dipadam.
 2. Cas laptop. Tutup Zoom, Teams, Camera dan tab pelayar yang berat.
 3. Duduk ±1 meter dari skrin. Condongkan skrin sehingga **muka hingga pinggang** kelihatan.
@@ -57,7 +57,7 @@ Perakam hanya merakam tetingkap Buntal, tanpa suara. Narasi ditambah kemudian.
 5. Firefly Bend: tarik nafas bila perlu, kemudian hembus **panjang dan perlahan**. Arus sungai membawa ikan ke pokok
    kelip-kelip. Main hingga panel tamat.
 6. Kad Tide card: biar 3 saat. Tekan **Done**.
-7. Rakaman berhenti sendiri bila sesi tamat. Mesej menyebut nama fail, contohnya `buntal-demo-20261223-2130.webm`.
+7. Rakaman berhenti sendiri bila sesi tamat. Mesej menyebut nama fail, contohnya `buntal-demo-20261226-2130.webm`.
 
 Ulang langkah 3 untuk ambilan kedua dan ketiga. Silap di tengah jalan? Tekan **Esc** dan mula ambilan baharu:
 setiap ambilan menjadi fail sendiri.
@@ -81,4 +81,7 @@ Rakaman asal menunjukkan muka anda dalam kotak kamera kecil. Dalam video awam, k
 - Tiada tanda REC: semak suis **Demo recorder** = On sebelum menekan **Turn on camera**.
 - Mesej «The recording could not be saved»: pastikan folder **Videos** ada ruang, cuba sekali lagi.
 - «Paused: …» lama atau gelombang perut kosong: undur sedikit atau condongkan skrin lagi, tambah cahaya.
+- Skrin Ready menawarkan **Play Firefly Bend with my chest wave**: kamera tidak nampak perut. Undur atau condongkan skrin
+  dahulu. Jika masih begitu, tekan sahaja: ambilan itu pun berguna.
+- Butang **Open the camera anyway** muncul: tekan sahaja.
 - Apa-apa lain: tangkap skrin (Win + Shift + S) dan muat naik ke FILE DROP.

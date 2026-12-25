@@ -10,7 +10,7 @@ Anda perlukan: laptop Windows 10/11 64-bit, kamera laptop, kunci API Presage and
 
 ## 1. Buka zip
 
-1. Muat turun `presage-r2-buntal-win-v1.0.1.zip` dari FILE DROP.
+1. Muat turun `presage-r2-buntal-win-v1.1.zip` dari FILE DROP.
 2. Klik kanan fail itu, pilih **Extract All…**, kemudian **Extract**. Jangan jalankan dari dalam zip.
 3. Dalam folder baharu, klik dua kali **Buntal.exe**.
 4. Jika keluar «Windows protected your PC»: klik **More info**, kemudian **Run anyway**.
@@ -35,7 +35,7 @@ Anda perlukan: laptop Windows 10/11 64-bit, kamera laptop, kunci API Presage and
 ## 4. Hantar log
 
 1. Tekan **Esc** untuk kembali ke skrin pertama.
-2. Tekan **Export log**. Mesej hijau menyebut nama fail, contohnya `buntal-log-20261219-2130.zip`, dalam folder **Downloads**.
+2. Buka **Settings › Your data**, tekan **Export log**. Mesej hijau menyebut nama fail, contohnya `buntal-log-20261219-2130.zip`, dalam folder **Downloads**.
 3. Muat naik fail `buntal-log-….zip` itu ke FILE DROP.
 
 Log hanya mengandungi kiraan dan surih pernafasan. Tiada video, tiada imej, tiada kunci.

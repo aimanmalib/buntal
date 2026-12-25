@@ -2,7 +2,7 @@
 
 All notable changes to Buntal. Dates are UTC.
 
-## Unreleased
+## 1.1.0 · 2026-12-25
 
 - Firefly Bend can be played on the chest wave alone. When the camera cannot see the belly, Ready says why Belly mode is
   off and offers Firefly Bend; the tide card says belly breaths were not counted.
@@ -18,6 +18,7 @@ All notable changes to Buntal. Dates are UTC.
 - Firefly Bend counts one slow breath out per breath. Before, the end of a breath out could stop and start the current, and
   the end panel and tide card counted each restart (9 to 16 for 6 breaths in the simulator).
 - `scripts/live-fake-camera.mjs` runs the live path with a recorded clip as the camera.
+- Windows x64 zip 1.1.0, attached to the GitHub release.
 
 ## 1.0.1 · 2026-12-21
 
@@ -27,7 +28,7 @@ All notable changes to Buntal. Dates are UTC.
 
 ## 1.0.0 · 2026-12-18
 
-- Windows x64 zip 1.0.0, attached to the GitHub release.
+- Windows x64 zip 1.0.0.
 - Consent and data section (`docs/CONSENT.md`) written from measured network and file runs.
 - Consent screen text now says the SDK checks the key and usage, and that the SDK writes small text logs to the temp folder.
 - README with a judge quick test, measured results and limits.

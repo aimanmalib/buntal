@@ -84,8 +84,9 @@ Rounds are 3 minutes (Level 1) and 2 minutes (Level 2). For a shorter look, set 
 
 ## Run it
 
-**Windows (x64):** unzip the Windows build attached to the release and run `Buntal.exe`. The build is not signed, so SmartScreen
-asks once: More info, then Run anyway.
+**Windows (x64):** download `buntal-win-x64-1.1.0.zip` from the
+[v1.1.0 release](https://github.com/aimanmalib/buntal/releases/tag/v1.1.0), unzip it and run `Buntal.exe`. The build is not
+signed, so SmartScreen asks once: More info, then Run anyway.
 
 **From source (Windows, macOS, Linux):** Node 20 or newer, then:
 

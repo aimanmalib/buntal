@@ -704,3 +704,17 @@ The deck was built on 18 December, before the live path, the real clip and the b
 - `tests/deck.test.ts` fails when the PDF is not the one built from the text, or when a figure differs from
   `docs/MEASUREMENTS.md`.
 Rollback: revert this commit; the 11 slide deck comes back.
+
+## D44 · Version 1.1.0 is the build the judges get · 25 Dec 2026
+
+- 1.1.0 holds everything since 1.0.1: Firefly Bend on the chest wave alone (D34), named pauses, the two Ready faults (D38),
+  the browser simulation (D40) and one count per breath out (D42).
+- The tag `v1.1.0` is made from a commit that passed `npm ci && npm test` in a fresh clone. The Windows zip is built from
+  the tag. After the tag only `docs/`, `README.md`, `deck/` and `video/` change, so the app in the repo and in the zip stay the same.
+- The checksum can only be known after the build, so it lands in the README and `docs/MEASUREMENTS.md` one commit after the tag.
+- The GitHub release `v1.1.0` is not a draft; it becomes visible with the repository. The 1.0.0 draft release is deleted.
+  It was never public, and its zip lacks the Ready fix. The tags `v1.0.0` and `v1.0.1` stay.
+- The setup notes name the new zip and its dates, and say what to press when Ready offers the two new buttons.
+- `tests/release.test.ts` fails when package, lock file, changelog, README zip name or checksum disagree.
+Replaces: the 1.0.0 draft release in D21.
+Rollback: delete the release and the tag, set the version back to 1.0.1.
