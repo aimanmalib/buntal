@@ -19,3 +19,18 @@ export function markSvg(root) {
     .replace(/var\((--[\w-]+)\)/g, (_, name) => colour(root, name));
   return svg + '\n';
 }
+
+/** The same mark centred on a rounded tile, for places that need a square logo. `o` = config/readme-shots.json `logo`. */
+export function logoSvg(root, o) {
+  const mark = markSvg(root);
+  const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(mark).map(Number);
+  const k = o.markWidth / w;
+  const inner = mark.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${o.size}" height="${o.size}" viewBox="0 0 ${o.size} ${o.size}">
+  <rect width="${o.size}" height="${o.size}" rx="${o.radius}" fill="${colour(root, o.ground)}"/>
+  <g transform="translate(${(o.size - o.markWidth) / 2} ${(o.size - h * k) / 2}) scale(${k})">
+  ${inner}
+  </g>
+</svg>
+`;
+}

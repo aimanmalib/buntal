@@ -39,6 +39,9 @@ export class FireflyLevel {
   private s: Level2State;
   private userPause = false;
   private nextGate = 0;
+  /** This out-breath is already in `exhales`: its tail can stop and start the current again. */
+  private counted = false;
+  private lastPhase: Frame['phase'] = 'unknown';
 
   constructor(
     private readonly cfg: Level2Config,
@@ -76,7 +79,12 @@ export class FireflyLevel {
     const c = this.cfg;
     s.playS += this.dt;
     const flowing = f.exhaling && f.current > 0;
-    if (flowing && !s.flowing) s.exhales++;
+    if (f.phase === 'inhale' && this.lastPhase !== 'inhale') this.counted = false;
+    this.lastPhase = f.phase;
+    if (flowing && !this.counted) {
+      s.exhales++;
+      this.counted = true;
+    }
     s.flowing = flowing;
     s.current = flowing ? f.current : 0;
     let next = s.distance + s.current * c.speedAtMax * this.dt;

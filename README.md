@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/license-MIT-12261F" alt="License MIT"> <img src="https://img.shields.io/badge/SmartSpectra%20SDK-3.5.0-E8A23A" alt="SmartSpectra SDK 3.5.0"> <img src="https://img.shields.io/badge/Electron-45-12261F" alt="Electron 45"></p>
 
 <p align="center"><b>A pufferfish that only puffs up when you breathe with your belly</b> · <i>Ikan buntal yang kembung hanya bila kau bernafas dengan perut</i><br>
-<a href="#judging-quick-start">Try the demo without a camera</a> · <a href="docs/deck.pdf">Deck (PDF, 11 slides)</a> · <a href="#run-it">Run it</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://youtu.be/Y41pw8I2V7o">▶︎ Video, 148 s</a> · <a href="#judging-quick-start">Try the demo without a camera</a> · <a href="docs/deck.pdf">Deck (PDF, 11 slides)</a> · <a href="#run-it">Run it</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a>, solo founder of <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Built for the Join the Presage SmartSpectra SDK Challenge: Round Two! $3,000 in Prizes Across 10 Winners.
@@ -128,6 +128,7 @@ Every number here comes from [the measurements file](docs/MEASUREMENTS.md), whic
 | Hosts contacted during a session (H5) | one: `cont-api.physiology.presagetech.com`, port 443 |
 | Files left on the computer (H6) | SDK text logs of 348 to 540 bytes in temp, an empty SDK cache folder. Buntal writes nothing during a session |
 | Real SDK runs while building (H7) | 9 runs, 8.9 minutes of video. Everything else ran on recorded tapes and the simulator |
+| My own 14.7 s clip through the SDK in file mode (run 5) | 337 chest and 327 belly samples from 441 frames, 0 errors. Too short to calibrate, so it gives no accuracy number |
 | Belly and chest separate on a real person (H1) | pending: needs my guided clip |
 | Live path run by a script, with a recorded clip as the camera (H3) | both waves reach the app; the build server is too slow, so the SDK stops after about 10 s with error 14 and the app says why |
 | Stability on my Windows laptop (H3) | pending: needs my first Windows session log |
@@ -155,8 +156,8 @@ Tests:
 ## Limits
 
 - **H1 is not measured on a real person yet.** The engine passes on synthetic waves. Whether chest and belly separate
-  well enough on a real body through a laptop camera is the open question, and Level 2 is the main mode until it is
-  answered.
+  well enough on a real body through a laptop camera is the open question. Both levels are on the menu, and when your
+  calibration does not separate the two, the game says so and sends you to Level 2.
 - **The full delay on a laptop is not measured yet.** The build server has no GPU and ran the SDK at 0.47 × real time,
   so it only measured the game's own share of the delay.
 - **The live camera on Windows is not proven yet.** The Windows zip boots and the simulator plays; the first live
@@ -180,7 +181,7 @@ src/renderer/  screens (DOM), estuary (canvas), sound (WebAudio)
 src/web/       the browser simulation: the same screens, hold buttons, no camera code
 config/        game.json (every threshold and timing), banned-words.json
 lang/          en.json, ms.json
-scripts/       measurement scripts (H1, H2, H3, H5), Windows build, banned-claims gate
+scripts/       measurement scripts (H1, H2, H3, H5), Windows build, README pictures, banned-claims gate
 docs/          decisions, measurements, consent; docs/play is the built browser simulation
 ```
 

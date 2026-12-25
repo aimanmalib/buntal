@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="113" fill="#12261F"/><text x="50%" y="241" text-anchor="middle" dominant-baseline="central" font-family="Geist, system-ui, sans-serif" font-weight="700" font-size="256" letter-spacing="-10" fill="#F4F1EA">B</text><rect x="174" y="379" width="164" height="18" rx="9" fill="#E8A23A"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="113" fill="#061413"/>
+  <g transform="translate(70 107.19999999999999) scale(9.3)">
+  <path d="M30 16c0 7-6 12-13.5 12S3 23 3 16 9 4 16.5 4 30 9 30 16Z" fill="#e9c27a"/>
+  <path d="M29 16l9-6v12z" fill="#e9c27a"/>
+  <circle cx="11" cy="13" r="2.6" fill="#061413"/>
+  <path d="M8 21c3 2 7 2 10 0" stroke="#061413" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

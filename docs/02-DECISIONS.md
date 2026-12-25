@@ -677,3 +677,17 @@ measured yet" for chest against belly on a real person.
   picture or page that is not in the repo.
 - If a guided clip arrives, only the footage text and the measured rows change.
 Rollback: revert this commit; the earlier draft with open slots comes back.
+
+## D42 · README pictures come from the app as it is, and a breath out counts once · 25 Dec 2026
+
+The top of the README now links the 148 second film. A test keeps the link and the length equal to the post and the film file.
+- `scripts/readme-shots.mjs` takes the five README pictures from the app in simulation and builds the logo. Its breaths are
+  timed on the signal, not the clock, so a busy machine gives the same pictures. Settings: `config/readme-shots.json`.
+- The logo is now the app's own header mark on a tile, not a letter. This replaces the logo line of the README decision of 18 December.
+  Replaces: the "house monogram" note in the P4a record.
+- Taking the pictures showed a fault: Firefly Bend counted a new breath each time the current stopped and started at the
+  end of one breath out. Six simulated breaths came out as 9 to 16. The level now counts again only after the next breath in.
+  Distance, bounces and the current are unchanged.
+  The film was recorded before this, so its Firefly Bend end panel shows the old count for about four seconds.
+- The Limits section said Level 2 was the main mode. Since D36 both levels are on the menu, so the line now says that.
+Rollback: revert this commit; the older pictures, the letter logo and the old count come back.

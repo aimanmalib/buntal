@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// The top of the README is what judges read first: a quick-start section, a deck link and anchors that resolve.
+// The top of the README is what judges read first: a quick-start section, a video and a deck link, and anchors that resolve.
 const root = resolve(__dirname, '..');
 const readme = readFileSync(resolve(root, 'README.md'), 'utf8');
 const lines = readme.split('\n');
@@ -30,6 +30,22 @@ describe('README head for judges', () => {
     const built = JSON.parse(readFileSync(resolve(root, 'deck/JANA.json'), 'utf8')) as { pdf: string; slaid: number };
     expect(m![1]).toBe(built.pdf);
     expect(Number(m![2])).toBe(built.slaid);
+  });
+
+  it('links the demo video in the first 25 lines: the film the post embeds, with its measured length', () => {
+    const m = lines.slice(0, 25).join('\n').match(/<a href="([^"]+)">▶︎ Video, (\d+) s<\/a>/u);
+    expect(m, 'video link with length').not.toBeNull();
+    const post = readFileSync(resolve(root, 'docs/hantar/POST.md'), 'utf8');
+    expect(m![1]).toBe(/\{% embed (https:\/\/youtu\.be\/\S+) %\}/.exec(post)?.[1]);
+    const film = JSON.parse(readFileSync(resolve(root, 'video/JANA.json'), 'utf8')) as { ukur: { tempoh_video: number } };
+    expect(Number(m![2])).toBe(Math.round(film.ukur.tempoh_video));
+  });
+
+  it("shows the app's own mark as the logo", async () => {
+    const { logoSvg } = (await import(resolve(root, 'video/mark.mjs'))) as { logoSvg: (root: string, o: unknown) => string };
+    const { logo } = JSON.parse(readFileSync(resolve(root, 'config/readme-shots.json'), 'utf8')) as { logo: { size: number } };
+    expect(readFileSync(resolve(root, 'brand/logo.svg'), 'utf8')).toBe(logoSvg(root, logo));
+    expect(readme).toContain(`src="brand/logo-${logo.size}.png"`);
   });
 
   it('names one individual entrant, not two names side by side', () => {

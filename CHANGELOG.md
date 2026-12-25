@@ -15,6 +15,8 @@ All notable changes to Buntal. Dates are UTC.
   another app using the camera.
 - The simulation also runs in a browser (`docs/play`, `npm run build:web`), with hold buttons for phones. That page has no
   camera, SDK, key or recorder code in it.
+- Firefly Bend counts one slow breath out per breath. Before, the end of a breath out could stop and start the current, and
+  the end panel and tide card counted each restart (9 to 16 for 6 breaths in the simulator).
 - `scripts/live-fake-camera.mjs` runs the live path with a recorded clip as the camera.
 
 ## 1.0.1 · 2026-12-21

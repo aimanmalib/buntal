@@ -1,0 +1,12 @@
+{
+  "$comment": "How scripts/readme-shots.mjs takes the README pictures: window size, round length, the simulated breath (key held inMs, let go for outMs, in signal time; at most maxBreaths in calibration and to end the river), when in it each picture is taken, and the logo tile (size, corner radius and mark width in pixels; ground is a colour variable of styles.css).",
+  "view": { "width": 1280, "height": 800 },
+  "jpegQuality": 85,
+  "roundSeconds": 28,
+  "breath": { "inMs": 3000, "outMs": 3500 },
+  "maxBreaths": 10,
+  "outShotMs": 800,
+  "settleMs": 1500,
+  "waitMs": 90000,
+  "logo": { "size": 512, "radius": 113, "markWidth": 372, "ground": "--ink" }
+}
