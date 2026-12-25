@@ -691,3 +691,16 @@ The top of the README now links the 148 second film. A test keeps the link and t
   The film was recorded before this, so its Firefly Bend end panel shows the old count for about four seconds.
 - The Limits section said Level 2 was the main mode. Since D36 both levels are on the menu, so the line now says that.
 Rollback: revert this commit; the older pictures, the letter logo and the old count come back.
+
+## D43 · The deck says what is measured today · 25 Dec 2026
+
+The deck was built on 18 December, before the live path, the real clip and the browser simulation. It is built again from
+`deck/kandungan.json`, now 12 slides.
+- "Level 2 is the main mode" is gone: both levels are on the menu (D36). The slide that said both levels play from the live
+  camera now says what has run: the simulator to the end, and the live path by script.
+- A new slide gives the sample counts of my own 15 December clip, and says the clip gives no accuracy number.
+- The run count is 9. The tide card picture is from Level 2, and its caption said Level 1; the captions now name the simulator.
+- The cover links the film the post embeds. The browser simulation gets its link on a slide once its address answers.
+- `tests/deck.test.ts` fails when the PDF is not the one built from the text, or when a figure differs from
+  `docs/MEASUREMENTS.md`.
+Rollback: revert this commit; the 11 slide deck comes back.

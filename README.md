@@ -5,7 +5,7 @@
 <p align="center"><img src="https://img.shields.io/badge/license-MIT-12261F" alt="License MIT"> <img src="https://img.shields.io/badge/SmartSpectra%20SDK-3.5.0-E8A23A" alt="SmartSpectra SDK 3.5.0"> <img src="https://img.shields.io/badge/Electron-45-12261F" alt="Electron 45"></p>
 
 <p align="center"><b>A pufferfish that only puffs up when you breathe with your belly</b> · <i>Ikan buntal yang kembung hanya bila kau bernafas dengan perut</i><br>
-<a href="https://youtu.be/Y41pw8I2V7o">▶︎ Video, 148 s</a> · <a href="#judging-quick-start">Try the demo without a camera</a> · <a href="docs/deck.pdf">Deck (PDF, 11 slides)</a> · <a href="#run-it">Run it</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://youtu.be/Y41pw8I2V7o">▶︎ Video, 148 s</a> · <a href="#judging-quick-start">Try the demo without a camera</a> · <a href="docs/deck.pdf">Deck (PDF, 12 slides)</a> · <a href="#run-it">Run it</a> · <a href="#limits">Limits</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a>, solo founder of <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 Built for the Join the Presage SmartSpectra SDK Challenge: Round Two! $3,000 in Prizes Across 10 Winners.

@@ -1,7 +1,14 @@
 [
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nBUNTAL\n\nA pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.\n\nhttps://aimanmalib.com\n\nAiman Malib, Malaysia. Solo build.",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nBUNTAL\n\nA pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.\n\nVideo, 148 s: https://youtu.be/Y41pw8I2V7o\n\nhttps://aimanmalib.com\n\nAiman Malib, Malaysia. Solo build.",
   "links": [
+   {
+    "href": "https://youtu.be/Y41pw8I2V7o",
+    "x": 355.15625,
+    "y": 821.828125,
+    "w": 438.296875,
+    "h": 33
+   },
    {
     "href": "https://aimanmalib.com/",
     "x": 136,
@@ -16,11 +23,11 @@
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nORIGINALITY AND CREATIVITY\nA BELLY BREATH LIFTS BUNTAL\n\nHe puffs up and rises to the glowing plankton, in a Malaysian mangrove estuary at dusk.\n\nLevel 1: the chest and belly waves are drawn in the bottom right",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nORIGINALITY AND CREATIVITY\nA BELLY BREATH LIFTS BUNTAL\n\nHe puffs up and rises to the glowing plankton, in a Malaysian mangrove estuary at dusk.\n\nLevel 1 in the simulator: chest and belly waves in the bottom right",
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nA CHEST BREATH GIVES A HICCUP\n\nSame game, same breath in. Only which part of you moved is different, and the fish stays down.\n\nLevel 1: a chest-led breath, no lift",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nA CHEST BREATH GIVES A HICCUP\n\nSame game, same breath in. Only which part of you moved is different, and the fish stays down.\n\nLevel 1 in the simulator: a chest-led breath, no lift",
   "links": []
  },
  {
@@ -28,7 +35,11 @@
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nMEASURED, NOT GUESSED\n500 ms\nmedian delay the game adds, belly wave to fish rising\n633 ms\np90 of the same delay, over 11 breaths\n1\nhost the SDK contacted in a session\n4\nreal SDK runs while building, the rest on tapes\n\nSource: the measurements file in the repository",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nMEASURED, NOT GUESSED\n500 ms\nmedian delay the game adds, belly wave to fish rising\n633 ms\np90 of the same delay, over 11 breaths\n1\nhost the SDK contacted in a session\n9\nreal SDK runs while building, the rest on tapes and the simulator\n\nSource: the measurements file in the repository",
+  "links": []
+ },
+ {
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSE OF UNDERLYING TECHNOLOGY\nREAL WAVES, FROM MY OWN CLIP\n337\nchest samples from the SDK, file mode\n327\nbelly samples from the same clip\n441\nframes in the clip, no errors\n14.7 s\nlength, recorded 15 December. Too short to calibrate, so no accuracy number\n\nIn the video from 0:12 to 0:25: the talking signal pauses the game while I speak",
   "links": []
  },
  {
@@ -36,7 +47,7 @@
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTHE TIDE CARD\n\nEach round ends with belly-led breaths n of N and the last minute of both waves. Saving it is your choice.\n\nEnd of a round in Level 1",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTHE TIDE CARD\n\nEach round ends with belly-led breaths n of N and the last minute of both waves. Saving it is your choice.\n\nLevel 2, end of a short round in the simulator",
   "links": []
  },
  {
@@ -48,7 +59,7 @@
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nWHAT'S NEXT\nMeasure on a real person\nRun my guided clip through the analysis script and publish the result.\nFirst live Windows session\nPlay on my own laptop and read the stability log.\nTune from real tapes\nSet the thresholds in config/game.json from real sessions.\nWORKS\nBoth levels play from the live camera, a video file, a recorded tape or the keyboard simulator.\nA Windows build boots and the simulator plays.\nKNOWN LIMITS\nWhether chest and belly separate well on a real body through a laptop camera is not measured yet, so Level 2 is the main mode.\nThe live camera on Windows is not proven yet. macOS is untested.",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nWHAT'S NEXT\nMeasure on a real person\nRun my guided clip through the analysis script and publish the result.\nFirst live Windows session\nPlay on my own laptop and read the stability log.\nTune from real tapes\nSet the thresholds in config/game.json from real sessions.\nWORKS\nBoth levels play to the end in the simulator, on the keyboard or in a browser page.\nThe live path passes both waves from the SDK to the app, run by a script with my clip as the camera.\nKNOWN LIMITS\nWhether chest and belly separate well on a real body is not measured yet. Both levels are on the menu, and calibration sends you to Level 2 when they do not.\nNo round has been played live yet. The live camera on Windows is not proven, and macOS is untested.",
   "links": []
  }
 ]

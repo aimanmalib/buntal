@@ -2,20 +2,21 @@
   "enjin": "pakej-juri",
   "versi": "855a7dd15cd9",
   "rupa": "studio",
-  "masa": "2026-12-18T22:40:36Z",
+  "masa": "2026-12-25T09:19:34Z",
   "pdf": "docs/deck.pdf",
-  "sha256_pdf": "6655c6ba609b8ed62166124cba5d95c64f11b7d158abf9948477abd8fff93f9a",
-  "bait_pdf": 555558,
+  "sha256_pdf": "bd88aac09bcc2d51a26bb1043dc5752ade19b038f66073d39dc20cf06d6c6ced",
+  "bait_pdf": 569274,
   "html": "deck/index.html",
-  "slaid": 11,
+  "slaid": 12,
   "pptx": null,
   "kandungan": {
     "fail": "deck/kandungan.json",
-    "sha256": "45c4289563fc5d28b9f9f73901b4eef93f279c0aeb5b9c9007200c775ce0e1e1"
+    "sha256": "182d1bc75b8b410c17355c47b50eb33459cb641e45edb0a0a08a1f1bbec749fa"
   },
   "sumber": [
     "README.md",
     "docs/MEASUREMENTS.md",
+    "docs/hantar/POST.md",
     "config/game.json"
   ],
   "tema": {

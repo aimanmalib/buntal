@@ -5,6 +5,7 @@
   "sumber": [
     "README.md",
     "docs/MEASUREMENTS.md",
+    "docs/hantar/POST.md",
     "config/game.json"
   ],
   "tema": [
@@ -17,6 +18,7 @@
       "tajuk": "Buntal",
       "lead": "A pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.",
       "kaki": [
+        "Video, 148 s: https://youtu.be/Y41pw8I2V7o",
         "https://aimanmalib.com",
         "Aiman Malib, Malaysia. Solo build."
       ]
@@ -42,7 +44,7 @@
       "kriteria": "Originality and Creativity",
       "lead": "He puffs up and rises to the glowing plankton, in a Malaysian mangrove estuary at dusk.",
       "gambar": "../docs/media/belly.jpg",
-      "kapsyen": "Level 1: the chest and belly waves are drawn in the bottom right"
+      "kapsyen": "Level 1 in the simulator: chest and belly waves in the bottom right"
     },
     {
       "jenis": "gambar",
@@ -50,7 +52,7 @@
       "kriteria": "Use of Underlying Technology",
       "lead": "Same game, same breath in. Only which part of you moved is different, and the fish stays down.",
       "gambar": "../docs/media/hiccup.jpg",
-      "kapsyen": "Level 1: a chest-led breath, no lift"
+      "kapsyen": "Level 1 in the simulator: a chest-led breath, no lift"
     },
     {
       "jenis": "langkah",
@@ -94,12 +96,38 @@
           "label": "host the SDK contacted in a session"
         },
         {
-          "nilai": "4",
-          "label": "real SDK runs while building, the rest on tapes"
+          "nilai": "9",
+          "label": "real SDK runs while building, the rest on tapes and the simulator"
         }
       ],
       "kaki": [
         "Source: the measurements file in the repository"
+      ]
+    },
+    {
+      "jenis": "angka",
+      "tajuk": "Real waves, from my own clip",
+      "kriteria": "Use of Underlying Technology",
+      "angka": [
+        {
+          "nilai": "337",
+          "label": "chest samples from the SDK, file mode"
+        },
+        {
+          "nilai": "327",
+          "label": "belly samples from the same clip"
+        },
+        {
+          "nilai": "441",
+          "label": "frames in the clip, no errors"
+        },
+        {
+          "nilai": "14.7 s",
+          "label": "length, recorded 15 December. Too short to calibrate, so no accuracy number"
+        }
+      ],
+      "kaki": [
+        "In the video from 0:12 to 0:25: the talking signal pauses the game while I speak"
       ]
     },
     {
@@ -120,7 +148,7 @@
       "kriteria": "Usability and User Experience",
       "lead": "Each round ends with belly-led breaths n of N and the last minute of both waves. Saving it is your choice.",
       "gambar": "../docs/media/card.jpg",
-      "kapsyen": "End of a round in Level 1"
+      "kapsyen": "Level 2, end of a short round in the simulator"
     },
     {
       "jenis": "biasa",
@@ -158,12 +186,12 @@
       "jenis": "seterusnya",
       "tajuk": "What's next",
       "jalan": [
-        "Both levels play from the live camera, a video file, a recorded tape or the keyboard simulator.",
-        "A Windows build boots and the simulator plays."
+        "Both levels play to the end in the simulator, on the keyboard or in a browser page.",
+        "The live path passes both waves from the SDK to the app, run by a script with my clip as the camera."
       ],
       "had": [
-        "Whether chest and belly separate well on a real body through a laptop camera is not measured yet, so Level 2 is the main mode.",
-        "The live camera on Windows is not proven yet. macOS is untested."
+        "Whether chest and belly separate well on a real body is not measured yet. Both levels are on the menu, and calibration sends you to Level 2 when they do not.",
+        "No round has been played live yet. The live camera on Windows is not proven, and macOS is untested."
       ],
       "langkah": [
         {
