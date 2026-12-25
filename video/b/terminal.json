@@ -1,0 +1,11 @@
+{
+ "_nota": "The terminal card of the variant-B film. Lines are the real output of these commands on a clean copy of this repo (25 Dec 2026, Node 22), with npm's update notices and deprecation warnings left out. pada = second inside the shot when the line appears. gambar = the simulator picture beside it, labelled as simulation.",
+ "baris": [
+  { "cmd": "npm ci", "pada": 0.4 },
+  { "out": "added 355 packages in 17s", "pada": 1.6 },
+  { "cmd": "npm run sim", "pada": 2.8 },
+  { "out": "> npm run build && cross-env BUNTAL_INPUT=sim electron .", "pada": 3.6 },
+  { "out": "build: dist/ ready", "pada": 4.2 }
+ ],
+ "gambar": { "fail": "docs/media/belly.jpg", "pada": 4.8, "label": "Simulation" }
+}

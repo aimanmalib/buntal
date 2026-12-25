@@ -1,6 +1,6 @@
 {
   "$comment": "One simulated take for the fallback demo film (video/record.mjs). Keys stand in for breaths: b belly, c chest, t talking. Each step is one of: mark (names the second it happens in marks.json), wait (ms), press (a key), focus (a selector), hold (key held for inMs, then released for outMs, times), until (a selector that must appear, up to ms). Change the choreography here, not in the script.",
-  "screen": { "width": 1280, "height": 800, "fps": 30 },
+  "screen": { "width": 1280, "height": 800, "fps": 30, "catchUpMs": 300000 },
   "env": { "BUNTAL_INPUT": "sim", "BUNTAL_ROUND_S": "45" },
   "steps": [
     { "until": "#start:focus", "ms": 30000 },

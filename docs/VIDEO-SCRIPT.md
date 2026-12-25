@@ -12,6 +12,10 @@ The simulator cut is built in `video/`: `video/take.json` drives the app from th
 it, `video/skrip.json` holds its narration (the lines below, adjusted to say it is a simulation) and
 `video/index.tmpl` places the cuts. It carries no app sound, since the take is captured without an audio device.
 
+The cut from my own clip is built in `video/b/` with one command, `video/b.sh`. It replays the clip's SDK tape in the real
+app, with the label "My own recording, processed by the SmartSpectra SDK in file mode, replayed at 1×" for as long as the
+clip or the game is on screen. Its narration is `video/b/skrip.json`; what belongs to one clip stays outside the repo.
+
 Every number spoken comes from `docs/MEASUREMENTS.md`. Placeholders in capitals are filled from it when the video is cut.
 
 | Time | Picture | Narration |

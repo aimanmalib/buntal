@@ -11,7 +11,8 @@ Method: `node scripts/g1-analyse.mjs --video <clip> --out <tape> --offset <s>` r
 (file mode), then replays the tape through the same breath engine the game uses. Breaths that overlap talking are left out.
 The first 3 breaths of the chest segment and of the belly segment calibrate the threshold; every later breath in those
 segments is a test breath. Pass = test accuracy at least 0.80 and belly share difference at least 0.10.
-Segment windows, the 5 s settle time at each switch and the thresholds live in `config/game.json` under `g1`.
+Segment windows, the 5 s settle time at each switch and the thresholds live in `config/game.json` under `g1`. A clip with
+its own order (chest and belly in turn, more than once) brings its windows in a file: `--segments <file.json>`.
 
 | Input | Verdict | Breaths (clean) | Accuracy | Share difference | AUC |
 |---|---|---|---|---|---|

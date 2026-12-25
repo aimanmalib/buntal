@@ -1,33 +1,17 @@
 {
- "_nota": "Narration for the variant-B film. sari = caption on screen. Numbers only from docs/MEASUREMENTS.md.",
+ "_nota": "Narration for the variant-B film. sari = caption on screen, baca = text read aloud when it differs. bila = the line is used only when that holds (see papan.json). {{h1.chest.0}} of {{h1.chest.1}} = right of total test breaths, from the clip file. Other numbers only from docs/MEASUREMENTS.md.",
  "baris": [
-  {
-   "id": "hook",
-   "sari": "Everyone says breathe into your belly. Nothing checks."
-  },
-  {
-   "id": "two",
-   "sari": "Buntal reads two waves from the SmartSpectra SDK: the chest and the belly."
-  },
-  {
-   "id": "calib",
-   "sari": "Calibration takes three chest breaths and three belly breaths, then scores how much of each breath came from the belly."
-  },
-  {
-   "id": "level",
-   "sari": "In the game, a belly breath lifts the fish. A chest breath makes him hiccup."
-  },
-  {
-   "id": "talk",
-   "sari": "If you talk, the game waits, so speech never counts as a breath."
-  },
-  {
-   "id": "data",
-   "sari": "Four metrics. One host. No video kept. Telemetry is off in code."
-  },
-  {
-   "id": "close",
-   "sari": "Buntal is a game. It does not diagnose, treat or give health advice."
-  }
+  { "id": "hook", "sari": "Everyone says breathe into your belly. Nothing checks." },
+  { "id": "two", "sari": "Buntal reads two waves from the SmartSpectra SDK: the chest and the belly." },
+  { "id": "calib", "sari": "Calibration takes three chest breaths and three belly breaths, then scores how much of each breath came from the belly." },
+  { "id": "h1", "bila": { "h1": true }, "sari": "On this recording, after calibration, it named {{h1.chest.0}} of {{h1.chest.1}} chest breaths and {{h1.belly.0}} of {{h1.belly.1}} belly breaths correctly." },
+  { "id": "level", "bila": { "skrin": ["level", "l1"] }, "sari": "In the game, a belly breath lifts the fish. A chest breath makes him hiccup." },
+  { "id": "river", "bila": { "skrin": ["level", "l2"] }, "sari": "This is Firefly Bend. The river moves while I breathe out." },
+  { "id": "talk", "sari": "If you talk, the game waits, so speech never counts as a breath." },
+  { "id": "river2", "sari": "Level 2 only needs to know when you breathe out. Then the river moves." },
+  { "id": "data", "sari": "Four metrics. One host. No video kept. Telemetry is off in code." },
+  { "id": "code", "sari": "These are the four metrics it asks for." },
+  { "id": "try", "sari": "To try it without a camera, run npm ci, then npm run sim.", "baca": "To try it without a camera, run N P M C I, then N P M run sim." },
+  { "id": "close", "sari": "Buntal is a game. It does not diagnose, treat or give health advice." }
  ]
 }

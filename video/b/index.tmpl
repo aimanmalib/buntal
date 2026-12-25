@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- SOURCE of the variant-B demo film; video/b/bina.mjs fills the shots and waves, pakej video bina makes index.html.
      Left: my own clip, chin to waist, through the SmartSpectra SDK in file mode. Right: the real app replaying that
-     tape at 1x. Below: the two traces the game reads, drawn from the same tape. The provenance label never leaves. -->
+     tape at 1x. Below: the two traces the game reads, drawn from the same tape. The provenance label stays for every
+     second of clip and game; the code and terminal cards and the close card cover it. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -28,6 +29,17 @@
       .waves .names .u { top: 6px; color: var(--dakwat); }
       .waves .names .l { top: 100px; color: var(--aksen); }
       .waves .now { position: absolute; right: 0; top: 0; width: 2px; height: 188px; background: var(--garis); }
+      /* Drawn cards cover the clip layout and its provenance label: nothing of me is on screen while they show. */
+      .card { z-index: 42; background: var(--latar); display: flex; flex-direction: column; justify-content: center; padding: 0 120px 100px; }
+      .card .file { font: 600 28px/1 var(--fon-teks); color: var(--dakwat); margin: 44px 0 18px; }
+      .card pre, .term { font: 500 30px/1.6 var(--fon-mono, ui-monospace), monospace; color: var(--dakwat); border: 2px solid var(--garis); border-radius: 14px; padding: 26px 34px; white-space: pre-wrap; }
+      .card b { color: var(--aksen); font-weight: 700; }
+      .c-terminal { flex-direction: row; align-items: center; gap: 48px; padding: 0 68px 100px; }
+      .term { width: 900px; height: 520px; font-size: 27px; line-height: 1.7; }
+      .term i { font-style: normal; opacity: 0.6; }
+      .c-terminal figure { position: relative; flex: 1; }
+      .c-terminal figure img { display: block; width: 100%; border-radius: 14px; box-shadow: 0 0 0 2px var(--garis); }
+      .c-terminal figcaption { margin-top: 18px; text-align: center; font: 600 28px/1 var(--fon-teks); color: var(--aksen); }
       #label { position: absolute; left: 50%; top: 918px; transform: translateX(-50%); white-space: nowrap; font: 600 24px/1 var(--fon-teks); border: 2px solid var(--aksen); border-radius: 999px; padding: 10px 22px; background: var(--latar); z-index: 40; }
       #close { position: absolute; inset: 0; background: var(--latar); opacity: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 60px; }
       #close img { width: 250px; height: 200px; }
@@ -59,7 +71,10 @@
       shots.forEach((s, i) => {
         if (i) tl.fromTo("#" + s.id, { opacity: 0 }, { opacity: 1, duration: fade, ease: "none" }, s.start);
         else tl.set("#" + s.id, { opacity: 1 }, 0);
-        if (i) tl.set("#" + shots[i - 1].id, { opacity: 0 }, s.start + fade);
+        // A card lies above the clip layout, so it fades out itself when a film shot follows it.
+        if (i && shots[i - 1].kad && !s.kad) tl.fromTo("#" + shots[i - 1].id, { opacity: 1 }, { opacity: 0, duration: fade, ease: "none", immediateRender: false }, s.start);
+        else if (i) tl.set("#" + shots[i - 1].id, { opacity: 0 }, s.start + fade);
+        document.querySelectorAll("#" + s.id + " .tl").forEach((l) => tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, s.start + +l.dataset.pada));
         if (s.wave) tl.fromTo("#" + s.id + " .waves svg", { x: s.wave.x0 }, { x: s.wave.x1, duration: s.dur, ease: "none" }, s.start);
       });
       tl.fromTo("#close", { opacity: 0 }, { opacity: 1, duration: fade, ease: "none" }, /*TUTUP*/);

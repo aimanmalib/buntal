@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyseG1, auc, stats } from '../src/core/g1';
+import { analyseG1, auc, parseLayout, stats } from '../src/core/g1';
 import { config } from '../src/core/config';
 import type { MetricsEvent, RateSample } from '../src/core/tape';
 import { waves, type WaveSpec } from './helpers/waves';
@@ -73,6 +73,49 @@ describe('G1 analysis', () => {
     expect(h4.pacer).toBe(config.g1.pacerBreathsPerMin);
     expect(h4.meanAbsError).toBeCloseTo(0.75);
     expect(h4.medianAbsError).toBeCloseTo(0.75);
+  });
+});
+
+describe('G1 on the guided order: 20 s quiet, 8 chest, 10 belly, 8 chest, 10 belly', () => {
+  const run = (kind: { up: number; low: number }, n: number) => ({ forS: n * 5, periodS: 5, up: kind.up, low: kind.low });
+  const quiet = { forS: 20, periodS: 5, up: 8, low: 8 };
+  const order = [quiet, run(chest, 8), run(belly, 10), run(chest, 8), run(belly, 10)];
+  const file = {
+    segments: [
+      { kind: 'quiet', fromS: 0, toS: 20 },
+      { kind: 'chest', fromS: 20, toS: 60 },
+      { kind: 'belly', fromS: 60, toS: 110 },
+      { kind: 'chest', fromS: 110, toS: 150 },
+      { kind: 'belly', fromS: 150, toS: 200 },
+    ],
+  };
+  const guided = tape({ durationS: 200, segments: order });
+  const g1 = (layout: unknown) => analyseG1(guided, 0, undefined, undefined, parseLayout(layout));
+
+  it('scores breaths from both runs of each kind, and says how many of each were right', () => {
+    const r = g1(file);
+    expect(r.verdict).toBe('pass');
+    // Each run is 8 or 10 breaths with the first one lost to settleS: more than one run can hold, less 3 to calibrate.
+    expect(r.breaths.chestSegment).toBeGreaterThan(8);
+    expect(r.breaths.bellySegment).toBeGreaterThan(10);
+    expect(r.score.chest).toMatchObject({ right: r.test.chest.n, total: r.test.chest.n });
+    expect(r.score.belly).toMatchObject({ right: r.test.belly.n, total: r.test.belly.n });
+    expect(r.score.belly.medianShare! - r.score.chest.medianShare!).toBeGreaterThan(config.g1.passShareDifference);
+  });
+
+  it('fails when the file names the runs the wrong way round, and has no H4 without a paced run', () => {
+    const swapped = { segments: file.segments.map((s) => ({ ...s, kind: s.kind === 'chest' ? 'belly' : s.kind === 'belly' ? 'chest' : s.kind })) };
+    expect(g1(swapped).verdict).toBe('fail');
+    const rate = [{ t: 190e6, v: 6, c: 80, stable: true }];
+    expect(analyseG1(tape({ durationS: 200, segments: order }, rate), 0, undefined, undefined, parseLayout(file)).h4).toMatchObject({ n: 0, meanAbsError: null });
+  });
+
+  it('refuses a segments file that overlaps, names an unknown kind or misses a kind', () => {
+    const seg = (kind: string, fromS: number, toS: number) => ({ kind, fromS, toS });
+    expect(() => parseLayout({ segments: [seg('chest', 0, 30), seg('belly', 20, 60)] })).toThrow(/order/);
+    expect(() => parseLayout({ segments: [seg('chest', 0, 30), seg('tummy', 30, 60)] })).toThrow(/tummy/);
+    expect(() => parseLayout({ segments: [seg('chest', 0, 30)] })).toThrow(/belly/);
+    expect(() => parseLayout({})).toThrow(/list/);
   });
 });
 

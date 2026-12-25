@@ -1,105 +1,43 @@
 {
- "_nota": "Variant-B demo film (my own clip through the SmartSpectra SDK in file mode, replayed at 1x). klip = which seconds of the clip go in and the chin-to-waist crop (source pixels; the face never shows), chosen per clip by looking at frames. pita.lead_ms = when the clip's first second plays after the session starts. One command runs it all: video/b.sh (see its header).",
- "klip": {
-  "dari": 0,
-  "hingga": 150,
-  "potong": {
-   "x": 130,
-   "y": 520,
-   "w": 600,
-   "h": 420
-  },
-  "saiz": [
-   800,
-   600
-  ]
- },
- "pita": {
-  "lead_ms": 1500
- },
+ "_nota": "Defaults of the variant-B demo film (my own clip through the SmartSpectra SDK in file mode, replayed at 1x). What belongs to one clip goes in a JSON file outside this repo, given to video/b.sh; it holds only the keys it changes, and lists are replaced whole (video/b/papan.mjs). klip.dari/hingga = which seconds of the clip go in; klip.potong = the chin-to-waist box {x, y, w, h} in the clip's own pixels as shown, landscape or upright, chosen by looking at frames (the face never shows, so there is no default). For the guided order (20 s quiet, 8 chest, 10 belly, 8 chest, 10 belly) `node video/b/mula.mjs <tape>` lists what calibration would say for every start second: take a second from the middle of the PASS run, so calibration gets the last three chest breaths and the first three belly breaths. h1 = {\"chest\": [right, total], \"belly\": [right, total]} from scripts/g1-analyse.mjs --json; null leaves the sentence out. take.env and take.steps change video/b/take.json.",
+ "klip": { "dari": 0, "hingga": 170, "potong": null, "saiz": [800, 600] },
+ "h1": null,
+ "take": { "env": {}, "steps": null },
+ "pita": { "lead_ms": 1500 },
+ "gif": { "syot": "s-level", "lepas": 2, "tempoh": 6, "lebar": 640, "fps": 12, "warna": 96 },
  "filem": {
-  "_nota": "Shots name a take mark and a second after it (marks.json from video/record.mjs). Edges are moved off real screen changes (video/potong.mjs) by potong_jarak. Voices start at a second inside a named shot, or after the close card opens.",
+  "_nota": "Shots name a take mark and a second after it (marks.json from video/record.mjs), or a drawn card (kad, video/b/cards.mjs). Edges keep potong_jarak off real screen changes (video/potong.mjs), and one within potong_dekat of an edge is left out of the shot. maks = longest length (simpan hujung keeps the end). bila = only when the take has that mark, that screen at a mark, or H1 numbers. pilihan = left out when the clip is too short. tanda_lewat = a take whose picture follows a new screen this late (s) is refused; null accepts it. A voice line starts at a second inside the first of its shots that is in the film, later if the line before it is still talking (jeda_suara apart).",
   "pudar": 0.35,
   "potong_jarak": 0.1,
+  "potong_dekat": 0.8,
+  "tanda_lewat": { "near": 1.1, "far": 8 },
   "tutup_s": 10,
+  "maks_s": 180,
   "saat_gelombang": 8,
+  "jeda_suara": 0.4,
   "syot": [
-   {
-    "id": "s-hook",
-    "dari": [
-     "level",
-     8
-    ],
-    "tempoh": 8
-   },
-   {
-    "id": "s-calib",
-    "dari": [
-     "calib",
-     0.3
-    ],
-    "hingga": [
-     "calib-result",
-     4.5
-    ]
-   },
-   {
-    "id": "s-level",
-    "dari": [
-     "level",
-     0.3
-    ],
-    "hingga": [
-     "level-end",
-     4
-    ]
-   },
-   {
-    "id": "s-settings",
-    "dari": [
-     "settings",
-     0.5
-    ],
-    "tempoh": 6,
-    "penuh": true
-   }
+   { "id": "s-hook", "dari": ["level", 8], "tempoh": 8 },
+   { "id": "s-calib", "dari": ["calib", 0.3], "hingga": ["calib-result", 4.5], "maks": 50, "simpan": "hujung", "bila": { "tanda": "calib-result" } },
+   { "id": "s-level", "dari": ["level", 0.3], "hingga": ["level-end", 4], "maks": 45 },
+   { "id": "s-level2", "dari": ["level2", 0.3], "tempoh": 20, "pilihan": true, "bila": { "tanda": "level2" } },
+   { "id": "s-consent", "dari": ["consent", 0.5], "tempoh": 5, "penuh": true },
+   { "id": "s-settings", "dari": ["settings", 0.5], "tempoh": 5, "penuh": true },
+   { "id": "s-kod", "kad": "kod", "tempoh": 5 },
+   { "id": "s-terminal", "kad": "terminal", "tempoh": 9 }
   ],
   "suara": [
-   {
-    "id": "hook",
-    "syot": "s-hook",
-    "lepas": 0.4
-   },
-   {
-    "id": "two",
-    "syot": "s-calib",
-    "lepas": 0.8
-   },
-   {
-    "id": "calib",
-    "syot": "s-calib",
-    "lepas": 8
-   },
-   {
-    "id": "level",
-    "syot": "s-level",
-    "lepas": 1
-   },
-   {
-    "id": "talk",
-    "syot": "s-level",
-    "lepas": 20
-   },
-   {
-    "id": "data",
-    "syot": "s-settings",
-    "lepas": 0.4
-   },
-   {
-    "id": "close",
-    "syot": "tutup",
-    "lepas": 0.6
-   }
+   { "id": "hook", "syot": ["s-hook"], "lepas": 0.4 },
+   { "id": "two", "syot": ["s-calib", "s-level"], "lepas": 0.8 },
+   { "id": "calib", "syot": ["s-calib"], "lepas": 8 },
+   { "id": "h1", "syot": ["s-calib", "s-level"], "lepas": 22 },
+   { "id": "level", "syot": ["s-level"], "lepas": 1 },
+   { "id": "river", "syot": ["s-level"], "lepas": 1 },
+   { "id": "talk", "syot": ["s-level"], "lepas": 20, "pilihan": true },
+   { "id": "river2", "syot": ["s-level2"], "lepas": 1 },
+   { "id": "data", "syot": ["s-consent"], "lepas": 0.4 },
+   { "id": "code", "syot": ["s-kod"], "lepas": 0.3 },
+   { "id": "try", "syot": ["s-terminal"], "lepas": 0.4 },
+   { "id": "close", "syot": ["tutup"], "lepas": 0.6 }
   ]
  },
  "teks": {
@@ -110,8 +48,5 @@
   "built": "Built on the Presage SmartSpectra SDK",
   "event": "Join the Presage SmartSpectra SDK Challenge: Round Two"
  },
- "sari": {
-  "maks_perkataan": 8,
-  "tanpa": []
- }
+ "sari": { "maks_perkataan": 8, "tanpa": [] }
 }

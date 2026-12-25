@@ -1,6 +1,6 @@
 {
-  "$comment": "Variant-B take for the demo film: the real app in tape mode replays the SDK tape of my own clip (BUNTAL_TAPE, made by video/b/pita.mjs on the clip's clock). Nobody presses breath keys: the tape drives calibration and the levels. Same step kinds as video/take.json; an until with soft: true lets the take go on when the screen never comes. The session clock starts when Ready opens (marks.json sesi).",
-  "screen": { "width": 1280, "height": 800, "fps": 30 },
+  "$comment": "Variant-B take for the demo film: the real app in tape mode replays the SDK tape of my own clip (BUNTAL_TAPE, made by video/b/pita.mjs on the clip's clock). Nobody presses breath keys: the tape drives calibration and the levels. Same step kinds as video/take.json; an until or first with soft: true lets the take go on when the screen never comes. first runs the steps of whichever screen shows up first: calibration when both waves flow, Firefly Bend on the chest wave alone when the waist is out of the picture. The session clock starts when Ready opens (marks.json sesi).",
+  "screen": { "width": 1280, "height": 800, "fps": 30, "catchUpMs": 300000 },
   "env": { "BUNTAL_INPUT": "tape", "BUNTAL_ROUND_S": "60" },
   "steps": [
     { "until": "#start:focus", "ms": 30000 },
@@ -9,26 +9,44 @@
     { "wait": 2500 },
     { "press": "Enter" },
     { "mark": "consent" },
-    { "wait": 3000 },
+    { "wait": 5500 },
     { "focus": "#consent-go" },
     { "wait": 800 },
     { "press": "Enter" },
     { "mark": "ready" },
-    { "until": "#ready-go:not([disabled])", "ms": 60000 },
-    { "wait": 1200 },
-    { "press": "Enter" },
-    { "until": "#app[data-screen=calib]", "ms": 10000 },
-    { "mark": "calib" },
-    { "until": ".calib[data-result]", "ms": 120000 },
-    { "mark": "calib-result" },
-    { "wait": 5000 },
-    { "focus": "#calib-next" },
-    { "press": "Enter" },
+    { "first": [
+      { "see": "#ready-go:not([disabled]):visible", "steps": [
+        { "wait": 1200 },
+        { "press": "Enter" },
+        { "until": "#app[data-screen=calib]", "ms": 10000 },
+        { "mark": "calib" },
+        { "until": ".calib[data-result]", "ms": 120000 },
+        { "mark": "calib-result" },
+        { "wait": 5000 },
+        { "focus": "#calib-next" },
+        { "press": "Enter" }
+      ] },
+      { "see": "#ready-chest-only:visible", "steps": [
+        { "wait": 1200 },
+        { "focus": "#ready-chest-only" },
+        { "press": "Enter" }
+      ] }
+    ], "ms": 60000 },
     { "until": "#app[data-screen=l1], #app[data-screen=l2]", "ms": 10000 },
     { "mark": "level" },
-    { "until": "#l1-end:visible, #l2-end:visible", "ms": 110000, "soft": true },
+    { "until": "#l1-end:visible, #l2-end:visible, #l1-halt:visible, #l2-halt:visible", "ms": 110000, "soft": true },
     { "mark": "level-end" },
-    { "wait": 6000 },
+    { "first": [
+      { "see": "#l1-to-l2:visible", "steps": [
+        { "wait": 4500 },
+        { "focus": "#l1-to-l2" },
+        { "press": "Enter" },
+        { "until": "#app[data-screen=l2]", "ms": 10000 },
+        { "mark": "level2" },
+        { "until": "#l2-end:visible, #l2-halt:visible", "ms": 24000, "soft": true }
+      ] }
+    ], "ms": 1500, "soft": true },
+    { "wait": 4500 },
     { "press": "Escape" },
     { "until": "#app[data-screen=welcome]", "ms": 10000 },
     { "wait": 1200 },

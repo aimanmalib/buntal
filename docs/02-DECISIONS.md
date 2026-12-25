@@ -581,3 +581,39 @@ nothing to measure from. It stood still and named no reason. The fast machine hi
 - `tests/frame-player.test.ts` covers both. The end-to-end test hides the belly before Belly starts, so it no longer
   depends on machine speed; the loss in the middle of play is still tested after it.
 Rollback: revert this commit.
+
+## D36 · G1 was not measured at tag time; both levels stay on the menu · 25 Dec 2026
+
+G1 not measured at tag time; both levels stay on the menu; calibration decides per player. The gate asks whether chest
+and belly breaths separate on a real person, and no recording of me could answer it before the code is frozen for 1.1.0.
+Not measured is not the same as failed.
+- A player whose two kinds of breath do not separate in calibration is sent to Firefly Bend, and one whose waist is out
+  of the picture is offered it (D34). Nobody is held in Level 1 by this decision.
+- If a recording arrives after the tag, H1 is reported in the text (README, post, `docs/MEASUREMENTS.md`), pass or fail,
+  with the counts. The app does not change after the tag.
+Rollback: move Level 1 behind a setting before the tag.
+
+## D37 · The variant-B film and the H1 script take a new clip without new code · 25 Dec 2026
+
+After the tag only documents and `video/` may change, so a late clip must need settings only. This extends D28.
+- `video/b/papan.json` holds the defaults. What belongs to one clip (seconds, crop, shots, label, take settings, H1
+  counts) goes in a JSON file outside the repo, the fourth argument of `video/b.sh`. A key the defaults do not have stops
+  the run. The crop has no default, because a wrong one could show my face; a box outside the picture stops the run too.
+- Landscape and upright clips both work. The box is read in the pixels a player shows, after the phone's rotation.
+- The take follows what the clip allows: calibration when both waves flow, Firefly Bend on the chest wave when the waist
+  is out of the picture, Level 2 after Level 1. Shots and voice lines that need something the take lacks are left out.
+  The H1 sentence exists only when the counts are in the clip file.
+- The second half now has the consent screen, Settings, the metrics code quoted from this checkout, and a terminal with
+  recorded output of `npm ci` and `npm run sim`. The recording label stays for every second of clip and game; the two
+  drawn cards cover it.
+- A shot edge no longer lets a sliver of the neighbouring screen in: any screen change within 0.8 s inside an edge is cut
+  off. Voice lines move later when the one before is still talking.
+- `video/record.mjs` waits for the first captured frame before it plays the take, and counts every mark from that frame.
+  In rehearsal on a busy machine ffmpeg needed 30 s to open the screen, and every shot pointed 30 s past its picture.
+  Two captures at once also fell behind: one take lost its last 55 s and showed a screen 5 s late. The capture is now
+  lighter and is stopped only after it has written the last mark, a short or late take is refused, and `video/b.sh` records once more by itself.
+- `video/b/mula.mjs` replays the tape through the game's own gate and calibration for every start second, so the start of
+  the clip is chosen from a table and not by trial takes.
+- `scripts/g1-analyse.mjs --segments <file>` reads the clip's own order (quiet, chest, belly, chest, belly) and prints
+  right and total breaths per kind with the median belly share. Without the file the layout in `config/game.json` stands.
+Rollback: revert this commit; D28 describes the kit before it.
