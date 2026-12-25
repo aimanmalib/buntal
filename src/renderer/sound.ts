@@ -54,6 +54,13 @@ export class Sound {
     }
   }
 
+  /** Starts or resumes audio from inside a tap; phone browsers allow it only there. */
+  unlock(): void {
+    if (!this.enabled) return;
+    const ac = this.audio();
+    if (ac && ac.state !== 'running') void ac.resume().catch(() => undefined);
+  }
+
   /** The AudioContext is made on first use; a machine without an audio device simply stays silent. */
   private audio(): AudioContext | null {
     if (this.ac) return this.ac;

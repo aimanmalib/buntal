@@ -19,3 +19,21 @@ jobs:
           node-version: "22"
       - run: npm ci
       - run: bash scripts/gerbang-ujian.sh
+        env:
+          E2E_PROJECTS: electron
+  # The browser simulation (docs/play) in Chromium and WebKit, on its own runner so it never competes with Electron.
+  web:
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 15
+    env:
+      NO_COLOR: "1"
+      CI: "1"
+      TERM: dumb
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium-headless-shell webkit
+      - run: npx playwright test --project=web-chromium --project=web-iphone --workers=3 --fully-parallel

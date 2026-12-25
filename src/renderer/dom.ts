@@ -35,6 +35,11 @@ export function button(id: string, key: string, kind: 'primary' | 'secondary' | 
   return h('button', { id, type: 'button', class: `btn ${kind}`, i18n: key });
 }
 
+/** The browser simulation says what it is, with a link to the desktop app's source. */
+export function webNote(repoUrl: string): HTMLElement {
+  return h('p', { class: 'web-note' }, h('span', { i18n: 'web.note' }), ' ', h('a', { href: repoUrl, i18n: 'web.repo' }));
+}
+
 /** An on/off switch (role="switch") with its label inside; the caller keeps aria-checked in step. */
 export function switchButton(id: string, labelKey: string, hintId: string): HTMLButtonElement {
   return h(

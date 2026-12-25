@@ -13,6 +13,8 @@ All notable changes to Buntal. Dates are UTC.
   ended there.
 - An SDK error on Ready or in calibration names its cause and offers Try again. Before, every error on Ready was blamed on
   another app using the camera.
+- The simulation also runs in a browser (`docs/play`, `npm run build:web`), with hold buttons for phones. That page has no
+  camera, SDK, key or recorder code in it.
 - `scripts/live-fake-camera.mjs` runs the live path with a recorded clip as the camera.
 
 ## 1.0.1 · 2026-12-21

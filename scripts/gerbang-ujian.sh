@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Full test gate (local and Depot CI): file size limit -> banned words + typecheck + unit tests -> build -> e2e when present.
+# E2E_PROJECTS picks Playwright projects (default: all). CI sets "electron" here and runs the web ones in a job of their own.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,10 +22,12 @@ npm run build --silent
 
 if [ -d e2e ] && ls e2e/*.spec.ts >/dev/null 2>&1; then
   echo "== e2e (Playwright _electron)"
+  projects=()
+  for p in ${E2E_PROJECTS:-}; do projects+=("--project=$p"); done
   if command -v xvfb-run >/dev/null 2>&1 && [ -z "${DISPLAY:-}" ]; then
-    xvfb-run -a npx playwright test
+    xvfb-run -a npx playwright test ${projects[@]+"${projects[@]}"}
   else
-    npx playwright test
+    npx playwright test ${projects[@]+"${projects[@]}"}
   fi
 else
   echo "== e2e: none yet"

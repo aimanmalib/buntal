@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" class="web">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; worker-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buntal, the simulation: a pufferfish that puffs up on belly breaths</title>
+  <meta name="description" content="Play the simulation of Buntal in your browser. Hold a button for a belly breath or a chest breath. No camera on this page.">
+  <meta name="theme-color" content="#061413">
+  <link rel="canonical" href="https://aimanmalib.github.io/buntal/play/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://aimanmalib.github.io/buntal/play/">
+  <meta property="og:title" content="Buntal, the simulation: a pufferfish that puffs up on belly breaths">
+  <meta property="og:description" content="Play the simulation of Buntal in your browser. Hold a button for a belly breath or a chest breath. No camera on this page.">
+  <meta property="og:image" content="https://aimanmalib.github.io/buntal/media/cover.png">
+  <meta property="og:image:width" content="1000">
+  <meta property="og:image:height" content="420">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="play.min.css?v=b326054c4a">
+</head>
+<body>
+  <div id="world" class="world-host" aria-hidden="true"></div>
+  <header class="bar">
+    <div class="brand"><span id="brand-mark"></span><span class="brand-name" data-i18n="app.name">Buntal</span></div>
+    <div class="bar-end">
+      <p id="rec" class="rec" hidden><span class="rec-dot" aria-hidden="true"></span><span data-i18n="rec.marker">REC</span><span id="rec-time" class="rec-time"></span></p>
+      <p id="mode" class="chip" hidden></p>
+      <button id="stop" class="btn quiet stop" type="button" data-i18n="common.stop" hidden></button>
+      <button id="sound" class="btn quiet" type="button" aria-pressed="true" data-i18n="sound.toggleOn"></button>
+      <button id="lang" class="btn quiet" type="button" data-i18n="lang.switch"></button>
+    </div>
+  </header>
+  <main id="app" aria-live="off">
+    <div id="screen"></div>
+  </main>
+  <p id="sound-caption" class="sound-caption" aria-live="polite"></p>
+  <p id="sim-hint" class="sim-hint" data-i18n="source.simHint" hidden></p>
+  <script src="play.min.js?v=b68296934d"></script>
+</body>
+</html>

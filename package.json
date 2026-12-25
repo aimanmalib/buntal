@@ -12,6 +12,7 @@
   },
   "scripts": {
     "build": "node esbuild.config.mjs",
+    "build:web": "node esbuild.config.mjs --web",
     "start": "npm run build && electron .",
     "sim": "npm run build && cross-env BUNTAL_INPUT=sim electron .",
     "typecheck": "tsc --noEmit -p tsconfig.json",

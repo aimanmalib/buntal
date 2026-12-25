@@ -23,7 +23,6 @@ import { Sound } from './sound';
 import { simKeyFor, type BuntalBridge } from './source';
 
 const params = new URLSearchParams(location.search);
-const envMode: InputMode = resolveInputMode(params.get('input') ?? undefined);
 // A shorter round for demos and tests (BUNTAL_ROUND_S): both levels end after this many seconds of play.
 const roundS = Number(params.get('roundS'));
 // Tests and demos (BUNTAL_SIM_FAULT): in sim, the fault key ends the session with this SDK error code; the value
@@ -35,6 +34,7 @@ if (roundS > 0) {
   config.level2.durationS = Math.min(config.level2.durationS, roundS);
 }
 const bridge = (window as unknown as { buntal: BuntalBridge }).buntal;
+const envMode: InputMode = bridge.web ? 'sim' : resolveInputMode(params.get('input') ?? undefined);
 const app = document.getElementById('app') as HTMLElement;
 const host = document.getElementById('screen') as HTMLElement;
 const modeChip = document.getElementById('mode') as HTMLElement;
@@ -117,9 +117,10 @@ function tap(e: TapeEvent): void {
 
 function chrome(): void {
   modeChip.hidden = mode === 'live';
-  if (mode !== 'live') setText(modeChip, `mode.${mode}`);
+  if (mode !== 'live') setText(modeChip, bridge.web ? 'web.mode' : `mode.${mode}`);
   stopBtn.hidden = !session;
-  simHint.hidden = !(session && mode === 'sim');
+  app.dataset.running = String(!!session);
+  simHint.hidden = !(session && mode === 'sim') || !!bridge.web; // the page has hold buttons instead
 }
 
 const ctx: AppContext = {
@@ -163,7 +164,7 @@ const ctx: AppContext = {
     void startTake(s);
     return null;
   },
-  async stopSession(noticeKey = 'session.stopped') {
+  async stopSession(noticeKey = bridge.web ? 'web.stopped' : 'session.stopped') {
     const s = session;
     session = null;
     s?.listen(null);
@@ -233,7 +234,9 @@ async function show(id: ScreenId, arg?: string): Promise<void> {
   const focus = await next.enter(arg);
   if (current !== next) return;
   translate(next.el, lang);
-  (focus ?? next.el.querySelector<HTMLElement>('button:not([hidden]):not([disabled])'))?.focus();
+  // On a phone the button may be below the fold: start each screen at its top instead of at the button.
+  if (bridge.web) app.scrollTop = 0;
+  (focus ?? next.el.querySelector<HTMLElement>('button:not([hidden]):not([disabled])'))?.focus({ preventScroll: !!bridge.web });
 }
 
 function render(): void {
@@ -297,6 +300,8 @@ window.addEventListener('keydown', (e) => {
   }
 });
 window.addEventListener('keyup', (e) => setKey(e, false));
+// Phone browsers keep sound off until it starts inside a tap.
+if (bridge.web) window.addEventListener('pointerup', () => sound.unlock());
 
 applyPrefs();
 void show('welcome');

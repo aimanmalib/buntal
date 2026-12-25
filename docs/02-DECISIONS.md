@@ -649,3 +649,19 @@ end. This changes the film of D23 to D25; the variant-B film (D37) still replace
   template equal to it. The film is now 148 seconds; the simulator's own talking shot is gone, since the real one shows it.
 - `video/b.sh` and `video/nyata.mjs` build the app before they record, so an old build cannot be in the film.
 Rollback: revert this commit and render again; the simulation-only film comes back.
+
+## D40 · The simulation also runs in a browser page · 25 Dec 2026
+
+The desktop app stays the entry and the only place with a camera. `docs/play` lets someone try the game from a link, on a
+phone too, before they clone anything.
+- `npm run build:web` builds the app's own renderer from `src/web/main.ts`. Two things differ: a stand-in for the preload
+  bridge, and hold buttons that send the simulator's own keys. The rules, screens and languages are the same source.
+- The live input, the SDK and the recorder are swapped for a stub at build time (`scripts/web-build.mjs`), so their code is
+  not in the page. A unit test searches the built files for camera, screen-recording and SDK calls.
+- Controls that need the desktop app (key, camera, video file, recorder, log export, card file) are left out, and the page
+  says it is the simulation. The label stays up on every screen. The consent list is shown as what the desktop app says.
+- The built files (`*.min.*`, one line each) are committed, because GitHub Pages serves the `docs` folder. A unit test builds them again and compares
+  every byte, so a source change without `npm run build:web` fails. `docs/.nojekyll` keeps Pages from processing the folder.
+- Addresses and page texts for the social card are in `config/web.json`.
+- Hold buttons let go when the page loses focus. Sound starts on the first tap, since phone browsers allow it only there.
+Rollback: delete `docs/play`, `docs/.nojekyll`, `src/web`, `scripts/web-build.mjs` and the README line.

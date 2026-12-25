@@ -2,7 +2,7 @@
 // demo recorder) and your data (telemetry off in code, Export log, Delete everything). Every control is a real button, switch,
 // input or select, so the whole screen works from the keyboard; Esc goes back to Welcome.
 import type { Prefs } from '../../core/prefs';
-import { button, h, setText, switchButton } from '../dom';
+import { button, h, setText, switchButton, webNote } from '../dom';
 import type { AppContext, Screen } from './context';
 
 type SwitchKey = 'reducedMotion' | 'highContrast' | 'sound' | 'captions' | 'recorder';
@@ -15,6 +15,9 @@ function row(label: HTMLElement, hint: HTMLElement | null, control: HTMLElement)
 }
 
 export function settingsScreen(ctx: AppContext): Screen {
+  // The browser simulation has no camera, key, file, recorder or log: those controls stay out and a note says why.
+  const web = ctx.bridge.web;
+  const app = (...els: HTMLElement[]): HTMLElement[] => (web ? [] : els);
   const switches = new Map<SwitchKey, HTMLButtonElement>();
   function toggle(key: SwitchKey, labelKey: string, hintKey: string): HTMLElement {
     const id = `set-${key}`;
@@ -46,7 +49,7 @@ export function settingsScreen(ctx: AppContext): Screen {
   const del = button('set-delete', 'settings.deleteAll', 'danger');
   const delYes = button('set-delete-yes', 'settings.deleteYes', 'danger');
   const delNo = button('set-delete-no', 'settings.deleteNo', 'quiet');
-  const confirm = h('div', { class: 'confirm', id: 'set-delete-confirm', role: 'group', 'aria-labelledby': 'set-delete-q', hidden: true }, h('p', { id: 'set-delete-q', class: 'confirm-q', i18n: 'settings.deleteConfirm' }), h('div', { class: 'confirm-actions' }, delYes, delNo));
+  const confirm = h('div', { class: 'confirm', id: 'set-delete-confirm', role: 'group', 'aria-labelledby': 'set-delete-q', hidden: true }, h('p', { id: 'set-delete-q', class: 'confirm-q', i18n: web ? 'web.deleteConfirm' : 'settings.deleteConfirm' }), h('div', { class: 'confirm-actions' }, delYes, delNo));
   // id 'notice': ctx.notice() (Export log) writes here while this screen is shown.
   const status = h('p', { id: 'notice', class: 'notice', role: 'status' });
   const back = button('set-back', 'settings.back', 'quiet');
@@ -69,17 +72,17 @@ export function settingsScreen(ctx: AppContext): Screen {
           h(
             'section',
             { class: 'set-group', 'aria-labelledby': 'set-g-camera' },
-            h('h3', { id: 'set-g-camera', i18n: 'settings.groupCamera' }),
-            h('div', { class: 'set-row stack' }, h('label', { for: 'set-key-input', class: 'set-label', i18n: 'settings.apiKey' }), keyState, keyForm, keyRemove),
-            h('div', { class: 'set-row stack' }, h('label', { for: 'set-camera', class: 'set-label', i18n: 'settings.camera' }), camera, h('p', { class: 'set-hint', id: 'set-camera-hint', i18n: 'settings.cameraNote' })),
+            h('h3', { id: 'set-g-camera', i18n: web ? 'web.groupCamera' : 'settings.groupCamera' }),
+            ...(web ? [webNote(web.repoUrl)] : []),
+            ...app(h('div', { class: 'set-row stack' }, h('label', { for: 'set-key-input', class: 'set-label', i18n: 'settings.apiKey' }), keyState, keyForm, keyRemove)),
+            ...app(h('div', { class: 'set-row stack' }, h('label', { for: 'set-camera', class: 'set-label', i18n: 'settings.camera' }), camera, h('p', { class: 'set-hint', id: 'set-camera-hint', i18n: 'settings.cameraNote' }))),
           ),
           h(
             'section',
             { class: 'set-group', 'aria-labelledby': 'set-g-play' },
             h('h3', { id: 'set-g-play', i18n: 'settings.groupPlay' }),
             row(h('p', { class: 'set-hint', i18n: 'settings.sensitivityHint' }), null, recal),
-            h('div', { class: 'set-row stack' }, fileState, playFile),
-            toggle('recorder', 'settings.recorder', 'settings.recorderHint'),
+            ...app(h('div', { class: 'set-row stack' }, fileState, playFile), toggle('recorder', 'settings.recorder', 'settings.recorderHint')),
           ),
         ),
         h(
@@ -99,9 +102,8 @@ export function settingsScreen(ctx: AppContext): Screen {
             'section',
             { class: 'set-group', 'aria-labelledby': 'set-g-data' },
             h('h3', { id: 'set-g-data', i18n: 'settings.groupData' }),
-            h('p', { class: 'telemetry', id: 'set-telemetry' }, h('span', { class: 'telemetry-icon', html: LOCK }), h('span', { i18n: 'settings.telemetry' })),
-            h('div', { class: 'set-row stack' }, exportHint, exportLog),
-            h('div', { class: 'set-row stack' }, h('p', { class: 'set-hint', i18n: 'settings.deleteHint' }), del, confirm),
+            ...app(h('p', { class: 'telemetry', id: 'set-telemetry' }, h('span', { class: 'telemetry-icon', html: LOCK }), h('span', { i18n: 'settings.telemetry' })), h('div', { class: 'set-row stack' }, exportHint, exportLog)),
+            h('div', { class: 'set-row stack' }, h('p', { class: 'set-hint', i18n: web ? 'web.deleteHint' : 'settings.deleteHint' }), del, confirm),
           ),
         ),
       ),
@@ -181,8 +183,8 @@ export function settingsScreen(ctx: AppContext): Screen {
     confirm.hidden = true;
     del.hidden = false;
     sync();
-    await Promise.all([keyStatus(), cameras()]);
-    setText(status, 'settings.deleted');
+    if (!web) await Promise.all([keyStatus(), cameras()]);
+    setText(status, web ? 'web.deleted' : 'settings.deleted');
     del.focus();
   });
   back.addEventListener('click', () => ctx.go('welcome'));
@@ -200,8 +202,10 @@ export function settingsScreen(ctx: AppContext): Screen {
       exportState();
       // Key status and the camera list fill in when they arrive; focus goes to Back at once, so a slow camera list
       // never moves focus away from whatever the player reached in the meantime.
-      void keyStatus();
-      void cameras();
+      if (!web) {
+        void keyStatus();
+        void cameras();
+      }
       return back;
     },
     relabel: sync,

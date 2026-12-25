@@ -1,0 +1,10 @@
+{
+  "$comment": "The browser simulation (npm run build:web, docs/play). siteUrl is where GitHub Pages serves the docs folder; social cards need absolute addresses. padButtons: which hold buttons the page shows, by sim key name.",
+  "siteUrl": "https://aimanmalib.github.io/buntal/",
+  "repoUrl": "https://github.com/aimanmalib/buntal",
+  "cover": { "path": "media/cover.png", "width": 1000, "height": 420 },
+  "title": "Buntal, the simulation: a pufferfish that puffs up on belly breaths",
+  "description": "Play the simulation of Buntal in your browser. Hold a button for a belly breath or a chest breath. No camera on this page.",
+  "themeColor": "#061413",
+  "padButtons": ["belly", "chest", "talk"]
+}

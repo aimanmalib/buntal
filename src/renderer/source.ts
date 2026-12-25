@@ -7,6 +7,8 @@ import { createLiveSession, type LiveDeps } from '../input/live';
 import { createSimSource, type SimHidden, type SimKeys } from '../input/sim';
 
 export interface BuntalBridge {
+  /** Set by the browser simulation (src/web): simulator only, so camera, key, file, log and recorder controls stay out. */
+  web?: { repoUrl: string };
   /** Export log (main writes the zip). Optional so test bridges can leave it out. */
   log?: { export(payload: unknown): Promise<{ ok: boolean; name?: string }> };
   /** Save card: PNG + JSON to a folder the player picks. */

@@ -1,6 +1,14 @@
 // Bundles main, preload and renderer into dist/. The SDK and Electron stay external (native code, loaded at runtime).
 import { build } from 'esbuild';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { writeWeb } from './scripts/web-build.mjs';
+
+// npm run build:web: the browser simulation in docs/play, nothing else.
+if (process.argv.includes('--web')) {
+  const files = await writeWeb();
+  console.log(`build: docs/play ready (${files.size} files)`);
+  process.exit(0);
+}
 
 const common = { bundle: true, sourcemap: true, logLevel: 'warning', target: 'es2022' };
 const external = ['electron', '@smartspectra/node-sdk', '@smartspectra/node-sdk/*', 'koffi'];

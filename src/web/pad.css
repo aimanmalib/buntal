@@ -1,0 +1,55 @@
+/* Three hold buttons, drawn like the two waves they move: chest is a solid cream line with a round key, belly a dotted
+   amber line with a square key. Pressed, the button fills with its wave's colour. */
+.web body { height: 100dvh; grid-template-rows: auto minmax(0, 1fr) auto; }
+.web .btn, .web .seg, .web .switch { min-height: 44px; }
+.web-note { font-size: 16px; line-height: 1.45; color: var(--cream-soft); max-width: 44ch; }
+.web-note a { display: inline-block; padding: 11px 0; margin: -11px 0; color: var(--firefly); font-weight: 650; text-underline-offset: 4px; }
+
+.pad { display: none; position: relative; z-index: 2; }
+body:has(#app[data-running="true"]:is([data-screen="calib"], [data-screen="l1"], [data-screen="l2"])) .pad {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 10px;
+  padding: 12px var(--pad-x, 40px) max(16px, env(safe-area-inset-bottom));
+  background: var(--ink);
+}
+/* Round over or stopped: the buttons have nothing left to move, and the card takes their room. */
+body:has(#app .end-panel:not([hidden])) > .pad.pad { display: none; }
+.pad-hint { font-size: 15px; line-height: 1.3; color: var(--cream-soft); }
+.pad-row { display: grid; grid-template-columns: 1.4fr 1.4fr 1fr; gap: 12px; width: min(100%, 40rem); }
+.pad-btn {
+  --tone: var(--cream-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 0 12px;
+  border: 2px solid var(--tone);
+  border-radius: 18px;
+  background: var(--ink);
+  color: var(--cream);
+  font: 700 19px/1.1 "Figtree", system-ui, sans-serif;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms, color 120ms;
+}
+.pad-btn.belly { --tone: var(--wave-belly); border-style: dashed; }
+.pad-btn.chest { --tone: var(--wave-chest); }
+.pad-btn.talk { font-size: 17px; }
+.pad-btn[aria-pressed="true"] { background: var(--tone); color: var(--ink); }
+.pad-key { font: 700 13px/1 "Figtree", system-ui, sans-serif; padding: 5px 7px; border: 1px solid currentColor; border-radius: 6px; }
+.pad-btn.chest .pad-key { border-radius: 999px; }
+@media (hover: none) and (pointer: coarse) {
+  .pad-key, .web .pause-hint { display: none; }
+}
+/* Sound captions sit just above the buttons instead of on them. */
+body:has(#app[data-running="true"]:is([data-screen="calib"], [data-screen="l1"], [data-screen="l2"])) .sound-caption { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 118px); }
+body:has(#app .end-panel:not([hidden])) > .sound-caption.sound-caption { bottom: 12px; }
+.web .hud-low { bottom: calc(var(--u) * 6); }

@@ -193,7 +193,7 @@ export function tideView(ctx: AppContext, id: 'l1' | 'l2', title: () => string):
       setText(done, 'tide.done');
       el.dataset.card = JSON.stringify({ belly: next.belly, chestOnly: next.chestOnly, rate: next.rate, points: next.chart.chest.length });
       setText(ago, 'tide.ago', { s: next.chart.seconds });
-      setText(status, 'tide.discard');
+      setText(status, ctx.bridge.card ? 'tide.discard' : 'web.notKept');
       save.hidden = !ctx.bridge.card;
       renderLines();
       requestAnimationFrame(draw);

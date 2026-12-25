@@ -64,7 +64,7 @@ export function playShell(
   const rateValue = h('span', { class: 'rate-value', id: `${id}-rate` });
   const caption = h('p', { class: 'caption', id: `${id}-caption`, 'aria-live': 'polite' });
   const pauseBtn = button(`${id}-pause`, 'play.pause', 'quiet');
-  const pauseHint = h('p', { class: 'pause-hint', i18n: 'play.pauseHint' });
+  const pauseHint = h('p', { class: 'pause-hint', i18n: ctx.bridge.web ? 'web.pauseHint' : 'play.pauseHint' });
   const canvas = h('canvas', { class: 'wave-canvas', role: 'img', 'data-i18n-label': 'wave.label' });
   const side = h(
     'div',

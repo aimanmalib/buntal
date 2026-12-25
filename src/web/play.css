@@ -1,0 +1,6 @@
+/* The browser simulation: the app's own styles, then what a phone needs. The hold buttons are a third row under the
+   screen, so the river and the fish keep the whole space above them. */
+@import "../renderer/styles.css";
+@import "../renderer/panels.css";
+@import "./pad.css";
+@import "./phone.css";

@@ -56,6 +56,8 @@ know when you breathe out. Every threshold lives in `config/game.json`.
 
 ## Judging quick start
 
+[Try the simulation in your browser](https://aimanmalib.github.io/buntal/play/): hold buttons instead of a camera, on a phone or a laptop.
+
 No camera and no API key needed. This shows the main claim in under five minutes.
 
 ```bash
@@ -139,6 +141,8 @@ Tests:
 - `npm run gate` adds the build and end-to-end tests with Playwright driving the real Electron app in simulation:
   every screen by keyboard alone, both levels to their end panel, the recorder writing a playable video, an input that
   ends mid-round or before it, a blocked device check, a belly or chest wave that goes missing, and no sideways overflow at the smallest window (1024 × 640).
+  The browser simulation is played with its hold buttons in Chromium and in WebKit as an iPhone 13. Those need
+  `npx playwright install chromium-headless-shell webkit` once.
 
 ## Judging criteria
 
@@ -173,10 +177,11 @@ src/core/      breath engine, calibration, both levels, tide card, session log (
 src/input/     live camera, video file, tape replay, keyboard simulator; SDK options
 src/main/      Electron main: key store, recorder, log export, card save
 src/renderer/  screens (DOM), estuary (canvas), sound (WebAudio)
+src/web/       the browser simulation: the same screens, hold buttons, no camera code
 config/        game.json (every threshold and timing), banned-words.json
 lang/          en.json, ms.json
 scripts/       measurement scripts (H1, H2, H3, H5), Windows build, banned-claims gate
-docs/          decisions, measurements, consent
+docs/          decisions, measurements, consent; docs/play is the built browser simulation
 ```
 
 ## Credits

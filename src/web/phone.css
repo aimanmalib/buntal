@@ -1,0 +1,98 @@
+/* Phones, upright: one column. Type follows the app's scale, one step down. */
+@media (max-width: 760px) and (min-height: 481px), (max-width: 479px) {
+  :root { --fs-h1: 64px; --fs-h2: 28px; --fs-h3: 20px; --fs-body: 16.5px; }
+  .web .bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 8px;
+    padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+  }
+  .web .bar-end { display: contents; }
+  .web .bar .btn.quiet { padding: 8px 14px; }
+  .web #mode { order: 1; grid-column: 1 / 3; justify-self: start; align-self: center; }
+  .web #stop { order: 2; justify-self: end; }
+
+  .web .screen { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 24px; padding: 16px 16px 32px; }
+  .web .screen.play { padding: 0; }
+  /* Welcome: Buntal sits right under the way in; settings and the small print follow below him. */
+  .web .welcome { gap: 16px; }
+  .web .welcome .copy { display: contents; }
+  .web .welcome :is(#open-settings, .fineprint) { order: 1; justify-self: start; }
+  .web .welcome .actions .btn { min-width: 60%; }
+  .web .stage { width: min(58vw, 36vh); padding-block: 14px; justify-self: center; }
+  .web .lede { font-size: 22px; }
+  .web .instruction { font-size: 22px; max-width: none; min-height: 0; }
+  .world-host::after { background: rgb(6 20 19 / 0.68); }
+
+  /* Ready: what to do and the way on come first, the drawing of where to sit after them. */
+  .web .ready .copy { order: -1; }
+
+  /* Calibration fits above the buttons without scrolling: the figure stands beside the counts, the wave below both. */
+  .web .calib { grid-template-columns: minmax(0, 1fr) auto; gap: 14px 16px; padding-bottom: 44px; }
+  .web .calib :is(.copy, .media) { display: contents; }
+  .web .calib :is(h2, .instruction, .result, .wave) { grid-column: 1 / -1; }
+  .web .calib .counts { grid-column: 1; }
+  .web .calib .figure-wrap { grid-column: 2; grid-row: 3 / span 2; }
+  .web .calib .figure { width: 100px; height: 125px; }
+  .web .calib .actions { grid-column: 1; margin: 0; }
+  .web .calib .result { grid-row: 5; font-size: 18px; }
+
+  /* Levels: goal at the top, waves at the bottom, the fish in between. */
+  .web .hud { left: 16px; right: 16px; gap: 12px; }
+  .web .goal { font-size: 16px; }
+  .web .hud-title { gap: 4px; }
+  .web .hud-side { gap: 4px; flex: none; }
+  .web .rate { display: grid; gap: 0; font-size: 14px; }
+  .web .route { width: 120px; }
+  .web .l2 .count-value { max-width: 15ch; font-size: 15px; line-height: 1.3; }
+  .web .l2 .tally { justify-content: end; }
+  .web .hud-low { left: 16px; right: 16px; bottom: 44px; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .web .hud-low .wave { height: 76px; }
+  .web .caption { font-size: 18px; }
+  /* The stage ends where the waves begin, so Buntal never swims behind them. */
+  .web .stage-play { top: 36px; bottom: 144px; overflow-x: clip; overflow-y: visible; }
+  .web .fish { width: 108px; }
+  .web .sound-caption { left: 16px; max-width: calc(100% - 32px); }
+  .web .pad { --pad-x: 16px; }
+  .web .pad-row { gap: 8px; }
+
+  .web .end-panel { width: calc(100% - 24px); max-height: calc(100% - 52px); top: 4px; translate: -50% 0; padding: 16px 18px; gap: 10px; }
+  .web .end-panel h2 { font-size: 22px; }
+  .web .tide { gap: 8px; padding-top: 10px; }
+  .web .tide-lines { font-size: 15.5px; line-height: 1.4; }
+  .web .tide-chart { height: 92px; }
+  .web .end-panel .actions { gap: 10px; margin: 0; }
+  .web .end-panel .btn { padding: 11px 20px; }
+  .web .settings-panel { padding: 20px 16px; }
+  .web .set-row { grid-template-columns: minmax(0, 1fr); justify-items: start; gap: 12px; }
+  .web .switch-row { justify-items: stretch; gap: 2px; }
+  .web .settings-cols { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+}
+
+/* Phones on their side: little height, so the goal line and the hint give way, and the waves sit between Buntal and the
+   count instead of under them. */
+@media (max-height: 480px) and (min-width: 480px) {
+  :root { --fs-h1: 56px; --fs-h2: 24px; --fs-body: 16px; }
+  .web .bar { padding: 6px 20px; gap: 12px; }
+  .web .screen { padding: 8px 20px 20px; gap: 12px 24px; }
+  .web .screen.play { padding: 0; }
+  .web :is(.copy, .media, .welcome .copy) { gap: 10px; }
+  .web :is(.lede, .instruction) { font-size: 18px; min-height: 0; }
+  .web .stage { width: min(100%, 230px); padding-bottom: 0; }
+  .web .figure { width: 76px; height: 95px; }
+  .web .wave { height: 64px; }
+  .web :is(.goal, .pad-hint, .rate, .pause-hint) { display: none; }
+  .web .pad { padding-block: 8px; }
+  .web .pad-btn { min-height: 48px; }
+  .web .fish { width: 96px; }
+  .web .hud { left: 20px; right: 20px; }
+  .web .l2 .count-value { font-size: 15px; }
+  .web .route { width: 150px; }
+  .web .caption { font-size: 16px; }
+  .web .hud-low { left: 36%; right: 20px; bottom: 8px; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .web .hud-low .wave { order: 2; }
+  .web .hud-low .caption-wrap { max-width: 60%; }
+  .web .sound-caption { left: 20px; bottom: 70px; max-width: 30%; }
+  .web .end-panel { max-height: calc(100% - 12px); padding: 16px 20px; gap: 10px; }
+  .web .tide-chart { height: 92px; }
+}
