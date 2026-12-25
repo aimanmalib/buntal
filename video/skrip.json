@@ -1,5 +1,5 @@
 {
- "_nota": "Narration for the fallback film (simulation take, video/take.json). sari = caption on screen, baca = text read aloud when it differs. Every number traces to docs/MEASUREMENTS.md; the film says it is a simulation for its whole length.",
+ "_nota": "Narration for the fallback film (simulation take, video/take.json, plus the own-clip segment of video/nyata.mjs). sari = caption on screen, baca = text read aloud when it differs. Every number traces to docs/MEASUREMENTS.md; the film labels each part for what it is, simulation or my own clip.",
  "baris": [
   {
    "id": "hook",
@@ -10,8 +10,12 @@
    "sari": "This take is the simulator. Keys stand in for my chest and my belly, so anyone can try it without a camera."
   },
   {
+   "id": "real",
+   "sari": "This is my own clip from 15 December, run through the SmartSpectra SDK in file mode. These are my real chest and belly waves. I am talking, so the game waits."
+  },
+  {
    "id": "consent",
-   "sari": "This is Buntal. Before the camera turns on, it tells you what it reads: a chest wave, a belly wave, breathing rate and whether you are talking. Telemetry is off in code."
+   "sari": "Back to the simulator. Before the camera turns on, Buntal tells you what it reads: a chest wave, a belly wave, breathing rate and whether you are talking."
   },
   {
    "id": "frame",
@@ -28,10 +32,6 @@
   {
    "id": "l1",
    "sari": "Belly breaths lift him. Chest breaths make him hiccup. The plankton come at my own pace, and it never asks for fewer than six breaths a minute."
-  },
-  {
-   "id": "talk",
-   "sari": "If I talk, the game pauses, so speech never counts as a breath."
   },
   {
    "id": "rate",
@@ -51,7 +51,16 @@
   },
   {
    "id": "data",
-   "sari": "In my measured sessions the SDK talked to one Presage host, to check the key. Telemetry stays off, and one button deletes everything."
+   "sari": "In my measured sessions the SDK talked to one Presage host, to check the key. One button deletes everything."
+  },
+  {
+   "id": "code",
+   "sari": "These are the four metrics it asks for. Telemetry is off in code."
+  },
+  {
+   "id": "try",
+   "sari": "To try it without a camera, run npm ci, then npm run sim.",
+   "baca": "To try it without a camera, run N P M C I, then N P M run sim."
   },
   {
    "id": "close",

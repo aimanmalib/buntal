@@ -1,0 +1,24 @@
+{
+  "$comment": "The real-signal segment of the fallback film (video/nyata.mjs): the real app in tape mode replays the SDK tape of my own short clip. The clip is too short for the three chest and three belly breaths of calibration, so `click` opens Firefly Bend from Ready straight away; the film says so on screen. Same step kinds as video/take.json. siap = the mark that must come before the clip's first second. potongan = what the film uses: clip second it starts at, length, and the seconds of waves the strip shows (index.tmpl carries the same numbers). jalur = the strip picture: size, and the height of the talking bar below both waves. imbas = how the crop is checked (crop width and height in the panel, pictures a second for the sheet).",
+  "screen": { "width": 1280, "height": 800, "fps": 30, "catchUpMs": 300000 },
+  "env": { "BUNTAL_INPUT": "tape" },
+  "steps": [
+    { "until": "#start:focus", "ms": 30000 },
+    { "wait": 1000 },
+    { "press": "Enter" },
+    { "wait": 1500 },
+    { "focus": "#consent-go" },
+    { "press": "Enter" },
+    { "until": "#app[data-screen=ready]", "ms": 10000 },
+    { "mark": "ready" },
+    { "click": "#ready-chest-only" },
+    { "until": "#app[data-screen=l2]", "ms": 10000 },
+    { "mark": "level" },
+    { "until": "#l2-halt:visible", "ms": 60000 },
+    { "mark": "end" }
+  ],
+  "siap": "level",
+  "potongan": { "dari": 1.2, "tempoh": 13.35, "saat_gelombang": 8 },
+  "jalur": { "lebar": 1784, "tinggi": 214, "gelombang": 188, "cakap": 14 },
+  "imbas": { "fps": 2, "lajur": 6 }
+}

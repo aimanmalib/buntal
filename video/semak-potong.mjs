@@ -43,21 +43,24 @@ try {
   const rows = conf.baris_helaian;
   ff(['-y', '-i', join(work, 'f_%03d.png'), '-vf', `tile=${conf.bingkai.length}x${rows}:padding=4:color=white`, join(sheets, 'j2-potong-%d.png')]);
 
+  // The whole film's luma is read once; the cut check and the dark check share it.
+  const all = lumas(ff(['-i', film, '-vf', statsVf, '-f', 'null', '-']));
+
   // 2. luma across each cut
   for (const c of cues) {
     const from = c.at + conf.bingkai[0];
     const span = conf.bingkai[conf.bingkai.length - 1] - conf.bingkai[0];
-    const ys = lumas(ff(['-ss', String(from), '-i', film, '-t', String(span + 0.01), '-vf', statsVf, '-f', 'null', '-']));
+    const ys = all.filter((v) => v.t >= from - 1e-3 && v.t <= from + span + 0.01);
+    if (ys.length < 10) throw new Error(`${c.id}: only ${ys.length} frames around ${c.at} s, is this the right film?`);
     const a = ys[0].y, b = ys[ys.length - 1].y;
     const lo = Math.min(a, b) - conf.luma_lebih, hi = Math.max(a, b) + conf.luma_lebih;
     const out = ys.filter((v) => v.y < lo || v.y > hi);
     const line = `${c.id} @ ${c.at}: ${ys.length} frames, ends ${a.toFixed(1)} -> ${b.toFixed(1)}, range ${Math.min(...ys.map((v) => v.y)).toFixed(1)}..${Math.max(...ys.map((v) => v.y)).toFixed(1)}`;
     console.log(`${out.length ? 'FAIL' : 'ok  '} ${line}`);
-    if (out.length) fails.push(`${line}; outside [${lo.toFixed(1)}, ${hi.toFixed(1)}] at ${out.map((v) => (from + v.t).toFixed(2)).join(', ')}`);
+    if (out.length) fails.push(`${line}; outside [${lo.toFixed(1)}, ${hi.toFixed(1)}] at ${out.map((v) => v.t.toFixed(2)).join(', ')}`);
   }
 
   // 3. dark frames over the whole film
-  const all = lumas(ff(['-i', film, '-vf', statsVf, '-f', 'null', '-']));
   const dark = all.filter((v) => v.y < conf.gelap);
   const min = all.reduce((m, v) => (v.y < m.y ? v : m), all[0]);
   console.log(`whole film: ${all.length} frames, darkest window ${min.y.toFixed(1)} at ${min.t.toFixed(2)} s, dark (< ${conf.gelap}): ${dark.length}`);

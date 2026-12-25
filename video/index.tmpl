@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- SOURCE of the fallback demo film; index.html is generated from it (pakej video bina). Every picture in the window is
      the real app in simulation mode, recorded at normal speed by video/record.mjs from video/take.json. Shot cuts
-     (film second, length, second in the take) sit next to the picture; voice times and texts come from filem.json. -->
+     (film second, length, second in the take) sit next to the picture; voice times and texts come from filem.json.
+     The one part that is not the simulator is #s-real: my own clip and the app playing on its signals. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -19,7 +20,30 @@
       #still img { transform-origin: 70% 75%; }
       .top { position: absolute; top: 14px; height: 38px; display: flex; align-items: center; font: 700 28px/1 var(--fon-paparan); }
       .top img { width: 45px; height: 36px; margin-right: 12px; }
-      #label { right: 224px; font: 600 22px/1 var(--fon-teks); color: var(--dakwat); border: 2px solid var(--aksen); border-radius: 999px; padding: 8px 18px; height: auto; }
+      #label { right: 224px; font: 600 28px/1 var(--fon-teks); color: var(--dakwat); border: 2px solid var(--aksen); border-radius: 999px; padding: 5px 18px; height: auto; }
+      .over { position: absolute; inset: 0; background: var(--latar); opacity: 0; z-index: 25; }
+      .own { right: 68px; font: 600 28px/1 var(--fon-teks); border: 2px solid var(--aksen); border-radius: 999px; padding: 5px 20px; height: auto; }
+      .panel { position: absolute; top: 76px; height: 600px; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 2px var(--garis); }
+      .panel video { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .p-clip { left: 68px; width: 800px; }
+      .p-game { left: 892px; width: 960px; }
+      .waves { position: absolute; left: 68px; top: 700px; width: 1784px; height: 214px; overflow: hidden; }
+      .waves img { position: absolute; left: 0; top: 0; height: 214px; max-width: none; }
+      .waves span { position: absolute; left: 0; background: var(--latar); padding: 4px 14px 4px 0; font: 500 22px/1 var(--fon-mono, ui-monospace), monospace; }
+      .waves .u { top: 6px; }
+      .waves .l { top: 100px; color: var(--aksen); }
+      .waves .t { top: 184px; }
+      .note { position: absolute; left: 68px; right: 68px; top: 928px; text-align: center; font: 500 28px/1.2 var(--fon-teks); color: var(--lembut); }
+      .card { display: flex; flex-direction: column; justify-content: center; padding: 0 120px 100px; }
+      .card .file { font: 600 28px/1 var(--fon-teks); color: var(--dakwat); margin: 44px 0 18px; }
+      .card pre, .term { font: 500 30px/1.6 var(--fon-mono, ui-monospace), monospace; color: var(--dakwat); border: 2px solid var(--garis); border-radius: 14px; padding: 26px 34px; white-space: pre-wrap; }
+      .card b { color: var(--aksen); font-weight: 700; }
+      .c-terminal { flex-direction: row; align-items: center; gap: 48px; padding: 0 68px 100px; }
+      .term { width: 900px; height: 520px; font-size: 27px; line-height: 1.7; }
+      .term i { font-style: normal; opacity: 0.6; }
+      .c-terminal figure { position: relative; flex: 1; }
+      .c-terminal figure img { display: block; width: 100%; border-radius: 14px; box-shadow: 0 0 0 2px var(--garis); }
+      .c-terminal figcaption { margin-top: 18px; text-align: center; font: 600 28px/1 var(--fon-teks); color: var(--aksen); }
       #close { position: absolute; inset: 0; background: var(--latar); opacity: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-bottom: 80px; }
       #close img { width: 250px; height: 200px; }
       #close h1 { font: 900 150px/1 var(--fon-paparan); letter-spacing: -0.02em; margin-top: 28px; }
@@ -33,30 +57,46 @@
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
       <div class="top" style="left:224px"><img src="assets/mark.svg" alt="" /><span>{{name}}</span></div>
-      <div id="label" class="top">{{label}}</div>
+      <div id="label" class="top" data-layout-allow-overlap>{{label}}</div>
       <div id="window">
         <!-- Each shot: film second (data-start), length, and the second in the take it starts from (data-media-start).
              Every shot runs 0.35 s past the next cut so it is still playing under the crossfade (no dip to black), and
              keeps 0.1 s clear of every real screen change in the take (filem.json ambilan_potong, from video/potong.mjs). -->
         <div id="s-hook-chest" class="shot" style="opacity:1"><video id="v-hook-chest" src="assets/take.mp4" data-start="0" data-duration="3.65" data-media-start="95.6" data-track-index="10" muted playsinline></video></div>
         <div id="s-hook-belly" class="shot"><video id="v-hook-belly" src="assets/take.mp4" data-start="3.3" data-duration="9.05" data-media-start="103.6" data-track-index="11" muted playsinline></video></div>
-        <div id="s-welcome" class="shot"><video id="v-welcome" src="assets/take.mp4" data-start="12.0" data-duration="3.95" data-media-start="1.65" data-track-index="10" muted playsinline></video></div>
-        <div id="s-consent" class="shot"><video id="v-consent" src="assets/take.mp4" data-start="15.6" data-duration="9.55" data-media-start="10.0" data-track-index="11" muted playsinline></video></div>
-        <div id="s-ready" class="shot"><video id="v-ready" src="assets/take.mp4" data-start="24.8" data-duration="6.55" data-media-start="22.5" data-track-index="10" muted playsinline></video></div>
-        <div id="s-calib-chest" class="shot"><video id="v-calib-chest" src="assets/take.mp4" data-start="31.0" data-duration="9.35" data-media-start="34.85" data-track-index="11" muted playsinline></video></div>
-        <div id="s-calib-belly" class="shot"><video id="v-calib-belly" src="assets/take.mp4" data-start="40.0" data-duration="7.35" data-media-start="58.0" data-track-index="10" muted playsinline></video></div>
-        <div id="s-calib-result" class="shot"><video id="v-calib-result" src="assets/take.mp4" data-start="47.0" data-duration="6.35" data-media-start="85.0" data-track-index="11" muted playsinline></video></div>
-        <div id="s-l1a" class="shot"><video id="v-l1a" src="assets/take.mp4" data-start="53.0" data-duration="12.85" data-media-start="129.0" data-track-index="10" muted playsinline></video></div>
-        <div id="s-l1-talk" class="shot"><video id="v-l1-talk" src="assets/take.mp4" data-start="65.5" data-duration="8.85" data-media-start="122.0" data-track-index="11" muted playsinline></video></div>
-        <div id="s-l1b" class="shot"><video id="v-l1b" src="assets/take.mp4" data-start="74.0" data-duration="15.35" data-media-start="150.0" data-track-index="10" muted playsinline></video></div>
-        <div id="s-l1-end" class="shot"><video id="v-l1-end" src="assets/take.mp4" data-start="89.0" data-duration="8.35" data-media-start="179.6" data-track-index="11" muted playsinline></video></div>
-        <div id="s-l2a" class="shot"><video id="v-l2a" src="assets/take.mp4" data-start="97.0" data-duration="9.35" data-media-start="190.95" data-track-index="10" muted playsinline></video></div>
-        <div id="s-l2b" class="shot"><video id="v-l2b" src="assets/take.mp4" data-start="106.0" data-duration="15.35" data-media-start="214.0" data-track-index="11" muted playsinline></video></div>
-        <div id="s-l2-end" class="shot"><video id="v-l2-end" src="assets/take.mp4" data-start="121.0" data-duration="5.35" data-media-start="254.0" data-track-index="10" muted playsinline></video></div>
-        <div id="s-settings" class="shot"><video id="v-settings" src="assets/take.mp4" data-start="126.0" data-duration="4.8" data-media-start="264.45" data-track-index="11" muted playsinline></video></div>
+        <div id="s-welcome" class="shot"><video id="v-welcome" src="assets/take.mp4" data-start="25" data-duration="2.55" data-media-start="1.65" data-track-index="10" muted playsinline></video></div>
+        <div id="s-consent" class="shot"><video id="v-consent" src="assets/take.mp4" data-start="27.2" data-duration="9.45" data-media-start="10" data-track-index="11" muted playsinline></video></div>
+        <div id="s-ready" class="shot"><video id="v-ready" src="assets/take.mp4" data-start="36.3" data-duration="4.15" data-media-start="22.5" data-track-index="10" muted playsinline></video></div>
+        <div id="s-calib-chest" class="shot"><video id="v-calib-chest" src="assets/take.mp4" data-start="40.1" data-duration="7.55" data-media-start="34.85" data-track-index="11" muted playsinline></video></div>
+        <div id="s-calib-belly" class="shot"><video id="v-calib-belly" src="assets/take.mp4" data-start="47.3" data-duration="5.55" data-media-start="58" data-track-index="10" muted playsinline></video></div>
+        <div id="s-calib-result" class="shot"><video id="v-calib-result" src="assets/take.mp4" data-start="52.5" data-duration="5.35" data-media-start="85" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l1a" class="shot"><video id="v-l1a" src="assets/take.mp4" data-start="57.5" data-duration="11.35" data-media-start="129" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l1b" class="shot"><video id="v-l1b" src="assets/take.mp4" data-start="68.5" data-duration="10.95" data-media-start="150" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l1-end" class="shot"><video id="v-l1-end" src="assets/take.mp4" data-start="79.1" data-duration="6.35" data-media-start="179.6" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l2a" class="shot"><video id="v-l2a" src="assets/take.mp4" data-start="85.1" data-duration="7.75" data-media-start="190.95" data-track-index="10" muted playsinline></video></div>
+        <div id="s-l2b" class="shot"><video id="v-l2b" src="assets/take.mp4" data-start="92.5" data-duration="11.35" data-media-start="214" data-track-index="11" muted playsinline></video></div>
+        <div id="s-l2-end" class="shot"><video id="v-l2-end" src="assets/take.mp4" data-start="103.5" data-duration="4.75" data-media-start="254" data-track-index="10" muted playsinline></video></div>
+        <div id="s-settings" class="shot"><video id="v-settings" src="assets/take.mp4" data-start="107.9" data-duration="4.8" data-media-start="264.45" data-track-index="11" muted playsinline></video></div>
         <!-- Settings, held: the take ends here, so the last picture is its still (settings-delete.png). -->
         <div id="still" class="shot"><img src="assets/settings-delete.png" alt="" /></div>
       </div>
+      <!-- My own clip, chin to waist, beside the real app playing on the signals the SDK read from it (video/nyata.mjs). It
+           covers the simulator layout and its label, and carries its own label for every second it is on screen. The
+           clip and the app run on the clip's clock, so both start at the same second; the strip scrolls at that speed. -->
+      <div id="s-real" class="over">
+        <div class="top" style="left:68px"><img src="assets/mark.svg" alt="" /><span>{{name}}</span></div>
+        <div class="top own" data-layout-allow-overlap>{{label_klip}}</div>
+        <div class="panel p-clip"><video id="v-real-clip" src="assets/nyata-klip.mp4" data-start="12.0" data-duration="13.35" data-media-start="1.2" data-track-index="14" muted playsinline></video></div>
+        <div class="panel p-game"><video id="v-real-game" src="assets/nyata-app.mp4" data-start="12.0" data-duration="13.35" data-media-start="1.2" data-track-index="15" muted playsinline></video></div>
+        <div class="waves"><img src="assets/nyata-gelombang.svg" alt="" /><span class="u">breathing.upperTrace</span><span class="l">breathing.lowerTrace</span><span class="t">face.talking</span></div>
+        <div class="note">{{nota_klip}}</div>
+      </div>
+      <!-- Drawn cards: the code quoted from this checkout and the recorded output of two commands (video/b/cards.mjs makes the
+           same text; tests/video-film.test.ts keeps them equal). -->
+      <div id="s-kod" class="over card c-kod"><div class="file">config/game.json</div><pre>"requestedMetrics": [<b>"CHEST_BREATHING"</b>, <b>"ABDOMEN_BREATHING"</b>, <b>"BREATHING_RATE"</b>, <b>"TALKING"</b>],</pre><div class="file">src/input/sdk-options.ts</div><pre>requestedMetrics: metricCodes(cfg.sdk.requestedMetrics, metricType),
+enableTelemetry: <b>false</b>,
+enableAccumulatedOutput: <b>false</b>,</pre></div>
+      <div id="s-terminal" class="over card c-terminal"><div class="term"><div class="tl" data-pada="0.4"><i>$</i> <b>npm ci</b></div><div class="tl" data-pada="1.6">added 355 packages in 17s</div><div class="tl" data-pada="2.8"><i>$</i> <b>npm run sim</b></div><div class="tl" data-pada="3.6">&gt; npm run build &amp;&amp; cross-env BUNTAL_INPUT=sim electron .</div><div class="tl" data-pada="4.2">build: dist/ ready</div></div><figure class="tl" data-pada="4.8"><img src="assets/sim.jpg" alt="" /><figcaption>Simulation</figcaption></figure></div>
       <div id="close"><img src="assets/mark.svg" alt="" /><h1>{{name}}</h1><div class="line">{{tagline}}</div><div class="url">{{url}}</div><div class="small">{{built}}</div><div class="small">{{event}}</div></div>
       <div id="captions" data-track-kind="captions">
         <!--SARI-->
@@ -68,11 +108,23 @@
       const tl = gsap.timeline({ paused: true });
       // Calm crossfades between shots (0.35 s) and no camera moves on the game itself; the held Settings still drifts slowly.
       const show = (id, at) => tl.fromTo(id, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "none" }, at);
-      [["#s-hook-belly", 3.3], ["#s-welcome", 12.0], ["#s-consent", 15.6], ["#s-ready", 24.8], ["#s-calib-chest", 31.0], ["#s-calib-belly", 40.0], ["#s-calib-result", 47.0], ["#s-l1a", 53.0], ["#s-l1-talk", 65.5], ["#s-l1b", 74.0], ["#s-l1-end", 89.0], ["#s-l2a", 97.0], ["#s-l2b", 106.0], ["#s-l2-end", 121.0], ["#s-settings", 126.0], ["#still", 130.45], ["#close", 143.0]].forEach(([id, at], i, all) => {
+      // The own-clip segment, the cards and the close lie above the window: each fades in over what is under it, and when a
+      // window shot follows, that shot is already there and the layer above fades away.
+      const over = ["#s-real", "#s-kod", "#s-terminal", "#close"];
+      [["#s-hook-belly", 3.3], ["#s-real", 12], ["#s-welcome", 25], ["#s-consent", 27.2], ["#s-ready", 36.3], ["#s-calib-chest", 40.1], ["#s-calib-belly", 47.3], ["#s-calib-result", 52.5], ["#s-l1a", 57.5], ["#s-l1b", 68.5], ["#s-l1-end", 79.1], ["#s-l2a", 85.1], ["#s-l2b", 92.5], ["#s-l2-end", 103.5], ["#s-settings", 107.9], ["#still", 112.35], ["#s-kod", 123.35], ["#s-terminal", 129.35], ["#close", 138.35]].forEach(([id, at], i, all) => {
+        const prev = i ? all[i - 1][0] : "#s-hook-chest";
+        if (over.includes(prev) && !over.includes(id)) {
+          tl.set(id, { opacity: 1 }, at);
+          tl.fromTo(prev, { opacity: 1 }, { opacity: 0, duration: 0.35, ease: "none", immediateRender: false }, at);
+          return;
+        }
         show(id, at);
-        tl.set(i ? all[i - 1][0] : "#s-hook-chest", { opacity: 0 }, at + 0.35);
+        tl.set(prev, { opacity: 0 }, at + 0.35);
       });
-      tl.fromTo("#still img", { scale: 1 }, { scale: 1.08, duration: 12.55, ease: "none" }, 130.45);
+      // One second of the strip = 223 px (video/nyata.json: 1784 px for 8 s).
+      tl.fromTo("#s-real .waves img", { x: 0 }, { x: -2977.05, duration: 13.35, ease: "none" }, 12);
+      [["#s-terminal", 129.35]].forEach(([id, at]) => document.querySelectorAll(id + " .tl").forEach((l) => tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.15, ease: "none" }, at + +l.dataset.pada)));
+      tl.fromTo("#still img", { scale: 1 }, { scale: 1.08, duration: 11.35, ease: "none" }, 112.35);
       document.querySelectorAll(".cap").forEach((c) => {
         const s = c.firstElementChild, st = +c.dataset.start, du = +c.dataset.duration;
         tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: 0.08, ease: "none" }, st);

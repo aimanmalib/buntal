@@ -71,6 +71,8 @@ async function play(steps) {
     } else if (s.wait) await sleep(s.wait);
     else if (s.press) await page.keyboard.press(s.press);
     else if (s.focus) await page.locator(s.focus).focus();
+    // click also reaches a button the app keeps hidden (video/nyata.json opens a level a short clip could not reach).
+    else if (s.click) await page.locator(s.click).evaluate((b) => b.click());
     else if (s.until) {
       // soft: the take goes on when the screen never comes (a tape that ends before the round does).
       const seen = page.locator(s.until).first().waitFor({ state: 'attached', timeout: s.ms });

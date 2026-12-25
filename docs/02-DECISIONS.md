@@ -633,3 +633,19 @@ time, with my own clip from 15 December as Chromium's fake camera, and it hit tw
 - One try with a 75% picture inside a border brought nothing back that was lost, so the app adds no border.
 - The end-to-end tests replace the check's answer and use the simulator's fault key: no SDK, no camera, no network in CI.
 Rollback: revert this commit; a blocked check then ends live play again.
+
+## D39 · The fallback film shows real signals from my own short clip · 25 Dec 2026
+
+The contest asks for a video that shows the SDK and its signals in action, and the fallback film was a simulation from end to
+end. This changes the film of D23 to D25; the variant-B film (D37) still replaces it when a longer clip arrives.
+- From 0:12 to 0:25 the film shows my own clip of 15 December beside the real app replaying the SDK tape of that clip.
+  Clip, app and wave strip share the clip's clock. The strip draws `upperTrace`, `lowerTrace` and `face.talking` as they came
+  from the SDK. Buntal drifts a little, then the talking signal pauses the game while I speak.
+- The clip lasts 14.7 seconds. Calibration needs six breaths, so the take opens Firefly Bend straight from Ready, and the
+  film says that on screen. It is labelled as a file-mode recording and gives no breathing rate and no accuracy number.
+- The picture is cut below the chin and the clip has no sound. The crop box, the clip, the tape and the drawn waves stay out of
+  the repo; `video/nyata.mjs` builds the three working files from them and refuses a take that missed the clip's start.
+- The metrics code and the terminal lines are drawn from the same source as in the variant-B film, and a test keeps the
+  template equal to it. The film is now 148 seconds; the simulator's own talking shot is gone, since the real one shows it.
+- `video/b.sh` and `video/nyata.mjs` build the app before they record, so an old build cannot be in the film.
+Rollback: revert this commit and render again; the simulation-only film comes back.

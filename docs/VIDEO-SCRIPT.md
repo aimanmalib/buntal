@@ -9,8 +9,11 @@ exists in time, the fallback is a replay of a recorded session in file mode, lab
 on screen for its whole length. A simulator take, if used, is labelled "Simulation".
 
 The simulator cut is built in `video/`: `video/take.json` drives the app from the keyboard, `video/record.mjs` records
-it, `video/skrip.json` holds its narration (the lines below, adjusted to say it is a simulation) and
-`video/index.tmpl` places the cuts. It carries no app sound, since the take is captured without an audio device.
+it, `video/skrip.json` holds its narration and `video/index.tmpl` places the cuts. It carries no app sound, since the take
+is captured without an audio device. From 0:12 to 0:25 it shows real signals: my own 14 second clip from 15 December,
+chin to waist, beside the real app playing on what the SDK read from it (`video/nyata.mjs`). That part has its own label,
+"My own clip from 15 December, processed by the SmartSpectra SDK in file mode", and everything else in the app window is
+labelled as a simulation. The metrics code and the two commands to try it come before the close.
 
 The cut from my own clip is built in `video/b/` with one command, `video/b.sh`. It replays the clip's SDK tape in the real
 app, with the label "My own recording, processed by the SmartSpectra SDK in file mode, replayed at 1×" for as long as the

@@ -142,6 +142,26 @@ export function placeVoices(suara, lengths, gap, tempoh) {
   });
 }
 
+/** Stretches of face.talking = true as [start, end] clip seconds, straight from the samples (no smoothing). A stretch
+ * runs to the next sample that says no, or over `gap` seconds without any sample ends at the last yes. */
+export function talkRuns(events, fromS, gap = 0.5) {
+  const samples = events.filter((e) => e.k === 'metrics').flatMap((e) => e.talking ?? []).sort((x, y) => x.t - y.t);
+  const runs = [];
+  let open = null;
+  let prev = null;
+  for (const { t, d } of samples) {
+    const s = t / 1e6 - fromS;
+    if (open !== null && (!d || s - prev > gap)) {
+      runs.push([open, s - prev > gap ? prev : s]);
+      open = null;
+    }
+    if (d) open ??= s;
+    prev = s;
+  }
+  if (open !== null) runs.push([open, prev]);
+  return runs;
+}
+
 /** Two SVG paths (upper, lower trace) on the clip clock: x = (k - from) * px per second, each lane scaled to its 95th percentile. */
 export function wavePaths(events, fromS, windowS, width, height) {
   const pps = width / windowS;

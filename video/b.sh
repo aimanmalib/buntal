@@ -5,7 +5,7 @@
 # clip.json lives outside this repo and holds what belongs to this clip: seconds, crop, shots, label, H1 numbers
 # (video/b/papan.mjs merges it over papan.json; klip.potong must be in it).
 # A take the machine was too busy for is recorded once more by itself.
-# Steps: settings (papan.mjs) -> clip + tape on the clip's clock (pita.mjs) -> app take in tape mode under Xvfb
+# Steps: settings (papan.mjs) -> clip + tape on the clip's clock (pita.mjs) -> a fresh build and the app take in tape mode under Xvfb
 # (record.mjs + b/take.json) -> stage (bina.mjs) -> narration (pakej video suara, unchanged lines come from its cache;
 # suara.mjs keeps lines apart) -> index.html (pakej video bina) -> render off this machine (render.sh) -> loudness and
 # checks (pakej video akhir) -> captions (srt.mjs) -> GIF (gif.mjs) -> <work>/film.mp4 + film.srt + hook.gif.
@@ -27,6 +27,8 @@ if kept pita "$pkey"; then stamp "pita (kept)"; else
 fi
 tkey="$({ echo "$pkey"; cat "$here/record.mjs" "$work/take.json"; git -C "$root" rev-parse HEAD:src HEAD:config; } | hash)"
 record() {
+  # dist/ is what gets recorded, so it is built from this checkout first: an old build must never be in the film.
+  stamp build; (cd "$root" && npm run --silent build)
   stamp take
   BUNTAL_TAPE="$work/pita/pita.jsonl" ~/ops/autopilot/bin/ujian-pelayar.sh xvfb-run -a -s "-screen 0 1280x800x24" \
     node "$here/record.mjs" "$work/take" "$work/take.json" > "$work/take.log" 2>&1 || { tail -5 "$work/take.log"; return 1; }
