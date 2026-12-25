@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const post = readFileSync('docs/hantar/POST.md', 'utf8');
@@ -29,5 +29,27 @@ describe('challenge post', () => {
     const png = readFileSync('docs/media/cover.png');
     expect(png.subarray(1, 4).toString()).toBe('PNG');
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1000, 420]);
+  });
+
+  it('has no slot left to fill', () => {
+    expect(post).not.toMatch(/\[\[|\]\]|YOUTUBE_URL|COVER_IMAGE_URL/);
+  });
+
+  it('takes its measured numbers from MEASUREMENTS', () => {
+    const doc = readFileSync('docs/MEASUREMENTS.md', 'utf8');
+    const total = /Total so far: (\d+) runs, ([\d.]+) min/.exec(doc);
+    expect(total, 'H7 total line').not.toBeNull();
+    expect(post).toContain(`${total![1]} runs, ${total![2]} minutes of video`);
+    const h2 = /raw belly rise to fish height rise \| (\d+) ms \| (\d+) ms \| (\d+) breaths/.exec(doc);
+    expect(h2, 'H2 fish row').not.toBeNull();
+    expect(post).toContain(`median ${h2![1]} ms, p90 ${h2![2]} ms, ${h2![3]} breaths`);
+  });
+
+  it('uses the media and the browser page that are in the repo', () => {
+    const own = [...post.matchAll(/raw\.githubusercontent\.com\/aimanmalib\/buntal\/main\/([\w./-]+)/g)].map((m) => m[1]!);
+    expect(own).toEqual(expect.arrayContaining(['docs/media/cover.png', 'docs/media/hook.gif']));
+    for (const f of own) expect(existsSync(f), f).toBe(true);
+    const page = /https:\/\/aimanmalib\.github\.io\/buntal\/([\w/-]+)\//.exec(post);
+    if (page) expect(existsSync(`docs/${page[1]}/index.html`), page[0]).toBe(true);
   });
 });

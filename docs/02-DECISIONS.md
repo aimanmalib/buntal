@@ -665,3 +665,15 @@ phone too, before they clone anything.
 - Addresses and page texts for the social card are in `config/web.json`.
 - Hold buttons let go when the page loses focus. Sound starts on the first tap, since phone browsers allow it only there.
 Rollback: delete `docs/play`, `docs/.nojekyll`, `src/web`, `scripts/web-build.mjs` and the README line.
+
+## D41 · The post says what exists today · 25 Dec 2026
+
+`docs/hantar/POST.md` is now complete, with no slot left. It describes the 148 second film of D39: my own clip from
+15 December in file mode from 0:12 to 0:25, and simulation for the rest. The first row of the results table says "not
+measured yet" for chest against belly on a real person.
+- The picture in the text is still the simulation, and its caption says so.
+- The Demo section links the browser simulation (D40). That address answers once GitHub Pages is on.
+- `tests/post.test.ts` fails on a leftover slot, on a run count or delay that differs from `docs/MEASUREMENTS.md`, and on a
+  picture or page that is not in the repo.
+- If a guided clip arrives, only the footage text and the measured rows change.
+Rollback: revert this commit; the earlier draft with open slots comes back.
