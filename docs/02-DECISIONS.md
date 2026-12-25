@@ -718,3 +718,17 @@ Rollback: revert this commit; the 11 slide deck comes back.
 - `tests/release.test.ts` fails when package, lock file, changelog, README zip name or checksum disagree.
 Replaces: the 1.0.0 draft release in D21.
 Rollback: delete the release and the tag, set the version back to 1.0.1.
+
+## D45 · The post says what other entries do, from their own posts · 25 Dec 2026
+
+The gallery was read again before handing in: 139 posts with the tag `presagechallenge` since 9 December, full text, found
+through two list pages that do not return the same posts.
+- The post said "Two other entries this round also read both waves". That was wrong. More than ten posts list both the
+  chest and the abdomen wave. Most draw them, pick the clearer one or blend them.
+- Two posts compare the waves with each other: CareBridge (a balance ratio on a chart) and Breath Map (a belly share, and a
+  breathing game with a star for a belly-led breath). In their public code both use fixed limits. The difference the
+  post claims is now against those two only: Buntal sets the line for each player, and says so when it cannot.
+- This replaces the gallery note in D18, "None plays a game from the split". Breath Map, posted on 22 December, does.
+- README and deck said the belly instruction is "the most common there is" and that most people cannot tell. There is no
+  source for either, so both now say what the post says: very common, and hard to tell from the inside.
+Rollback: revert this commit and build the deck again.

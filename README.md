@@ -16,7 +16,7 @@ Built for the Join the Presage SmartSpectra SDK Challenge: Round Two! $3,000 in 
 
 ## What it is
 
-"Breathe into your belly" is the most common breathing instruction there is. Most people cannot tell whether they are
+"Breathe into your belly" is a very common breathing instruction, and it is hard to tell from the inside whether you are
 doing it. A breathing app plays an animation and hopes. A chest strap measures one place. A microphone hears air, not
 which part of you moved.
 

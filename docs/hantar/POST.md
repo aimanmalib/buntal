@@ -29,7 +29,7 @@ There are two levels. In Level 1 a belly breath lifts Buntal toward the glowing 
 
 The pass line for the first row is 80% of breaths on the right side and a belly share gap of 0.10. I committed it on 18 December (`63eae3a`), before any recording for that test existed. The method for every row is in `docs/MEASUREMENTS.md`.
 
-Two other entries this round also read both waves. CareBridge charts them, and Breath Map has a game where a lantern glows by which one led. Buntal does one thing differently: it sets the line between the two for each player, makes that line the rule of Level 1, and says so when your breaths do not separate.
+Other entries this round read both waves too, and some compare them. CareBridge charts the balance between them, and Breath Map has a breathing game that gives a star when the belly leads. Buntal does one thing differently from those two: it sets the line between the two for each player, makes that line the rule of Level 1, and says so when your breaths do not separate.
 
 ## Demo
 
