@@ -1,10 +1,11 @@
 // S2 Ready & framing (PRD 4.1). Live: device readiness check first (before the camera opens), API key entry when none
-// is saved, then the camera preview with the head and waistline guide. Every mode: the two gate meters (steady picture,
+// is saved (a blocked check is a warning with a way on), then the camera preview with the head and waistline guide. Every mode: the two gate meters (steady picture,
 // flowing belly wave), the ValidationStatus message, the waistline hint, and the live two-wave strip. When the belly stays
 // out of the picture while the chest wave flows, Firefly Bend is offered on the chest wave alone.
 import { GUIDE } from '../art';
 import { button, h, setText, translate } from '../dom';
 import { createWaveStrip, type WaveStrip } from '../wave';
+import { haltCause } from '../../core/halt';
 import type { SessionUpdate } from '../session';
 import type { AppContext, Screen } from './context';
 
@@ -58,6 +59,10 @@ export function readyScreen(ctx: AppContext): Screen {
   const go = button('ready-go', 'ready.continue', 'primary');
   const chestOnly = button('ready-chest-only', 'ready.playChestOnly', 'primary');
   chestOnly.hidden = true;
+  const anyway = button('ready-anyway', 'ready.openAnyway', 'primary');
+  anyway.hidden = true;
+  const retry = button('ready-retry', 'halt.retry', 'primary');
+  retry.hidden = true;
   const trySim = button('ready-try-sim', 'welcome.trySim', 'secondary');
   const el = h(
     'section',
@@ -72,13 +77,15 @@ export function readyScreen(ctx: AppContext): Screen {
       keyForm,
       h('div', { class: 'meters' }, steady.el, flow.el),
       status,
-      h('div', { class: 'actions' }, go, chestOnly, trySim),
+      h('div', { class: 'actions' }, go, chestOnly, anyway, retry, trySim),
     ),
   );
   let wave: WaveStrip | null = null;
   let token = 0;
+  let lastError: number | null = null;
   go.addEventListener('click', () => ctx.go('calib'));
   chestOnly.addEventListener('click', () => ctx.go('l2'));
+  retry.addEventListener('click', () => ctx.go('ready'));
   trySim.addEventListener('click', async () => {
     await ctx.stopSession();
     ctx.setMode('sim');
@@ -104,13 +111,26 @@ export function readyScreen(ctx: AppContext): Screen {
     else if (focused && !go.disabled) go.focus();
   }
 
+  /** The input ended with an error: say which one, and offer a fresh start (the camera opens only on the player's yes). */
+  function failed(): void {
+    const cause = haltCause(ctx.cfg, lastError);
+    if (cause) setText(status, `halt.cause.${cause}`, { code: lastError ?? '' });
+    else setText(status, 'source.error.live-failed');
+    go.hidden = true;
+    retry.hidden = false;
+    trySim.hidden = ctx.mode() === 'sim';
+    retry.focus();
+  }
+
   function update(u: SessionUpdate): void {
+    if (u.event.k === 'error') lastError = u.event.code;
     offerChestOnly(u.ready.chestOnlyOffer);
     wave?.push(u.frames);
     show(steady, u.ready.okS, r.validationOkSeconds);
     show(flow, u.ready.flowingS, r.lowerTraceFlowingSeconds);
-    if (u.event.k === 'end') setText(status, u.event.reason === 'error' ? 'source.error.live-failed' : 'ready.ended');
-    else if (u.ready.chestOnlyOffer) setText(status, 'ready.chestOnly');
+    if (u.event.k === 'end') return u.event.reason === 'error' ? failed() : setText(status, 'ready.ended');
+    if (u.event.k === 'error') return;
+    if (u.ready.chestOnlyOffer) setText(status, 'ready.chestOnly');
     else if (u.ready.waistMissing) setText(status, 'ready.waistMissing');
     else if (u.ready.code !== null && u.ready.code !== 0) setText(status, `validation.${u.ready.code}`);
     else setText(status, u.ready.passed ? 'ready.passed' : 'ready.watching');
@@ -120,7 +140,28 @@ export function readyScreen(ctx: AppContext): Screen {
     }
   }
 
-  /** Live: key, then readiness, then camera. Returns false when the session must not start. */
+  /** A blocked check is not the last word: it opens a camera of its own in the main process, while play uses the camera
+   * the window opens. So the player may go on, and the camera stays off until they say so. */
+  async function askAnyway(): Promise<void> {
+    setText(status, 'ready.cameraOff');
+    go.hidden = true;
+    anyway.hidden = trySim.hidden = false;
+    anyway.focus();
+    await new Promise<void>((resolve) => {
+      anyway.onclick = () => resolve();
+    });
+    closeAnyway();
+    trySim.hidden = true;
+    setText(status, 'ready.starting');
+  }
+
+  function closeAnyway(): void {
+    anyway.onclick = null;
+    anyway.hidden = true;
+    go.hidden = false;
+  }
+
+  /** Live: key, then readiness, then camera. Returns false when the player left this screen on the way. */
   async function prepareLive(my: number): Promise<boolean> {
     if ((await ctx.bridge.key.status()) === 'none') {
       keyForm.hidden = false;
@@ -143,7 +184,8 @@ export function readyScreen(ctx: AppContext): Screen {
     const warn = (r.warnVerdicts as string[]).includes(res.verdict);
     if (warn) setText(check, `ready.${res.verdict}`, { reason: res.reason });
     check.hidden = !warn;
-    return res.verdict !== 'blocked';
+    if (res.verdict === 'blocked') await askAnyway();
+    return my === token;
   }
 
   return {
@@ -155,6 +197,9 @@ export function readyScreen(ctx: AppContext): Screen {
       const live = ctx.mode() === 'live';
       go.disabled = true;
       offerChestOnly(false);
+      closeAnyway();
+      retry.hidden = true;
+      lastError = null;
       trySim.hidden = true;
       keyForm.hidden = true;
       check.hidden = !live;
@@ -166,16 +211,11 @@ export function readyScreen(ctx: AppContext): Screen {
       show(flow, 0, r.lowerTraceFlowingSeconds);
       setText(status, 'ready.starting');
       translate(el, ctx.lang());
-      if (live && !(await prepareLive(my))) {
-        if (my === token) {
-          trySim.hidden = false;
-          return trySim;
-        }
-        return null;
-      }
+      if (live && !(await prepareLive(my))) return null;
       const err = await ctx.startSession();
       if (my !== token) return null;
       if (err) {
+        if (!retry.hidden) return retry; // the error event already named the cause
         setText(status, err);
         trySim.hidden = ctx.mode() === 'sim';
         return trySim.hidden ? null : trySim;
@@ -189,7 +229,7 @@ export function readyScreen(ctx: AppContext): Screen {
     },
     leave() {
       token++;
-      keyForm.onsubmit = null;
+      keyForm.onsubmit = anyway.onclick = null;
       video.srcObject = null;
     },
   };

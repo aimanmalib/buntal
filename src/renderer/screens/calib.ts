@@ -3,6 +3,7 @@
 import { figure } from '../art';
 import { button, h, setText } from '../dom';
 import { createWaveStrip, type WaveStrip } from '../wave';
+import { haltCause } from '../../core/halt';
 import type { CalibProgress } from '../../core/calib-run';
 import type { AppContext, Screen } from './context';
 
@@ -47,6 +48,8 @@ export function calibScreen(ctx: AppContext): Screen {
   );
   let wave: WaveStrip | null = null;
   let shown = '';
+  let lastError: number | null = null;
+  let ended = false; // the input is gone: the second button leads back to Ready instead of a run that can't count
   let level: 'l1' | 'l2' = 'l2';
 
   function fill(list: HTMLElement, n: number): void {
@@ -86,12 +89,16 @@ export function calibScreen(ctx: AppContext): Screen {
     const s = ctx.session();
     if (!s) return;
     delete el.dataset.result;
+    ended = false;
+    lastError = null;
+    setText(redo, 'calib.redo');
     shown = '';
     render(s.startCalibration());
   }
 
   next.addEventListener('click', () => ctx.go(level));
   redo.addEventListener('click', () => {
+    if (ended) return void ctx.go('ready');
     begin();
     redo.focus();
   });
@@ -102,7 +109,14 @@ export function calibScreen(ctx: AppContext): Screen {
     update(u) {
       wave?.push(u.frames);
       if (u.calib) render(u.calib);
-      if (u.event.k === 'end' && !el.dataset.result) setText(instruction, 'ready.ended');
+      if (u.event.k === 'error') lastError = u.event.code;
+      if (u.event.k !== 'end') return;
+      ended = true;
+      setText(redo, 'halt.retry');
+      if (el.dataset.result) return;
+      const cause = u.event.reason === 'error' ? haltCause(ctx.cfg, lastError) : null;
+      setText(instruction, cause ? `halt.cause.${cause}` : 'ready.ended', { code: lastError ?? '' });
+      redo.focus();
     },
     enter() {
       wave ??= createWaveStrip(canvas, ctx.cfg.ui.waveSeconds, ctx.cfg.engine.resampleHz);

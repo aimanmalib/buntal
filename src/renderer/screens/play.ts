@@ -2,6 +2,7 @@
 // count, the breathing rate (stable readings only, PRD 4.3 step 7), the live two-wave strip, a caption line for what
 // just happened, Pause (button or P), and the end panel. Esc is not handled here: it stops the session everywhere.
 import type { Frame } from '../../core/breath';
+import { haltCause } from '../../core/halt';
 import { lostWave, SignalWatch, type LostWave, type PauseReason } from '../../core/game/common';
 import { TideTracker, type TideResult } from '../../core/tide';
 import { BUNTAL, SIGNAL_CUT } from '../art';
@@ -233,8 +234,7 @@ export function playShell(
   };
 
   function haltPlay(reason: 'complete' | 'error'): void {
-    const causes = ui.halt.causeByCode as Record<string, string>;
-    const cause = reason === 'complete' ? 'recording' : (causes[String(lastError)] ?? 'other');
+    const cause = reason === 'complete' ? 'recording' : (haltCause(ctx.cfg, lastError) ?? 'other');
     halted = true;
     player.stop();
     ctx.sound.quiet();

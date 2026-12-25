@@ -9,6 +9,11 @@ All notable changes to Buntal. Dates are UTC.
 - A wave lost mid-round is a pause with its name. The round clock stops until the wave is back.
 - A level that starts while its wave is already missing says so too. Before, it stood still without a reason.
 - Simulator: `BUNTAL_SIM_FAULT=belly-hidden` starts without a belly wave.
+- When the device check says this computer is blocked, Ready warns and offers "Open the camera anyway". Before, live play
+  ended there.
+- An SDK error on Ready or in calibration names its cause and offers Try again. Before, every error on Ready was blamed on
+  another app using the camera.
+- `scripts/live-fake-camera.mjs` runs the live path with a recorded clip as the camera.
 
 ## 1.0.1 · 2026-12-21
 

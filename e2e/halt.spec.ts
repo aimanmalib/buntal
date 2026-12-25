@@ -104,3 +104,36 @@ test('an SDK error mid-round stops play with a named cause, Try again starts a n
   await expect(page.locator('#app')).toHaveAttribute('data-screen', 'welcome');
   await app.close();
 });
+
+test('an SDK error on Ready or in calibration names the same cause and offers a fresh start', async () => {
+  test.setTimeout(120_000);
+  const env: Record<string, string> = { ...(process.env as Record<string, string>), BUNTAL_INPUT: 'sim', BUNTAL_SIM_FAULT: '14' };
+  delete env.SMARTSPECTRA_API_KEY;
+  const app = await electron.launch({ args: [root, '--no-sandbox'], cwd: root, env: withProfile(env) });
+  const page = await app.firstWindow();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.locator('#start')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#ready-status')).toHaveText(/Sit still/, { timeout: 15_000 });
+  await page.keyboard.press('x');
+  const retry = page.locator('#ready-retry');
+  await expect(page.locator('#ready-status')).toHaveText(/came too slowly/);
+  await expect(retry).toBeFocused();
+  await expect(page.locator('#ready-go')).toBeHidden();
+  await shot(page, 'ready-halt');
+
+  await retry.press('Enter');
+  await expect(retry).toBeHidden();
+  await expect(page.locator('#ready-go')).toBeEnabled({ timeout: 25_000 });
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'calib');
+  await page.keyboard.press('x');
+  await expect(page.locator('#calib-step')).toHaveText(/came too slowly/);
+  await expect(page.locator('#calib-redo')).toHaveText('Try again');
+  await shot(page, 'calib-halt');
+  await page.locator('#calib-redo').press('Enter');
+  await expect(page.locator('#app')).toHaveAttribute('data-screen', 'ready');
+  await expect(page.locator('#ready-go')).toBeEnabled({ timeout: 25_000 });
+  await app.close();
+});

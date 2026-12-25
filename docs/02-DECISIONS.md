@@ -617,3 +617,19 @@ After the tag only documents and `video/` may change, so a late clip must need s
 - `scripts/g1-analyse.mjs --segments <file>` reads the clip's own order (quiet, chest, belly, chest, belly) and prints
   right and total breaths per kind with the median belly share. Without the file the layout in `config/game.json` stands.
 Rollback: revert this commit; D28 describes the kit before it.
+
+## D38 · A blocked device check is a warning, and Ready names the SDK's error · 25 Dec 2026
+
+Supersedes the part of D11 where `blocked` stops the screen. `scripts/live-fake-camera.mjs` ran the live path for the first
+time, with my own clip from 15 December as Chromium's fake camera, and it hit two faults in the app.
+- The device check opens a camera of its own from the main process, while play uses the camera the window opens. The two
+  can disagree, and one "input unavailable" ended live play with nothing to press but the simulator. Ready now shows the
+  SDK's reason, says the camera is still off, and offers "Open the camera anyway". The camera opens only on that press.
+- The SDK then stopped with error 14 (frame rate too low). Ready blamed another app using the camera. The levels already
+  named causes from `ui.halt.causeByCode`; Ready and calibration now use the same table (`src/core/halt.ts`) and offer Try
+  again. In calibration the Redo button used to restart a run that could never count a breath.
+- The live round is not proven: this server cannot feed the SDK fast enough (`docs/MEASUREMENTS.md`, H3). Changing the
+  frame times to hide that would test something other than the app, so it was not done.
+- One try with a 75% picture inside a border brought nothing back that was lost, so the app adds no border.
+- The end-to-end tests replace the check's answer and use the simulator's fault key: no SDK, no camera, no network in CI.
+Rollback: revert this commit; a blocked check then ends live play again.

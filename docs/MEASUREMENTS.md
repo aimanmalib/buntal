@@ -52,6 +52,47 @@ has no GPU, so it ran the SDK at 0.47 x real time and packets queued up (median 
 session needs a frame every 33 ms or less. The same script reads a live session from Export log, so the owner's
 laptop try (K2) gives the full number. Status: **engine stage measured; full delay pending the K2 log.**
 
+## H3 · Live camera
+
+Status on a laptop webcam: **not measured.** It needs my first live session on the Windows laptop.
+
+What is measured is the live path run by a script, with a recorded clip as the camera (not a webcam session):
+`node scripts/live-fake-camera.mjs --video <clip> --out <new folder>` starts the real app in live mode on Linux, with
+Chromium's fake camera playing my own clip from 15 December (14.7 s, 406×720, looped). The script clicks through
+consent and the device check, then reads the app's own Export log.
+
+| | Run 7 (standard window) | Run 8 (no GPU emulation, small window, reduced motion) |
+|---|---|---|
+| Packets | 60 in 10.7 s | 75 in 9.5 s |
+| Chest and belly samples | 41 and 37 | 62 and 58 |
+| Talking readings | 28 | 39 |
+| Median time between chest samples | 198 ms (about 5 a second) | 107 ms (about 9 a second) |
+| Packets behind the picture at the end | 2.5 s | 0.4 s |
+| ValidationStatus | OK 28, frame rate too low 20 | OK 35, no face 1, frame rate too low 32 |
+| End | SDK error 14 | SDK error 14 |
+
+Error 14 is "SmartSpectra stopped because the frame rate stayed too low to measure reliably."
+
+What this shows: getUserMedia, the SDK in the window, its bridge to the main process and both breathing waves work
+together, and the app stops with the right reason when the SDK gives up. A live packet has the same fields as a file
+packet; talking often comes in a packet of its own. What it does not show: a round played live. The build server is
+shared, has no GPU and runs the SDK at about half speed (H2), so both runs ended on Ready before calibration.
+
+The device check that runs first (`checkDeviceReadiness`) answered "blocked: input unavailable" on this server, because
+it opens a camera of its own from the main process and the server has none. The app used to stop there (D38).
+
+### A border around the picture
+
+One try of the same clip in file mode, shrunk to 75% inside a plain border (run 9), against the full picture (run 5).
+
+| Picture | Frames in the clip | Chest samples | Belly samples | Belly per chest sample |
+|---|---|---|---|---|
+| Full (run 5) | 441 | 337 | 327 | 0.97 |
+| 75% with a border (run 9) | 441 | 403 | 397 | 0.99 |
+
+Both waves were there at full size, so there was no lost belly wave to bring back. One run each on a busy server does not
+separate the border from the load, so the app does not add one.
+
 ## H5 · Network
 
 Method: `bash scripts/measure-net.sh --video <clip> --key-file <.env> --out-dir <dir>` runs one file-mode session
@@ -99,7 +140,13 @@ One row per run of the real SDK. "Content" is the length of video the SDK proces
 | 3 | 2026-12-18 | file, 1x, Linux x64, under strace, fresh HOME and TMPDIR | same 180 s clip | 3.0 min | 390.6 s | complete, 0 errors; H5 DNS names, H6 files |
 | 4 | 2026-12-18 | same as run 3 | same 180 s clip | 1.1 min (65.8 s) | 340.3 s | SDK error 5 "A network error occurred" after 5 min of wall time; H5 addresses |
 
-Total so far: 4 runs, 8.1 min of content.
+| 5 | 2026-12-25 | file, 1x, Linux x64, plain Node | my own clip from 15 December, 14.7 s, 810×1440, 30 fps | 0.2 min | 64.8 s | complete, 0 errors |
+| 6 | 2026-12-25 | live, run by a script | same clip as the camera | none | about 8 s | device check only: "blocked", the app stopped there (D38) |
+| 7 | 2026-12-25 | live, run by a script | same clip as the camera | 0.1 min | 10.7 s | SDK error 14, H3 |
+| 8 | 2026-12-25 | live, run by a script | same clip as the camera | 0.2 min | 9.5 s | SDK error 14, H3 |
+| 9 | 2026-12-25 | file, 1x, Linux x64, plain Node | same clip at 75% inside a border | 0.2 min | 51.1 s | complete, 0 errors |
+
+Total so far: 9 runs, 8.9 min of content.
 
 ### Run 1 · what the SDK returned (stock clip S1)
 

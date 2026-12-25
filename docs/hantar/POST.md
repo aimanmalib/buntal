@@ -59,7 +59,7 @@ What has been measured, with the method for each in `docs/MEASUREMENTS.md`:
 - Chest against belly on a real person: on my own recording, [[n]] of [[N]] breaths landed on the right side of the line after a calibration of three and three. The belly share was [[x]] on belly breaths and [[y]] on chest breaths.
 - The game's own delay, from the belly wave rising to the fish rising: median 500 ms, p90 633 ms over 11 breaths.
 - During a session the SDK contacted one host, `cont-api.physiology.presagetech.com`, on port 443, and nothing else.
-- Building it took 4 real SDK runs, 8.1 minutes of video in total. Everything else ran on recorded signal tapes and a keyboard simulator, which kept the iteration off the API credits.
+- Building it took 9 real SDK runs, 8.9 minutes of video in total. Everything else ran on recorded signal tapes and a keyboard simulator, which kept the iteration off the API credits.
 
 What has not been measured: a live webcam session on Windows, the full camera-to-screen delay (the build server has no GPU and ran the SDK at 0.47 × real time, so it could only measure the game's own share), and anything on macOS.
 

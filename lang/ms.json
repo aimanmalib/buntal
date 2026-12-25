@@ -28,6 +28,8 @@
   "ready.playChestOnly": "Main Selekoh Kelip-Kelip dengan gelombang dada",
   "ready.blocked": "Komputer ini tidak dapat menjalankan bacaan kamera sekarang: {reason}",
   "ready.limited": "Komputer ini mungkin sukar menjalankan bacaan kamera: {reason}",
+  "ready.cameraOff": "Kamera masih dimatikan. Kau boleh membukanya dan lihat sama ada bacaan bermula.",
+  "ready.openAnyway": "Buka kamera juga",
   "calib.chest": "3 nafas dada. Biar dada naik, perut kekal diam.",
   "calib.belly": "3 nafas perut. Biar perut menolak ke depan.",
   "calib.pass": "Kamera kau boleh membezakan keduanya (beza {d}).",

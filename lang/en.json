@@ -28,6 +28,8 @@
   "ready.playChestOnly": "Play Firefly Bend with my chest wave",
   "ready.blocked": "This computer can't run the camera reading right now: {reason}",
   "ready.limited": "This computer may struggle with the camera reading: {reason}",
+  "ready.cameraOff": "The camera is still off. You can open it and see if the reading starts.",
+  "ready.openAnyway": "Open the camera anyway",
   "calib.chest": "3 chest breaths. Let your chest rise, keep your belly still.",
   "calib.belly": "3 belly breaths. Let your belly push out.",
   "calib.pass": "Your camera can tell these apart (difference {d}).",

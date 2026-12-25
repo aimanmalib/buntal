@@ -125,8 +125,9 @@ Every number here comes from [the measurements file](docs/MEASUREMENTS.md), whic
 | Delay the game adds, belly wave rising to fish rising (H2) | median 500 ms, p90 633 ms, 11 breaths. Target was 1.0 s or less |
 | Hosts contacted during a session (H5) | one: `cont-api.physiology.presagetech.com`, port 443 |
 | Files left on the computer (H6) | SDK text logs of 348 to 540 bytes in temp, an empty SDK cache folder. Buntal writes nothing during a session |
-| Real SDK runs while building (H7) | 4 runs, 8.1 minutes of video. Everything else ran on recorded tapes and the simulator |
+| Real SDK runs while building (H7) | 9 runs, 8.9 minutes of video. Everything else ran on recorded tapes and the simulator |
 | Belly and chest separate on a real person (H1) | pending: needs my guided clip |
+| Live path run by a script, with a recorded clip as the camera (H3) | both waves reach the app; the build server is too slow, so the SDK stops after about 10 s with error 14 and the app says why |
 | Stability on my Windows laptop (H3) | pending: needs my first Windows session log |
 
 Tests:
@@ -137,7 +138,7 @@ Tests:
   requested or telemetry is turned on), key storage, the log export (no key, no images) and colour contrast at 4.5:1.
 - `npm run gate` adds the build and end-to-end tests with Playwright driving the real Electron app in simulation:
   every screen by keyboard alone, both levels to their end panel, the recorder writing a playable video, an input that
-  ends mid-round, a belly or chest wave that goes missing, and no sideways overflow at the smallest window (1024 × 640).
+  ends mid-round or before it, a blocked device check, a belly or chest wave that goes missing, and no sideways overflow at the smallest window (1024 × 640).
 
 ## Judging criteria
 
@@ -155,7 +156,9 @@ Tests:
 - **The full delay on a laptop is not measured yet.** The build server has no GPU and ran the SDK at 0.47 × real time,
   so it only measured the game's own share of the delay.
 - **The live camera on Windows is not proven yet.** The Windows zip boots and the simulator plays; the first live
-  session on my laptop is next.
+  session on my laptop is next. A script has run the live path on Linux with a recorded clip as the camera. Chest and
+  belly waves arrived, but the server gave the SDK only about 9 readings a second, so it stopped with error 14 before
+  calibration. No round has been played live yet.
 - **Belly mode needs your waist in the picture.** If the camera sees only your chest, Belly is off and Firefly Bend plays
   on the chest wave alone. Belly breaths are then not counted. So far this has run in the simulator only.
 - macOS is untested. The Windows build is unsigned.
@@ -172,7 +175,7 @@ src/main/      Electron main: key store, recorder, log export, card save
 src/renderer/  screens (DOM), estuary (canvas), sound (WebAudio)
 config/        game.json (every threshold and timing), banned-words.json
 lang/          en.json, ms.json
-scripts/       measurement scripts (H1, H2, H5), Windows build, banned-claims gate
+scripts/       measurement scripts (H1, H2, H3, H5), Windows build, banned-claims gate
 docs/          decisions, measurements, consent
 ```
 
