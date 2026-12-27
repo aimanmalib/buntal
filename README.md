@@ -124,6 +124,9 @@ measured, kept and deleted, is in [the consent document](docs/CONSENT.md).
 
 Every number here comes from [the measurements file](docs/MEASUREMENTS.md), which says how each was measured.
 
+<p align="center"><img src="docs/media/sdk-clip.gif" width="640" alt="My own clip beside the app: the chest wave, the belly wave and the talking flag come from the SmartSpectra SDK"><br>
+<i>Real SDK output from my own clip of 15 December, in file mode. The game pauses because I am talking.</i></p>
+
 | What | Result |
 |---|---|
 | My own 14.7 s clip through the SDK in file mode (run 5) | 337 chest and 327 belly samples from 441 frames, 0 errors. Too short to calibrate, so it gives no accuracy number |

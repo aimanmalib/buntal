@@ -745,3 +745,14 @@ The result table in the post began with "not measured yet", so the first thing a
   `docs/MEASUREMENTS.md`), both ended by SDK error 14. It is not called a live session.
 - No number is new. All of them were in `docs/MEASUREMENTS.md` already. App, tests and deck do not change.
 Rollback: revert this commit.
+
+## D47 · A moving picture of the real SDK output comes first · 27 Dec 2026
+
+The first picture in the post was the simulation. The real SDK output was only inside the video and in the numbers.
+- `docs/media/sdk-clip.gif` is now the first picture in the post, and it sits above the result table in the README. It shows
+  my own clip of 15 December beside the app, with the chest wave, the belly wave and the talking signal from run 5.
+- It is cut from the demo video, 13.1 s to 24.8 s, at 640 px and 12 frames a second. The cut leaves out the fades at both
+  ends, where the label "Simulation" shows over the clip. The label for the clip is on screen in every frame, and the
+  picture is cropped below my face.
+- It is file mode, and the label and caption say so. No new SDK run and no new number.
+Rollback: delete the file and the picture with its caption in the post and the README.

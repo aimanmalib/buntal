@@ -16,6 +16,10 @@ Buntal is the Malay word for pufferfish. It is also a small desktop game with on
 
 There are two levels. In Level 1 a belly breath lifts Buntal toward the glowing plankton and a chest breath gets a hiccup. Level 2, "Firefly Bend", is a river in a Malaysian mangrove estuary at dusk. The current only flows while you breathe out, so a long slow breath out carries him further than a sharp one.
 
+![My own clip beside the app: the chest wave, the belly wave and the talking flag come from the SmartSpectra SDK](https://raw.githubusercontent.com/aimanmalib/buntal/main/docs/media/sdk-clip.gif)
+
+*Real SDK output from my own clip of 15 December, in file mode. The game pauses because I am talking.*
+
 ![A chest breath makes Buntal hiccup and stay down, then a belly breath lifts him toward the plankton](https://raw.githubusercontent.com/aimanmalib/buntal/main/docs/media/hook.gif)
 
 *Simulation: the C and B keys stand in for a chest breath and a belly breath.*
