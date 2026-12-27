@@ -126,14 +126,14 @@ Every number here comes from [the measurements file](docs/MEASUREMENTS.md), whic
 
 | What | Result |
 |---|---|
+| My own 14.7 s clip through the SDK in file mode (run 5) | 337 chest and 327 belly samples from 441 frames, 0 errors. Too short to calibrate, so it gives no accuracy number |
 | Delay the game adds, belly wave rising to fish rising (H2) | median 500 ms, p90 633 ms, 11 breaths. Target was 1.0 s or less |
 | Hosts contacted during a session (H5) | one: `cont-api.physiology.presagetech.com`, port 443 |
 | Files left on the computer (H6) | SDK text logs of 348 to 540 bytes in temp, an empty SDK cache folder. Buntal writes nothing during a session |
 | Real SDK runs while building (H7) | 9 runs, 8.9 minutes of video. Everything else ran on recorded tapes and the simulator |
-| My own 14.7 s clip through the SDK in file mode (run 5) | 337 chest and 327 belly samples from 441 frames, 0 errors. Too short to calibrate, so it gives no accuracy number |
-| Belly and chest separate on a real person (H1) | pending: needs my guided clip |
 | Live path run by a script, with a recorded clip as the camera (H3) | both waves reach the app; the build server is too slow, so the SDK stops after about 10 s with error 14 and the app says why |
 | Stability on my Windows laptop (H3) | pending: needs my first Windows session log |
+| Belly and chest separate on a real person (H1) | pending: needs my guided clip |
 
 Tests:
 

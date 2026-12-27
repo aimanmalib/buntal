@@ -22,12 +22,13 @@ There are two levels. In Level 1 a belly breath lifts Buntal toward the glowing 
 
 | Question | Measured result |
 |---|---|
-| Do chest and belly breaths separate on a real person? | not measured yet. The engine passes on synthetic waves only |
+| Does the SDK return both waves from one camera? | yes, on my own 15 December clip: 337 chest samples and 327 belly samples from 441 frames |
 | How much delay does the game add, belly wave to fish? | median 500 ms, p90 633 ms, 11 breaths |
 | Who does the SDK talk to during a session? | one host, `cont-api.physiology.presagetech.com`, port 443 |
 | How many real SDK runs did building it take? | 9 runs, 8.9 minutes of video. The rest ran on recorded tapes and a simulator |
+| Do chest and belly breaths separate on a real person? | not measured yet. That clip is 14.7 seconds, too short to calibrate on |
 
-The pass line for the first row is 80% of breaths on the right side and a belly share gap of 0.10. I committed it on 18 December (`63eae3a`), before any recording for that test existed. The method for every row is in `docs/MEASUREMENTS.md`.
+The pass line for the last row is 80% of breaths on the right side and a belly share gap of 0.10. I committed it on 18 December (`63eae3a`), before any recording for that test existed. The method for every row is in `docs/MEASUREMENTS.md`.
 
 Other entries this round read both waves too, and some compare them. CareBridge charts the balance between them, and Breath Map has a breathing game that gives a star when the belly leads. Buntal does one thing differently from those two: it sets the line between the two for each player, makes that line the rule of Level 1, and says so when your breaths do not separate.
 
@@ -37,7 +38,9 @@ Other entries this round read both waves too, and some compare them. CareBridge 
 
 Two kinds of footage are in this video, and each is labelled on screen. From 0:12 to 0:25 you see my own clip from 15 December, processed by the SmartSpectra SDK in file mode, beside the app replaying the SDK's output. The chest wave, the belly wave and the talking signal there are real, and the game pauses because I am talking. That clip is under 15 seconds, too short for calibration, so it gives no accuracy number.
 
-The rest is simulation mode: the C and B keys stand in for a chest breath and a belly breath. None of it is a live webcam session.
+The rest is simulation mode: the C and B keys stand in for a chest breath and a belly breath, and the label on screen says so the whole time. A full round played at a live webcam is not in this video.
+
+The live camera path has run end to end by script, with that same clip as the camera. The SDK in the app window returned both waves, 60 packets in 10.7 seconds and then 75 in 9.5, before it stopped with error 14 because the build server could not keep the frame rate up. Both runs are in `docs/MEASUREMENTS.md`.
 
 You can also try it with no camera and no API key. [Play the simulation in your browser](https://aimanmalib.github.io/buntal/play/), on a phone or a laptop, with hold buttons for the two breaths. Or clone the repo, run `npm ci` and `npm run sim`, then hold B for a belly breath and C for a chest breath. The README has a five minute test for judges and a Windows build.
 

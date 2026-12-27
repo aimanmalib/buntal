@@ -732,3 +732,16 @@ through two list pages that do not return the same posts.
 - README and deck said the belly instruction is "the most common there is" and that most people cannot tell. There is no
   source for either, so both now say what the post says: very common, and hard to tell from the inside.
 Rollback: revert this commit and build the deck again.
+
+## D46 · The post and the README open with what is measured · 27 Dec 2026
+
+The result table in the post began with "not measured yet", so the first thing a reader met was the gap.
+- First row now: the SDK returns both waves from one camera, on my own 15 December clip (run 5: 337 chest and 327 belly samples
+  from 441 frames). The row on chest against belly stays, word for word as open, at the end of the table. It says why:
+  the clip is 14.7 seconds, too short to calibrate on. The README table has the same order.
+- The Demo section names what is missing exactly: a full round played at a live webcam is not in the video. That replaces
+  "None of it is a live webcam session".
+- A new paragraph says what the live path has done: two runs by script with the same clip as the camera (runs 7 and 8 in
+  `docs/MEASUREMENTS.md`), both ended by SDK error 14. It is not called a live session.
+- No number is new. All of them were in `docs/MEASUREMENTS.md` already. App, tests and deck do not change.
+Rollback: revert this commit.
