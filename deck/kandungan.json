@@ -19,6 +19,7 @@
       "lead": "A pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.",
       "kaki": [
         "Video, 148 s: https://youtu.be/Y41pw8I2V7o",
+        "Code: https://github.com/aimanmalib/buntal",
         "https://aimanmalib.com",
         "Aiman Malib, Malaysia. Solo build."
       ]
@@ -180,6 +181,9 @@
         {
           "teks": "No camera and no API key needed"
         }
+      ],
+      "kaki": [
+        "Or play the simulation in a browser: https://aimanmalib.github.io/buntal/play/"
       ]
     },
     {
@@ -206,6 +210,9 @@
           "nama": "Tune from real tapes",
           "buka": "Set the thresholds in config/game.json from real sessions."
         }
+      ],
+      "kaki": [
+        "Code and setup steps: https://github.com/aimanmalib/buntal"
       ]
     }
   ]

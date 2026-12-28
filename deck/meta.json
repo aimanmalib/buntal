@@ -1,12 +1,19 @@
 [
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nBUNTAL\n\nA pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.\n\nVideo, 148 s: https://youtu.be/Y41pw8I2V7o\n\nhttps://aimanmalib.com\n\nAiman Malib, Malaysia. Solo build.",
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nBUNTAL\n\nA pufferfish that only puffs up when you breathe with your belly. A desktop game built on the SmartSpectra SDK.\n\nVideo, 148 s: https://youtu.be/Y41pw8I2V7o\n\nCode: https://github.com/aimanmalib/buntal\n\nhttps://aimanmalib.com\n\nAiman Malib, Malaysia. Solo build.",
   "links": [
    {
     "href": "https://youtu.be/Y41pw8I2V7o",
     "x": 355.15625,
-    "y": 821.828125,
+    "y": 777.4375,
     "w": 438.296875,
+    "h": 33
+   },
+   {
+    "href": "https://github.com/aimanmalib/buntal",
+    "x": 229.921875,
+    "y": 821.828125,
+    "w": 563.53125,
     "h": 33
    },
    {
@@ -55,11 +62,27 @@
   "links": []
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTRY IT WITHOUT A CAMERA\nnpm ci && npm run sim\nHold B for a belly breath and Buntal rises\nHold C for a chest breath and he hiccups\nHold T to talk and play pauses\nNo camera and no API key needed",
-  "links": []
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nUSABILITY AND USER EXPERIENCE\nTRY IT WITHOUT A CAMERA\nnpm ci && npm run sim\nHold B for a belly breath and Buntal rises\nHold C for a chest breath and he hiccups\nHold T to talk and play pauses\nNo camera and no API key needed\n\nOr play the simulation in a browser: https://aimanmalib.github.io/buntal/play/",
+  "links": [
+   {
+    "href": "https://aimanmalib.github.io/buntal/play/",
+    "x": 715.1875,
+    "y": 910.609375,
+    "w": 641.796875,
+    "h": 33
+   }
+  ]
  },
  {
-  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nWHAT'S NEXT\nMeasure on a real person\nRun my guided clip through the analysis script and publish the result.\nFirst live Windows session\nPlay on my own laptop and read the stability log.\nTune from real tapes\nSet the thresholds in config/game.json from real sessions.\nWORKS\nBoth levels play to the end in the simulator, on the keyboard or in a browser page.\nThe live path passes both waves from the SDK to the app, run by a script with my clip as the camera.\nKNOWN LIMITS\nWhether chest and belly separate well on a real body is not measured yet. Both levels are on the menu, and calibration sends you to Level 2 when they do not.\nNo round has been played live yet. The live camera on Windows is not proven, and macOS is untested.",
-  "links": []
+  "text": "JOIN THE PRESAGE SMARTSPECTRA SDK CHALLENGE: ROUND TWO\nWHAT'S NEXT\nMeasure on a real person\nRun my guided clip through the analysis script and publish the result.\nFirst live Windows session\nPlay on my own laptop and read the stability log.\nTune from real tapes\nSet the thresholds in config/game.json from real sessions.\nWORKS\nBoth levels play to the end in the simulator, on the keyboard or in a browser page.\nThe live path passes both waves from the SDK to the app, run by a script with my clip as the camera.\nKNOWN LIMITS\nWhether chest and belly separate well on a real body is not measured yet. Both levels are on the menu, and calibration sends you to Level 2 when they do not.\nNo round has been played live yet. The live camera on Windows is not proven, and macOS is untested.\n\nCode and setup steps: https://github.com/aimanmalib/buntal",
+  "links": [
+   {
+    "href": "https://github.com/aimanmalib/buntal",
+    "x": 480.375,
+    "y": 910.609375,
+    "w": 563.53125,
+    "h": 33
+   }
+  ]
  }
 ]

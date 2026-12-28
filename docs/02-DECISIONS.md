@@ -756,3 +756,12 @@ The first picture in the post was the simulation. The real SDK output was only i
   picture is cropped below my face.
 - It is file mode, and the label and caption say so. No new SDK run and no new number.
 Rollback: delete the file and the picture with its caption in the post and the README.
+
+## D48 · The deck links the public repository and the browser simulation · 28 Dec 2026
+
+The repository and the simulation page are public now, so the deck can link them. The slide count and every number stay the same.
+- The cover and "What's next" link https://github.com/aimanmalib/buntal.
+- "Try it without a camera" links the simulation page, for a judge who does not want to install anything.
+- No clip of a guided session and no live laptop session arrived before the cut-off, so chest against belly on a real body
+  stays "not measured yet" in the post, the README and the deck.
+Rollback: revert this commit and build the deck again.
