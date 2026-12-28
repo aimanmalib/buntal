@@ -776,3 +776,18 @@ A last read against the video and the app found three places where the text coul
 - Hands free: a player presses a few buttons before a round starts, not only Start. Post, README and deck now say so.
 - Text only. No new number, and the app, the tests and the video do not change.
 Rollback: revert this commit and build the deck again.
+
+## D50 · The tide card picture comes from a full round · 28 Dec 2026
+
+The old picture of the tide card came from a 28 second round that began after a rest. It said 2 of 2 belly breaths beside
+4 breaths out, so a reader could not match the two numbers.
+- `docs/media/card.jpg` is now the end of a full 2 minute Level 2 round in the simulator: belly key held 2 s, let go 3 s, with
+  no rest between Level 1 and Level 2. The key was pressed 24 times. The card says 24 of 24 belly breaths, 24 slow breaths
+  out, and 12 breaths a minute at the start and at the end.
+- It was taken with `scripts/readme-shots.mjs` in a temporary copy with `roundSeconds` 120, `breath` 2000 / 3000,
+  `maxBreaths` 40, `waitMs` 600000, and Level 1 breathing on until its end panel. The committed script and config stay as
+  tagged in v1.1.0, so running them unchanged makes the short round again.
+- The picture does not hide the cause. In the simulator, a rest of about 5 seconds or more before a round makes the count
+  miss the first one or two breaths. That is now in the README under Limits. The app is not changed after the tag.
+- The demo video still shows short rounds. It is not rendered again.
+Rollback: revert this commit and build the deck again.

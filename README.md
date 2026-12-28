@@ -171,6 +171,9 @@ Tests:
   stopped with error 14 before calibration. No round has been played live yet.
 - **Belly mode needs your waist in the picture.** If the camera sees only your chest, Belly is off and Firefly Bend plays
   on the chest wave alone. Belly breaths are then not counted. So far this has run in the simulator only.
+- **The breath count can miss the first one or two breaths after a rest.** In the simulator, a pause of about 5 seconds
+  or more before a round lowered the count by one or two. Steady breathing counted correctly, give or take the breath
+  still in progress.
 - macOS is untested. The Windows build is unsigned.
 - The SDK needs the network for its key and usage check during a session. If the network drops, the level stops and
   says why.
