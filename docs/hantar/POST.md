@@ -42,7 +42,7 @@ Other entries this round read both waves too, and some compare them. CareBridge 
 
 Two kinds of footage are in this video, and each is labelled on screen. From 0:12 to 0:25 you see my own clip from 15 December, processed by the SmartSpectra SDK in file mode, beside the app replaying the SDK's output. The chest wave, the belly wave and the talking signal there are real, and the game pauses because I am talking. That clip is under 15 seconds, too short for calibration, so it gives no accuracy number. At 2:03 the video shows the SDK options in code: the four metrics requested, with telemetry off.
 
-The rest is simulation mode: the C and B keys stand in for a chest breath and a belly breath, and the label on screen says so the whole time. A full round played at a live webcam is not in this video.
+The rest is simulation mode: the C and B keys stand in for a chest breath and a belly breath, and the label on screen says so the whole time. A full round played at a live webcam is not in this video. The two tide cards in the video come from the build before 1.1.0: its Level 2 card counts 10 breaths out for 6 breaths, a fault fixed in 1.1.0 (see the changelog), and its Level 1 card misses breaths after a rest (see Limits in the README).
 
 The live camera path has run end to end by script, with that same clip as the camera. The SDK in the app window returned both waves, 60 packets in 10.7 seconds and then 75 in 9.5, before it stopped with error 14 because the build server could not keep the frame rate up. Both runs are in `docs/MEASUREMENTS.md`.
 

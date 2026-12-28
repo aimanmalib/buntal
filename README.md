@@ -174,6 +174,8 @@ Tests:
 - **The breath count can miss the first one or two breaths after a rest.** In the simulator, a pause of about 5 seconds
   or more before a round lowered the count by one or two. Steady breathing counted correctly, give or take the breath
   still in progress.
+- **The two tide cards in the video come from the build before 1.1.0.** Its Level 2 card counts 10 breaths out for 6
+  breaths, a fault fixed in 1.1.0 (see [CHANGELOG.md](CHANGELOG.md)). Its Level 1 card misses breaths after a rest, as above.
 - macOS is untested. The Windows build is unsigned.
 - The SDK needs the network for its key and usage check during a session. If the network drops, the level stops and
   says why.
