@@ -26,7 +26,7 @@ dusk. When you breathe in with your belly, he puffs up and rises to the glowing 
 your chest, he hiccups and stays down. Level 2, "Firefly Bend", is a river: the current only flows while you breathe
 out, and a long slow breath out carries Buntal further than a sharp one.
 
-After you press Start the game is hands free. Every menu works from the keyboard alone. The app runs in English or
+After a few button presses to start, each round is hands free. Every menu works from the keyboard alone. The app runs in English or
 Malay, with a switch on every screen.
 
 <p align="center"><img src="docs/media/belly.jpg" width="410" alt="Level 1: a belly breath lifts Buntal toward the plankton; the chest and belly waves are drawn in the bottom right"> <img src="docs/media/hiccup.jpg" width="410" alt="Level 1: a chest breath makes Buntal hiccup instead of rising"></p>
@@ -155,7 +155,7 @@ Tests:
 | Criterion | Where to look |
 |---|---|
 | Use of Underlying Technology | Two separate SDK waves decide the game, not one. Talking pauses play. Rate shows only when `stable`. Telemetry off, four metrics only. See "How it reads your breathing" and `src/input/sdk-options.ts` |
-| Usability and User Experience | Hands free after Start. Keyboard only menus, visible focus, reduced motion, high contrast, sound captions, English and Malay. Honest calibration result with Redo |
+| Usability and User Experience | Hands free after a few key presses. Keyboard only menus, visible focus, reduced motion, high contrast, sound captions, English and Malay. Honest calibration result with Redo |
 | Originality and Creativity | A game built on the gap between the chest and belly waves, in a Malaysian mangrove estuary with fireflies, drawn and voiced in code |
 
 ## Limits

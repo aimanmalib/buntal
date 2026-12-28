@@ -765,3 +765,14 @@ The repository and the simulation page are public now, so the deck can link them
 - No clip of a guided session and no live laptop session arrived before the cut-off, so chest against belly on a real body
   stays "not measured yet" in the post, the README and the deck.
 Rollback: revert this commit and build the deck again.
+
+## D49 · Three sentences say exactly what the video and the controls do · 28 Dec 2026
+
+A last read against the video and the app found three places where the text could be read as more than what happens.
+- Demo: the post now says where the video shows the SDK options in code (2:03: four metrics requested, telemetry off). The
+  sentence that a full round at a live webcam is not in the video stays.
+- Deletion: the video says "One button deletes everything". The post now says what that button removes, which is the settings and
+  the saved key, not files the player saved.
+- Hands free: a player presses a few buttons before a round starts, not only Start. Post, README and deck now say so.
+- Text only. No new number, and the app, the tests and the video do not change.
+Rollback: revert this commit and build the deck again.

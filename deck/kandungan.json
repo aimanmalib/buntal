@@ -133,7 +133,7 @@
     },
     {
       "jenis": "biasa",
-      "tajuk": "Hands free after Start",
+      "tajuk": "Hands free after a few key presses",
       "kriteria": "Usability and User Experience",
       "poin": [
         "Every menu works from the keyboard alone, with visible focus.",

@@ -40,7 +40,7 @@ Other entries this round read both waves too, and some compare them. CareBridge 
 
 {% embed https://youtu.be/Y41pw8I2V7o %}
 
-Two kinds of footage are in this video, and each is labelled on screen. From 0:12 to 0:25 you see my own clip from 15 December, processed by the SmartSpectra SDK in file mode, beside the app replaying the SDK's output. The chest wave, the belly wave and the talking signal there are real, and the game pauses because I am talking. That clip is under 15 seconds, too short for calibration, so it gives no accuracy number.
+Two kinds of footage are in this video, and each is labelled on screen. From 0:12 to 0:25 you see my own clip from 15 December, processed by the SmartSpectra SDK in file mode, beside the app replaying the SDK's output. The chest wave, the belly wave and the talking signal there are real, and the game pauses because I am talking. That clip is under 15 seconds, too short for calibration, so it gives no accuracy number. At 2:03 the video shows the SDK options in code: the four metrics requested, with telemetry off.
 
 The rest is simulation mode: the C and B keys stand in for a chest breath and a belly breath, and the label on screen says so the whole time. A full round played at a live webcam is not in this video.
 
@@ -87,7 +87,7 @@ What has not been measured: chest against belly on a real person, a live webcam 
 
 **Best Game or Interactive Experience.** The live signal is the only controller. Your belly lifts the fish and your chest does not, and the screen tells you which was which on every breath. A wrong breath gets a hiccup instead of a failure, so you just try again. Level 2 asks for the opposite skill, one long breath out. A round ends on a tide card that counts your belly-led breaths.
 
-**Best Accessibility or Wellbeing Use.** It is for anyone who wants a short break that is also belly breathing practice, and for people who cannot hold a controller: once Start is pressed, the round is played with breath alone. Every menu works from the keyboard, focus is always visible, there is a reduced motion setting, contrast is 4.5:1 or better, every sound has a caption, and every screen is in English and Malay. The pace never asks for fewer than 6 breaths a minute.
+**Best Accessibility or Wellbeing Use.** It is for anyone who wants a short break that is also belly breathing practice, and for people who cannot hold a controller: after a few button presses to start, each round is played with breath alone. Every menu works from the keyboard, focus is always visible, there is a reduced motion setting, contrast is 4.5:1 or better, every sound has a caption, and every screen is in English and Malay. The pace never asks for fewer than 6 breaths a minute.
 
 ## Consent and Data Handling
 
@@ -103,7 +103,7 @@ Before the camera turns on, Buntal shows a consent screen that lists what the ca
 
 **Storage and retention:** calibration lives in memory and is gone when you close the app. Settings and the API key (encrypted with Electron safeStorage) stay in the app profile. Save card, Export log and the demo recorder write only when you choose, to your own folders. Only the recorder can hold video of you; it is off by default and shows a red REC marker. The SDK writes small text logs (under 1 KB in the measured runs) to the system temp folder. Their names include the computer and user name. They hold no video, images or measurements.
 
-**Deletion:** Settings › Delete everything removes your settings and saved key. Cards, logs, recordings and the SDK's temp logs are ordinary files you can delete.
+**Deletion:** Settings › Delete everything removes your settings and saved key. Cards, logs, recordings and the SDK's temp logs are ordinary files you can delete. In the video, "One button deletes everything" means this button: your settings and saved key, not files you saved.
 
 **Sharing:** none. No account, no analytics, no crash reporting.
 
