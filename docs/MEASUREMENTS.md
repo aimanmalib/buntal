@@ -139,7 +139,6 @@ One row per run of the real SDK. "Content" is the length of video the SDK proces
 | 2 | 2026-12-18 | file, 1x, Linux x64, under strace | stock clip S1, 180 s, 810×1080, 30 fps | 3.0 min | 395.0 s | complete, 0 errors; tape used for H2. Its network and file lists were lost to a script fault (fixed), so runs 3 and 4 repeat them |
 | 3 | 2026-12-18 | file, 1x, Linux x64, under strace, fresh HOME and TMPDIR | same 180 s clip | 3.0 min | 390.6 s | complete, 0 errors; H5 DNS names, H6 files |
 | 4 | 2026-12-18 | same as run 3 | same 180 s clip | 1.1 min (65.8 s) | 340.3 s | SDK error 5 "A network error occurred" after 5 min of wall time; H5 addresses |
-
 | 5 | 2026-12-25 | file, 1x, Linux x64, plain Node | my own clip from 15 December, 14.7 s, 810×1440, 30 fps | 0.2 min | 64.8 s | complete, 0 errors |
 | 6 | 2026-12-25 | live, run by a script | same clip as the camera | none | about 8 s | device check only: "blocked", the app stopped there (D38) |
 | 7 | 2026-12-25 | live, run by a script | same clip as the camera | 0.1 min | 10.7 s | SDK error 14, H3 |
